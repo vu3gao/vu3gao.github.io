@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAO WiFi HF Dual-Band VFO / BFO (CircuitPython) - VU3GAO</title>
+<meta name="description" content="CircuitPython WiFi-controlled dual-band HF VFO and BFO using an ESP32-C3 and Si5351, by VU3GAO.">
+<meta name="theme-color" content="#120e0a">
+<style>
+:root{
+  --bg:#120e0a; --bg2:#1a140e; --panel:#211a12; --panel2:#2a2118; --line:#4a3a26;
+  --brass:#d4a24c; --brass-l:#f1d08a; --amber:#ffb347; --glow:#ff9d2e;
+  --cream:#f3e6c8; --text:#e6d8b8; --muted:#b09c78; --green:#8fd68f; --red:#e0604a;
+  --wood:#5a2a14;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); line-height:1.7; font-size:16.5px;
+  font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(255,157,46,.14), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg,#17110b,#0e0a07 60%);
+  background-attachment:fixed;
+}
+a{color:var(--brass-l); text-decoration-color:rgba(241,208,138,.4); text-underline-offset:3px}
+a:hover{color:#fff; text-decoration-color:var(--amber)}
+.mono,code,pre,.tag,.chip,.label,nav a,.dial-readout{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+.wrap{max-width:1040px; margin:0 auto; padding:0 20px}
+
+/* top rail */
+.rail{position:sticky; top:0; z-index:20; background:linear-gradient(180deg,#2b2016,#1a130c);
+  border-bottom:2px solid var(--brass); box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.rail .wrap{display:flex; align-items:center; gap:14px; min-height:52px; flex-wrap:wrap}
+.rail .brand{display:flex; align-items:center; gap:10px; font-weight:700; color:var(--brass-l); text-decoration:none; letter-spacing:.08em}
+.rail .brand img{height:34px; width:auto; display:block}
+.rail nav{margin-left:auto; display:flex; gap:4px; flex-wrap:wrap}
+.rail nav a{color:var(--cream); text-decoration:none; font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  padding:6px 12px; border-radius:6px; border:1px solid transparent}
+.rail nav a:hover{border-color:var(--brass); background:rgba(212,162,76,.12); color:#fff}
+.led{width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* tuning dial */
+.dial{background:linear-gradient(180deg,#0b0805,#17100a); border:1px solid var(--line); border-radius:12px;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.8), 0 0 0 3px #2a2016, 0 0 0 4px var(--brass); overflow:hidden; position:relative}
+.dial svg{display:block; width:100%; height:auto}
+.dial .needle{animation:sweep 22s ease-in-out infinite alternate; transform-origin:center}
+@keyframes sweep{from{transform:translateX(-300px)}to{transform:translateX(300px)}}
+.dial-readout{position:absolute; right:14px; top:8px; color:var(--amber); font-size:13px; letter-spacing:.12em; text-shadow:0 0 8px var(--glow)}
+
+/* hero */
+.hero{padding:40px 0 20px; text-align:center}
+.hero .logo{max-width:min(520px,86%); height:auto; filter:drop-shadow(0 12px 22px rgba(0,0,0,.75)) drop-shadow(0 0 28px rgba(255,157,46,.25))}
+.hero .call{margin:6px 0 4px; color:var(--brass-l); letter-spacing:.35em; text-transform:uppercase; font-size:13px}
+.hero p.sub{max-width:680px; margin:10px auto 26px; color:var(--muted); font-style:italic}
+
+/* section headings */
+.sec-title{display:flex; align-items:center; gap:14px; margin:46px 0 18px; color:var(--cream); font-size:23px; letter-spacing:.04em}
+.sec-title::before,.sec-title::after{content:""; height:2px; flex:1; background:linear-gradient(90deg,transparent,var(--brass))}
+.sec-title::after{transform:scaleX(-1)}
+
+/* project cards */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px}
+.card{display:flex; flex-direction:column; text-decoration:none; color:var(--text); overflow:hidden;
+  background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.45); transition:transform .18s, border-color .18s, box-shadow .18s; position:relative}
+.card:hover{transform:translateY(-4px); border-color:var(--brass); box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 22px rgba(255,157,46,.16)}
+.card .thumb{height:170px; background:#0c0906 center/cover no-repeat; border-bottom:2px solid var(--brass); position:relative}
+.card .thumb.ph{display:flex; align-items:center; justify-content:center; background:
+  radial-gradient(circle at 50% 120%, rgba(255,157,46,.28), transparent 60%), repeating-linear-gradient(0deg,#17100a 0 6px,#1d150d 6px 12px)}
+.card .thumb.ph svg{width:96px; height:96px; stroke:var(--brass-l); fill:none; stroke-width:2.2; filter:drop-shadow(0 0 8px rgba(255,157,46,.5))}
+.card .body{padding:16px 18px 20px; display:flex; flex-direction:column; gap:8px; flex:1}
+.card h3{margin:0; color:var(--cream); font-size:18.5px; line-height:1.3}
+.card p{margin:0; color:var(--muted); font-size:14.5px; line-height:1.55}
+.tag{align-self:flex-start; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#1a1208;
+  background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:3px 10px; border-radius:999px; font-weight:700}
+.card .go{margin-top:auto; color:var(--amber); font-size:13px; letter-spacing:.1em; font-family:ui-monospace,Consolas,monospace}
+.card.featured{grid-column:1/-1; flex-direction:row}
+.card.featured .thumb{height:auto; min-height:230px; width:42%; border-bottom:0; border-right:2px solid var(--brass)}
+.card.featured h3{font-size:24px}
+.card.featured .body{justify-content:center}
+.ribbon{position:absolute; top:14px; left:-34px; transform:rotate(-38deg); background:var(--glow); color:#1a0e04; font-size:11px;
+  font-weight:700; letter-spacing:.18em; padding:4px 44px; z-index:2; font-family:ui-monospace,Consolas,monospace; box-shadow:0 2px 8px rgba(0,0,0,.5)}
+
+/* link list & panels */
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px; padding:22px 26px; box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.links{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px 28px}
+.links li{padding-left:22px; position:relative; margin:0; font-size:15px}
+.links li::before{content:"\25C9"; position:absolute; left:0; color:var(--brass); font-size:13px; top:2px}
+.links small{display:block; color:var(--muted); font-size:13.5px; line-height:1.4}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+.solar{text-align:center}
+.solar img{max-width:100%; height:auto; border-radius:6px; background:#fff}
+
+/* article pages */
+.article{margin:30px auto 10px; background:linear-gradient(180deg,#241c13,#1b150e); border:1px solid var(--line);
+  border-radius:14px; overflow:hidden; box-shadow:0 18px 44px rgba(0,0,0,.6)}
+.article-hero{padding:34px 42px 28px; border-bottom:4px solid var(--brass);
+  background:radial-gradient(700px 240px at 85% -40%, rgba(255,157,46,.32), transparent 70%), linear-gradient(135deg,#3a2415 0%,#1e140c 100%)}
+.badge{display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:12px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:#1a1208; background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:5px 14px; border-radius:999px; margin-bottom:12px}
+.article-hero h1{margin:0 0 14px; font-size:31px; line-height:1.22; color:var(--cream); text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.meta{display:flex; flex-wrap:wrap; gap:8px 22px; font-size:13.5px; color:var(--muted); font-family:ui-monospace,Consolas,monospace}
+.meta strong{color:var(--brass-l); font-weight:600}
+.content{padding:34px 42px 44px}
+.content h2{color:var(--brass-l); font-size:23px; margin:40px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line)}
+.content h2:first-child{margin-top:0}
+.content h3{color:var(--amber); font-size:18px; margin:24px 0 8px}
+.content p{margin:0 0 15px}
+.content ul,.content ol{margin:0 0 18px; padding-left:26px}
+.content li{margin-bottom:8px}
+.content li::marker{color:var(--brass)}
+.content strong{color:var(--cream)}
+.content hr{border:0; border-top:1px solid var(--line); margin:28px 0}
+
+figure{margin:24px 0; text-align:center}
+figure img{max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); box-shadow:0 10px 26px rgba(0,0,0,.6); background:#000}
+figcaption,.diagram-caption{font-size:13.5px; color:var(--muted); margin-top:10px; font-style:italic}
+.diagram-section{margin:26px 0; text-align:center}
+.diagram-section svg{border-radius:12px; box-shadow:0 10px 26px rgba(0,0,0,.6); border:1px solid var(--line)}
+
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:18px 0 24px}
+.spec-card{background:#150f09; border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:8px; padding:14px 16px;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+.spec-card .label{font-size:11.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:700; margin-bottom:4px}
+.spec-card .value{font-size:16px; font-weight:700; color:var(--brass-l)}
+
+.table-wrap{overflow-x:auto; margin:18px 0 26px; border-radius:8px; border:1px solid var(--line)}
+table{width:100%; border-collapse:collapse; font-size:14.5px}
+th{background:linear-gradient(180deg,#5b3a1c,#3c2611); color:var(--brass-l); text-align:left; padding:12px 14px; font-weight:600; letter-spacing:.03em}
+td{padding:11px 14px; border-bottom:1px solid #3a2d1d; vertical-align:top}
+tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+tr:last-child td{border-bottom:none}
+
+.callout-box{background:rgba(143,214,143,.07); border:1px solid rgba(143,214,143,.3); border-left:4px solid var(--green); border-radius:8px; padding:16px 20px; margin:22px 0}
+.callout-box.warning{background:rgba(255,157,46,.09); border-color:rgba(255,157,46,.35); border-left-color:var(--glow)}
+.callout-box.danger{background:rgba(224,96,74,.1); border-color:rgba(224,96,74,.4); border-left-color:var(--red)}
+.callout-title{font-weight:700; color:var(--cream); margin-bottom:6px; font-size:15.5px}
+.callout-box p:last-child{margin-bottom:0}
+.bank-box{background:#0d0a07; border:1px solid var(--line); border-radius:8px; padding:14px 18px; font-size:13.5px; overflow-x:auto; color:var(--green); margin:12px 0 20px}
+
+.code{position:relative; margin:20px 0 26px}
+.code pre{margin:0; background:#0b0806; border:1px solid var(--line); border-left:4px solid var(--brass); border-radius:8px;
+  padding:18px 20px; overflow:auto; max-height:640px; font-size:13px; line-height:1.55; color:#e9dcc0; tab-size:2; box-shadow:inset 0 0 20px rgba(0,0,0,.6)}
+.code button{position:absolute; top:8px; right:12px; z-index:2; background:#2a2016; color:var(--brass-l); border:1px solid var(--brass); border-radius:6px;
+  font:12px ui-monospace,Consolas,monospace; letter-spacing:.08em; padding:4px 10px; cursor:pointer}
+.code button:hover{background:var(--brass); color:#1a1208}
+.cm{color:#8f8a73; font-style:italic}
+
+.pager{display:flex; justify-content:space-between; gap:14px; margin:26px 0 0; flex-wrap:wrap}
+.btn{display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:13px; letter-spacing:.1em; text-transform:uppercase; text-decoration:none;
+  color:#1a1208; background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:9px 18px; border-radius:8px; font-weight:700; box-shadow:0 3px 0 #7a5a22}
+.btn:hover{color:#000; filter:brightness(1.08)}
+.btn.ghost{background:transparent; color:var(--brass-l); border:1px solid var(--brass); box-shadow:none}
+
+footer{margin-top:50px; border-top:2px solid var(--brass); background:linear-gradient(180deg,#1a130c,#0d0905); padding:26px 0 40px; text-align:center; color:var(--muted); font-size:14px}
+footer .mono{color:var(--brass-l); letter-spacing:.2em}
+footer a.mail{display:inline-block; margin-top:8px}
+
+@media (max-width:760px){
+  .article-hero,.content{padding:24px 20px}
+  .article-hero h1{font-size:24px}
+  .card.featured{flex-direction:column}
+  .card.featured .thumb{width:100%; min-height:190px; border-right:0; border-bottom:2px solid var(--brass)}
+  .two{grid-template-columns:1fr}
+  .rail nav{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){ .dial .needle,.led{animation:none} html{scroll-behavior:auto} }
+@media print{ body{background:#fff;color:#000} .rail,.dial,footer,.pager,.code button{display:none} .article{box-shadow:none;border:0;background:#fff} .article-hero{background:#eee} .article-hero h1,.content h2,.content h3,.content strong{color:#000} }
+
+.cp-logo{position:absolute; top:26px; right:34px; height:46px; width:auto; filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+.article-hero{position:relative}
+.shot{max-width:640px; margin-left:auto; margin-right:auto}
+.shot img{background:#fff}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.fig-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; align-items:start}
+.pdfbtn{margin:6px 0 4px}
+.spec-card .value{overflow-wrap:anywhere}
+@media (max-width:760px){ .cp-logo{position:static; display:block; margin-bottom:14px; height:38px} .two-col{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header class="rail"><div class="wrap">
+  <a class="brand" href="index.html" title="VU3GAO home"><img src="images/vu3gao.gif" alt="VU3GAO"><span class="led" aria-hidden="true"></span></a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="dial" style="margin-top:26px"><svg viewBox='0 0 940 100' role='img' aria-label='Decorative radio tuning dial'><defs><linearGradient id='dg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a1c0e'/><stop offset='1' stop-color='#0d0805'/></linearGradient><linearGradient id='ng' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#ff7a1a' stop-opacity='0'/><stop offset='.5' stop-color='#ffb347'/><stop offset='1' stop-color='#ff7a1a' stop-opacity='0'/></linearGradient></defs><rect width='940' height='100' fill='url(#dg)'/><line x1='20' y1='28' x2='20' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='20' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>1</text><line x1='27.5' y1='28' x2='27.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='35' y1='28' x2='35' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='42.5' y1='28' x2='42.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='50' y1='28' x2='50' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='57.5' y1='28' x2='57.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='65' y1='28' x2='65' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='72.5' y1='28' x2='72.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='80' y1='28' x2='80' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='87.5' y1='28' x2='87.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='95' y1='28' x2='95' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='95' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>3.5</text><line x1='102.5' y1='28' x2='102.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='110' y1='28' x2='110' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='117.5' y1='28' x2='117.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='125' y1='28' x2='125' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='132.5' y1='28' x2='132.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='140' y1='28' x2='140' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='147.5' y1='28' x2='147.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='155' y1='28' x2='155' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='162.5' y1='28' x2='162.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='170' y1='28' x2='170' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='170' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>6</text><line x1='177.5' y1='28' x2='177.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='185' y1='28' x2='185' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='192.5' y1='28' x2='192.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='200' y1='28' x2='200' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='207.5' y1='28' x2='207.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='215' y1='28' x2='215' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='222.5' y1='28' x2='222.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='230' y1='28' x2='230' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='237.5' y1='28' x2='237.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='245' y1='28' x2='245' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='245' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>8.5</text><line x1='252.5' y1='28' x2='252.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='260' y1='28' x2='260' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='267.5' y1='28' x2='267.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='275' y1='28' x2='275' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='282.5' y1='28' x2='282.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='290' y1='28' x2='290' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='297.5' y1='28' x2='297.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='305' y1='28' x2='305' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='312.5' y1='28' x2='312.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='320' y1='28' x2='320' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='320' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>11</text><line x1='327.5' y1='28' x2='327.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='335' y1='28' x2='335' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='342.5' y1='28' x2='342.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='350' y1='28' x2='350' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='357.5' y1='28' x2='357.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='365' y1='28' x2='365' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='372.5' y1='28' x2='372.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='380' y1='28' x2='380' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='387.5' y1='28' x2='387.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='395' y1='28' x2='395' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='395' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>13.5</text><line x1='402.5' y1='28' x2='402.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='410' y1='28' x2='410' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='417.5' y1='28' x2='417.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='425' y1='28' x2='425' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='432.5' y1='28' x2='432.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='440' y1='28' x2='440' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='447.5' y1='28' x2='447.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='455' y1='28' x2='455' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='462.5' y1='28' x2='462.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='470' y1='28' x2='470' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='470' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>16</text><line x1='477.5' y1='28' x2='477.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='485' y1='28' x2='485' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='492.5' y1='28' x2='492.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='500' y1='28' x2='500' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='507.5' y1='28' x2='507.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='515' y1='28' x2='515' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='522.5' y1='28' x2='522.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='530' y1='28' x2='530' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='537.5' y1='28' x2='537.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='545' y1='28' x2='545' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='545' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>18.5</text><line x1='552.5' y1='28' x2='552.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='560' y1='28' x2='560' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='567.5' y1='28' x2='567.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='575' y1='28' x2='575' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='582.5' y1='28' x2='582.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='590' y1='28' x2='590' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='597.5' y1='28' x2='597.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='605' y1='28' x2='605' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='612.5' y1='28' x2='612.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='620' y1='28' x2='620' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='620' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>21</text><line x1='627.5' y1='28' x2='627.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='635' y1='28' x2='635' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='642.5' y1='28' x2='642.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='650' y1='28' x2='650' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='657.5' y1='28' x2='657.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='665' y1='28' x2='665' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='672.5' y1='28' x2='672.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='680' y1='28' x2='680' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='687.5' y1='28' x2='687.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='695' y1='28' x2='695' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='695' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>23.5</text><line x1='702.5' y1='28' x2='702.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='710' y1='28' x2='710' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='717.5' y1='28' x2='717.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='725' y1='28' x2='725' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='732.5' y1='28' x2='732.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='740' y1='28' x2='740' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='747.5' y1='28' x2='747.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='755' y1='28' x2='755' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='762.5' y1='28' x2='762.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='770' y1='28' x2='770' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='770' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>26</text><line x1='777.5' y1='28' x2='777.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='785' y1='28' x2='785' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='792.5' y1='28' x2='792.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='800' y1='28' x2='800' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='807.5' y1='28' x2='807.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='815' y1='28' x2='815' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='822.5' y1='28' x2='822.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='830' y1='28' x2='830' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='837.5' y1='28' x2='837.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='845' y1='28' x2='845' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='845' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>28.5</text><line x1='852.5' y1='28' x2='852.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='860' y1='28' x2='860' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='867.5' y1='28' x2='867.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='875' y1='28' x2='875' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='882.5' y1='28' x2='882.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='890' y1='28' x2='890' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='897.5' y1='28' x2='897.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='905' y1='28' x2='905' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='912.5' y1='28' x2='912.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='920' y1='28' x2='920' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='920' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>31</text><text x='20' y='16' fill='#b09c78' font-size='11' font-family='Consolas,monospace' letter-spacing='3'>MHz</text><text x='920' y='16' text-anchor='end' fill='#b09c78' font-size='11' font-family='Consolas,monospace' letter-spacing='3'>VU3GAO &#183; HF &#183; QRP &#183; HOMEBREW</text><g class='needle'><rect x='467' y='4' width='4' height='92' fill='url(#ng)' opacity='.95'/><rect x='455' y='4' width='28' height='92' fill='#ff9d2e' opacity='.10'/></g></svg></div>
+  
+  <article class="article">
+    <header class="article-hero">
+      <img class="cp-logo" src="images/circuitpython-white.png" alt="CircuitPython" width="136" height="60">
+      <div class="badge">CircuitPython Project</div>
+      <h1>GAO WiFi HF Dual-Band VFO / BFO (40m &amp; 20m)</h1>
+      <div class="meta"><span><strong>Author:</strong> Nitin William</span><span><strong>Board:</strong> ESP32-C3 SuperMini</span><span><strong>Synthesiser:</strong> Si5351</span><span><strong>Firmware:</strong> CircuitPython</span></div>
+    </header>
+    <div class="content">
+<h2>A phone-controlled VFO and BFO for a 10 MHz IF radio</h2>
+<p>This project turns an <strong>ESP32-C3</strong> running <strong>CircuitPython</strong> and an <strong>Si5351</strong> clock generator into the complete frequency source of a single-conversion HF transceiver &mdash; the kind of <strong>BITX-style</strong> 10 MHz IF rig that has traditionally needed a rotary encoder, a display and a lot of wiring. There is no front panel at all: the board creates its own <strong>WiFi access point</strong>, and any phone or laptop that joins it gets a small tuning page. Tap <em>UP</em> or <em>DOWN</em>, pick a band, pick USB or LSB, and the Si5351 re-tunes on the spot.</p>
+<p>One chip produces both oscillators. <strong>CLK0</strong> is the VFO (the local oscillator that sets the dial frequency) and <strong>CLK1</strong> is the BFO (the carrier oscillator that sets the sideband), so a single small module replaces two separate oscillators and all the switching between them.</p>
+
+<figure class="shot"><img src="images/thumbs/vfobfo.png" alt="The tuning web page served by the VFO/BFO board" width="640" height="360"><figcaption>The control page served by the board over its own WiFi access point (rendered from the HTML in the code below).</figcaption></figure>
+
+<div class="spec-grid">
+  <div class="spec-card"><div class="label">Controller</div><div class="value">ESP32-C3 + CircuitPython</div></div>
+  <div class="spec-card"><div class="label">Synthesiser</div><div class="value">Si5351 (25 MHz crystal)</div></div>
+  <div class="spec-card"><div class="label">Bands</div><div class="value">40m &amp; 20m</div></div>
+  <div class="spec-card"><div class="label">Tuning limits</div><div class="value">7.000&ndash;7.300 / 14.000&ndash;14.350 MHz</div></div>
+  <div class="spec-card"><div class="label">Tuning steps</div><div class="value">10 Hz, 1 kHz, 10 kHz, 100 kHz</div></div>
+  <div class="spec-card"><div class="label">Default IF</div><div class="value">10.000 MHz</div></div>
+  <div class="spec-card"><div class="label">WiFi network (AP)</div><div class="value">GAO_WIFI_HF_Dual_Band_VFO_BFO</div></div>
+  <div class="spec-card"><div class="label">Password</div><div class="value">admin123</div></div>
+</div>
+
+<h2>Use case</h2>
+<p>The design is aimed at the homebrew builder who already has (or is building) a 10 MHz IF SSB transceiver with a crystal filter and wants a modern, compact, low-cost frequency source for it. Typical uses:</p>
+<ul>
+  <li><strong>Dual-band SSB transceiver</strong> &mdash; 40m and 20m from the same board, with the low-pass filter changed over by an on-board relay output.</li>
+  <li><strong>Portable / field operation</strong> &mdash; no display, encoder or knobs to break; the phone you already carry is the control head.</li>
+  <li><strong>Experimenting with filters and sidebands</strong> &mdash; the two BFO offsets and the IF are plain settings, so you can match the VFO to your own crystal filter without touching the code.</li>
+  <li><strong>Learning</strong> &mdash; a readable, commented example of driving the Si5351 PLLs and multisynth dividers directly from CircuitPython.</li>
+</ul>
+
+<h2>How the code works</h2>
+<h3>1. Settings and start-up</h3>
+<p>The radio parameters are read with <code>os.getenv()</code> from <code>settings.toml</code>: the crystal calibration in parts per billion (<code>SI_CAL_PPB</code>), the intermediate frequency (<code>IF_FREQ</code>) and the two BFO positions (<code>BFO_USB_POS</code> and <code>BFO_LSB_POS</code>). The same file holds the WiFi SSID and password. The radio starts on <strong>7.000 MHz LSB</strong>.</p>
+<h3>2. Hardware</h3>
+<ul>
+  <li><strong>Si5351</strong> on the I&sup2;C bus (<code>board.SCL</code> / <code>board.SDA</code>).</li>
+  <li><strong>PTT input</strong> on <code>IO7</code> with the internal pull-up: a <em>low</em> level means the radio is transmitting.</li>
+  <li><strong>Band relay output</strong> on <code>IO10</code>: low for 40m, high for 20m &mdash; use it to switch the low-pass filter.</li>
+</ul>
+<h3>3. Frequency plan</h3>
+<p>The function <code>update_hardware()</code> works out both oscillators from the frequency shown on the dial:</p>
+<div class="table-wrap"><table>
+<tr><th>Band</th><th>Injection</th><th>VFO (CLK0)</th><th>BFO, USB</th><th>BFO, LSB</th></tr>
+<tr><td>40m (below 10 MHz)</td><td>High side</td><td>Dial + IF</td><td><code>BFO_LSB_POS</code></td><td><code>BFO_USB_POS</code></td></tr>
+<tr><td>20m (10 MHz and above)</td><td>Low side</td><td>Dial &minus; IF</td><td><code>BFO_USB_POS</code></td><td><code>BFO_LSB_POS</code></td></tr>
+</table></div>
+<p>High-side injection on 40m inverts the sideband, which is why the code swaps the two BFO positions there. Example: tuned to <strong>7.100 MHz LSB</strong>, the VFO runs at 17.100 MHz and the BFO at 10.0015 MHz (with the default settings); tuned to <strong>14.200 MHz USB</strong>, the VFO runs at 4.200 MHz and the BFO at 10.0015 MHz.</p>
+<h3>4. Driving the Si5351</h3>
+<p>PLL A is set to an integer multiplier that gives roughly <strong>900 MHz</strong> from the 25 MHz crystal. The crystal value is first corrected by the calibration figure, so you can zero-beat the reference by changing a single number. Each clock then gets a fractional output divider (denominator 1,000,000) for fine resolution, the PLLs are reset and the outputs are enabled.</p>
+<h3>5. Transmit protection</h3>
+<p>While the PTT line is low, <code>update_hardware()</code> returns immediately and the <code>/api</code> endpoint answers <em>Hardware Locked for TX</em>, so a stray tap on the phone cannot move the frequency in the middle of an over. The web page polls <code>/status</code> every 400 ms; when transmitting, it turns the display red and disables every control.</p>
+<h3>6. Web server</h3>
+<div class="table-wrap"><table>
+<tr><th>Route</th><th>Purpose</th></tr>
+<tr><td><code>/</code></td><td>Serves the control page (single HTML/JavaScript page stored in the code).</td></tr>
+<tr><td><code>/api?f=&hellip;&amp;m=&hellip;</code></td><td>Sets the frequency in Hz (<code>f</code>) and/or the mode, USB or LSB (<code>m</code>), then re-programs the Si5351.</td></tr>
+<tr><td><code>/status</code></td><td>Returns <code>{"tx":true}</code> or <code>{"tx":false}</code> so the page can follow the PTT state.</td></tr>
+</table></div>
+<p>The page limits the tuning buttons to the 40m (7.000&ndash;7.300 MHz) and 20m (14.000&ndash;14.350 MHz) band edges, and the <em>40m</em> / <em>20m</em> buttons jump straight to 7.000 or 14.000 MHz. The main loop polls the server, keeps the free memory in check, and reloads CircuitPython automatically if anything throws an error.</p>
+
+<h2>Settings (settings.toml)</h2>
+<p>Adjust these to suit your own radio before use:</p>
+<div class="code"><button type="button" aria-label="Copy code">COPY</button><pre><code># WiFi Access Point Settings
+WIFI_SSID = &quot;GAO_WIFI_HF_Dual_Band_VFO_BFO&quot;
+WIFI_PASSWORD = &quot;admin123&quot;
+
+# Si5351 Calibration (Parts Per Billion)
+# Adjust this to zero-beat your reference oscillator
+SI_CAL_PPB = 0
+
+# Intermediate Frequency (10MHz is common for BITX)
+IF_FREQ = 10000000
+
+# BFO Frequencies (Adjust based on your crystal filter profile)
+BFO_USB_POS = 10001500
+BFO_LSB_POS = 9998500</code></pre></div>
+<div class="table-wrap"><table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td><code>WIFI_SSID</code> / <code>WIFI_PASSWORD</code></td><td>Name and password of the access point created by the board.</td></tr>
+<tr><td><code>SI_CAL_PPB</code></td><td>Si5351 crystal correction in parts per billion &mdash; adjust until the output is zero-beat against a known reference.</td></tr>
+<tr><td><code>IF_FREQ</code></td><td>Intermediate frequency of your radio (10 MHz is common for BITX designs).</td></tr>
+<tr><td><code>BFO_USB_POS</code> / <code>BFO_LSB_POS</code></td><td>BFO frequencies for upper and lower sideband &mdash; set them on the correct slopes of your crystal filter.</td></tr>
+</table></div>
+
+<h2>Getting started</h2>
+<ol>
+  <li>Install CircuitPython on the ESP32-C3 board (see <a href="https://circuitpython.org/downloads">circuitpython.org</a>) and open the <code>CIRCUITPY</code> drive, or use an editor such as <a href="https://thonny.org/">Thonny</a>.</li>
+  <li>Copy the project bundle to the board: the <code>adafruit_httpserver</code>, <code>adafruit_register</code> and <code>adafruit_connection_manager</code> libraries, <code>settings.toml</code>, and the program as <code>code.py</code>.</li>
+  <li>Add the <code>adafruit_si5351</code> library from the official CircuitPython library bundle to the <code>lib</code> folder &mdash; it is imported by the program but is <strong>not</strong> part of the bundle folder.</li>
+  <li>Edit <code>settings.toml</code> for your IF, filter offsets and calibration.</li>
+  <li>Reboot, join the WiFi network <strong>GAO_WIFI_HF_Dual_Band_VFO_BFO</strong> (password <code>admin123</code>) and open the board&rsquo;s address in a browser. The program prints it to the serial console at start-up; the CircuitPython server listens on port 5000, so it is normally <code>http://192.168.4.1:5000</code>.</li>
+</ol>
+
+<h2>Complete CircuitPython code</h2>
+<p>Download: <a href="GAO_WIFI_HF_VFO_BFO%20Bundle/GAO_WIFI_HF_Dual_Band_VFO_BFO_V2.py">GAO_WIFI_HF_Dual_Band_VFO_BFO_V2.py</a> &middot; <a href="GAO_WIFI_HF_VFO_BFO%20Bundle/settings.toml">settings.toml</a></p>
+<div class="code"><button type="button" aria-label="Copy code">COPY</button><pre><code>import board
+import busio
+import adafruit_si5351
+import wifi
+import socketpool
+import gc
+import supervisor
+import time
+import os
+import digitalio
+from adafruit_httpserver import Server, Request, Response, GET
+
+# ==========================================
+# --- RADIO CONFIGURATION (From .env) ---
+# ==========================================
+# Calibration for the Si5351 Crystal (Parts Per Billion)
+CAL_PPB = os.getenv(&quot;SI_CAL_PPB&quot;, 0)
+# The Intermediate Frequency of your radio hardware
+IF_FREQ = os.getenv(&quot;IF_FREQ&quot;, 10000000)
+# Specific BFO positions for different sidebands
+BFO_USB_POS = os.getenv(&quot;BFO_USB_POS&quot;, 10001500)
+BFO_LSB_POS = os.getenv(&quot;BFO_LSB_POS&quot;, 9998500)
+# Physical crystal on the Si5351 board (usually 25MHz)
+XTAL_FREQ = 25_000_000
+
+# Global state: Starting at 7.000 MHz LSB
+current_frequency = 7_000_000
+current_mode = &quot;LSB&quot;
+
+# ==========================================
+# --- HARDWARE SETUP ---
+# ==========================================
+# Initialize I2C communication and the Si5351 Clock Generator
+i2c_bus = busio.I2C(board.SCL, board.SDA)
+si5351 = adafruit_si5351.SI5351(i2c_bus)
+
+# PTT (Push To Talk) Pin: LOW means the radio is Transmitting (TX)
+ptt_input = digitalio.DigitalInOut(board.IO7)
+ptt_input.direction = digitalio.Direction.INPUT
+ptt_input.pull = digitalio.Pull.UP
+
+# Low Pass Filter Relay: Swaps filters between 40m and 20m bands
+band_relay = digitalio.DigitalInOut(board.IO10)
+band_relay.direction = digitalio.Direction.OUTPUT
+
+def update_hardware():
+    &quot;&quot;&quot;Calculates and sets the correct frequencies on the Si5351 chip.&quot;&quot;&quot;
+    global si5351
+    
+    # Safety: Do not change frequencies while Transmitting
+    if not ptt_input.value: 
+        return 
+    
+    # Band Switching Logic
+    is_40m_band = current_frequency &lt; 10_000_000
+    band_relay.value = not is_40m_band # True (High) for 20m, False (Low) for 40m
+    
+    # Superheterodyne Frequency Calculation
+    if is_40m_band:
+        # 40m uses High-Side Injection
+        vfo_freq = float(current_frequency + IF_FREQ)
+        # Flip BFO logic for high-side injection
+        if current_mode == &quot;USB&quot;:
+            bfo_freq = float(BFO_LSB_POS)
+        else:
+            bfo_freq = float(BFO_USB_POS)
+    else:
+        # 20m uses Low-Side Injection
+        vfo_freq = float(current_frequency - IF_FREQ)
+        if current_mode == &quot;USB&quot;:
+            bfo_freq = float(BFO_USB_POS)
+        else:
+            bfo_freq = float(BFO_LSB_POS)
+    
+    try:
+        # Apply crystal calibration
+        calibrated_xtal = XTAL_FREQ * (1 + CAL_PPB / 1_000_000_000)
+        
+        # Configure Internal PLL (aiming for approx 900MHz internal clock)
+        multiplier = 900_000_000 // int(calibrated_xtal)
+        si5351.pll_a.configure_integer(int(multiplier))
+        pll_clock = calibrated_xtal * multiplier
+        
+        # Calculate divisors for VFO (Clock 0) and BFO (Clock 1)
+        vfo_divider = pll_clock / vfo_freq
+        bfo_divider = pll_clock / bfo_freq
+        
+        # Apply fractional frequencies for high precision
+        si5351.clock_0.configure_fractional(si5351.pll_a, int(vfo_divider), int((vfo_divider % 1) * 1_000_000), 1_000_000)
+        si5351.clock_1.configure_fractional(si5351.pll_a, int(bfo_divider), int((bfo_divider % 1) * 1_000_000), 1_000_000)
+        
+        si5351.reset_plls()
+        si5351.outputs_enabled = True
+    except Exception as e:
+        print(&quot;Hardware Error:&quot;, e)
+
+# ==========================================
+# --- WEB INTERFACE (HTML/JS) ---
+# ==========================================
+# This is the GUI that appears on your phone/computer
+HTML_UI = b&quot;&quot;&quot;&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;style&gt;
+    :root{--bg:#f4f7f6;--card:#fff;--primary:#2563eb;--tx-red:#dc2626;--display:#0f172a;--neon:#38bdf8}
+    body{font-family:sans-serif;background:var(--bg);margin:0;display:flex;justify-content:center;padding-top:20px}
+    .container{background:var(--card);padding:20px;border-radius:20px;width:300px;text-align:center;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1)}
+    .freq-display{background:var(--display);color:var(--neon);font-family:monospace;font-size:2.4em;padding:12px;border-radius:10px;margin-bottom:10px}
+    .tx-active{color:var(--tx-red) !important}
+    button{flex:1;border:none;border-radius:10px;padding:14px;font-weight:600;cursor:pointer;background:#f1f5f9}
+    button:disabled{opacity:0.5;cursor:not-allowed}
+    .blue-btn,.active{background:var(--primary) !important;color:#fff !important}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    select{width:100%;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #ddd}
+&lt;/style&gt;
+&lt;script&gt;
+    let freq=7000000, mode=&#x27;LSB&#x27;, isTransmitting=false, isBusy=false;
+    
+    async function updateRadio(action, value){
+        if(isBusy || isTransmitting) return;
+        isBusy = true;
+        
+        let step = parseInt(document.getElementById(&#x27;step-select&#x27;).value);
+        let oldFreq = freq;
+        
+        if(action==&#x27;u&#x27;) freq += step;
+        else if(action==&#x27;d&#x27;) freq -= step;
+        else if(action==&#x27;f&#x27;) freq = value;
+        else if(action==&#x27;m&#x27;) mode = value;
+
+        // Band edge limiting (40m: 7.0-7.3MHz | 20m: 14.0-14.35MHz)
+        if(action==&#x27;u&#x27; || action==&#x27;d&#x27;){
+            if(oldFreq &lt;= 7300000) freq = Math.max(7000000, Math.min(7300000, freq));
+            else freq = Math.max(14000000, Math.min(14350000, freq));
+        }
+
+        document.getElementById(&#x27;display&#x27;).innerText = (freq/1000000).toFixed(6);
+        
+        // Update UI Button Styles
+        document.querySelectorAll(&#x27;.btn&#x27;).forEach(b =&gt; {
+            let label = b.innerText;
+            if(label === mode) b.classList.add(&#x27;active&#x27;);
+            else if (label === &#x27;USB&#x27; || label === &#x27;LSB&#x27;) b.classList.remove(&#x27;active&#x27;);
+            
+            if(label === &#x27;40m&#x27;) b.classList.toggle(&#x27;active&#x27;, freq &lt; 10000000);
+            if(label === &#x27;20m&#x27;) b.classList.toggle(&#x27;active&#x27;, freq &gt; 10000000);
+        });
+
+        try { await fetch(`/api?f=${freq}&amp;m=${mode}`); } 
+        finally { isBusy = false; }
+    }
+
+    // Background task to check if the Physical PTT button is pressed
+    setInterval(async () =&gt; {
+        if(isBusy) return;
+        try {
+            let r = await fetch(&#x27;/status&#x27;);
+            let data = await r.json();
+            if(data.tx != isTransmitting){
+                isTransmitting = data.tx;
+                document.getElementById(&#x27;display&#x27;).classList.toggle(&#x27;tx-active&#x27;, isTransmitting);
+                document.querySelectorAll(&#x27;button, select&#x27;).forEach(el =&gt; el.disabled = isTransmitting);
+            }
+        } catch(e){}
+    }, 400);
+&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class=&quot;container&quot;&gt;
+        &lt;div class=&quot;freq-display&quot; id=&quot;display&quot;&gt;7.000000&lt;/div&gt;
+        &lt;select id=&quot;step-select&quot;&gt;
+            &lt;option value=&quot;10&quot;&gt;10 Hz&lt;/option&gt;
+            &lt;option value=&quot;1000&quot; selected&gt;1 kHz&lt;/option&gt;
+            &lt;option value=&quot;10000&quot;&gt;10 kHz&lt;/option&gt;
+            &lt;option value=&quot;100000&quot;&gt;100 kHz&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;div class=&quot;grid&quot;&gt;
+            &lt;button class=&quot;blue-btn&quot; onclick=&quot;updateRadio(&#x27;u&#x27;)&quot;&gt;UP&lt;/button&gt;
+            &lt;button class=&quot;blue-btn&quot; onclick=&quot;updateRadio(&#x27;d&#x27;)&quot;&gt;DOWN&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;grid&quot;&gt;
+            &lt;button class=&quot;btn active&quot; onclick=&quot;updateRadio(&#x27;f&#x27;,7000000)&quot;&gt;40m&lt;/button&gt;
+            &lt;button class=&quot;btn&quot; onclick=&quot;updateRadio(&#x27;f&#x27;,14000000)&quot;&gt;20m&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;grid&quot;&gt;
+            &lt;button class=&quot;btn&quot; onclick=&quot;updateRadio(&#x27;m&#x27;,&#x27;USB&#x27;)&quot;&gt;USB&lt;/button&gt;
+            &lt;button class=&quot;btn active&quot; onclick=&quot;updateRadio(&#x27;m&#x27;,&#x27;LSB&#x27;)&quot;&gt;LSB&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;&quot;&quot;&quot;
+
+# ==========================================
+# --- NETWORKING &amp; SERVER ---
+# ==========================================
+# Start the ESP32-C3 as a Wi-Fi Access Point
+wifi.radio.start_ap(os.getenv(&quot;WIFI_SSID&quot;), os.getenv(&quot;WIFI_PASSWORD&quot;))
+http_server = Server(socketpool.SocketPool(wifi.radio))
+
+@http_server.route(&quot;/api&quot;)
+def api_handler(request: Request):
+    &quot;&quot;&quot;Handles frequency and mode changes from the Web UI.&quot;&quot;&quot;
+    global current_frequency, current_mode
+    if not ptt_input.value: 
+        return Response(request, &quot;Hardware Locked for TX&quot;)
+    
+    new_f = request.query_params.get(&quot;f&quot;)
+    new_m = request.query_params.get(&quot;m&quot;)
+    
+    if new_f: current_frequency = int(float(new_f))
+    if new_m: current_mode = new_m
+    
+    update_hardware()
+    return Response(request, &quot;OK&quot;, headers={&quot;Connection&quot;: &quot;close&quot;})
+
+@http_server.route(&quot;/status&quot;)
+def status_handler(request: Request):
+    &quot;&quot;&quot;Tells the Web UI if the radio is currently transmitting.&quot;&quot;&quot;
+    tx_status = &quot;true&quot; if not ptt_input.value else &quot;false&quot;
+    return Response(request, &#x27;{&quot;tx&quot;:%s}&#x27; % tx_status, content_type=&quot;application/json&quot;, headers={&quot;Connection&quot;: &quot;close&quot;})
+
+@http_server.route(&quot;/&quot;)
+def main_page_handler(request: Request):
+    &quot;&quot;&quot;Serves the main GUI.&quot;&quot;&quot;
+    gc.collect() # Free up memory before sending large HTML
+    return Response(request, HTML_UI, content_type=&quot;text/html&quot;, headers={&quot;Connection&quot;: &quot;close&quot;})
+
+# Initialize hardware and start the server
+update_hardware()
+http_server.start(str(wifi.radio.ipv4_address_ap))
+print(&quot;VFO Server Started at:&quot;, wifi.radio.ipv4_address_ap)
+
+# ==========================================
+# --- MAIN LOOP ---
+# ==========================================
+while True:
+    try:
+        http_server.poll() # Listen for web requests
+        time.sleep(0.01)   # Short sleep to prevent CPU overheating
+        
+        # Automatic Memory Management
+        if gc.mem_free() &lt; 15000: 
+            gc.collect()
+            
+    except Exception as error:
+        # If anything crashes, the supervisor will restart the code automatically
+        print(&quot;Error encountered:&quot;, error)
+        supervisor.reload()</code></pre></div>
+<div class="callout-box warning"><div class="callout-title">&#9888; Licence &amp; safety</div><p>The board is only the frequency source; any transmitter built around it needs proper filtering, and over-the-air transmission requires a valid amateur radio licence. Change the default WiFi password before using the radio away from the bench.</p></div>
+    </div>
+  </article>
+  <div class="pager"><a class="btn ghost" href="Si5351Vfo_v2.html">&larr; Arduino Si5351 HF VFO with OLED&hellip;</a><a class="btn ghost" href="index.html#projects">Index</a><a class="btn" href="qrss.html">30m QRSS Beacon &rarr;</a></div>
+</main>
+<footer><div class="wrap">
+  <div class="mono">73 DE VU3GAO</div>
+  <div>Nitin William &middot; Amateur radio &amp; electronics experiments</div>
+  <a class="mail" href="mailto:nmwilliam@technologist.com">nmwilliam@technologist.com</a>
+</div></footer>
+<script>
+document.querySelectorAll('.code button').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = b.parentNode.querySelector('pre').innerText;
+    var done = function(){ b.textContent='COPIED'; setTimeout(function(){ b.textContent='COPY'; },1600); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(t).then(done); }
+    else { var r=document.createRange(); r.selectNodeContents(b.parentNode.querySelector('pre')); var s=getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); done(); }
+  });
+});
+</script>
+</body>
+</html>

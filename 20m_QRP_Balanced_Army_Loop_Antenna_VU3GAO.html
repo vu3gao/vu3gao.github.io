@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20m QRP Balanced Army Loop Antenna - VU3GAO</title>
+<meta name="description" content="Construction manual for a 20m QRP balanced Army Loop antenna by VU3GAO: design, wiring diagram, bill of materials and tuning procedure.">
+<meta name="theme-color" content="#120e0a">
+<style>
+:root{
+  --bg:#120e0a; --bg2:#1a140e; --panel:#211a12; --panel2:#2a2118; --line:#4a3a26;
+  --brass:#d4a24c; --brass-l:#f1d08a; --amber:#ffb347; --glow:#ff9d2e;
+  --cream:#f3e6c8; --text:#e6d8b8; --muted:#b09c78; --green:#8fd68f; --red:#e0604a;
+  --wood:#5a2a14;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); line-height:1.7; font-size:16.5px;
+  font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(255,157,46,.14), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg,#17110b,#0e0a07 60%);
+  background-attachment:fixed;
+}
+a{color:var(--brass-l); text-decoration-color:rgba(241,208,138,.4); text-underline-offset:3px}
+a:hover{color:#fff; text-decoration-color:var(--amber)}
+.mono,code,pre,.tag,.chip,.label,nav a,.dial-readout{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+.wrap{max-width:1040px; margin:0 auto; padding:0 20px}
+
+/* top rail */
+.rail{position:sticky; top:0; z-index:20; background:linear-gradient(180deg,#2b2016,#1a130c);
+  border-bottom:2px solid var(--brass); box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.rail .wrap{display:flex; align-items:center; gap:14px; min-height:52px; flex-wrap:wrap}
+.rail .brand{display:flex; align-items:center; gap:10px; font-weight:700; color:var(--brass-l); text-decoration:none; letter-spacing:.08em}
+.rail .brand img{height:34px; width:auto; display:block}
+.rail nav{margin-left:auto; display:flex; gap:4px; flex-wrap:wrap}
+.rail nav a{color:var(--cream); text-decoration:none; font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  padding:6px 12px; border-radius:6px; border:1px solid transparent}
+.rail nav a:hover{border-color:var(--brass); background:rgba(212,162,76,.12); color:#fff}
+.led{width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* tuning dial */
+.dial{background:linear-gradient(180deg,#0b0805,#17100a); border:1px solid var(--line); border-radius:12px;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.8), 0 0 0 3px #2a2016, 0 0 0 4px var(--brass); overflow:hidden; position:relative}
+.dial svg{display:block; width:100%; height:auto}
+.dial .needle{animation:sweep 22s ease-in-out infinite alternate; transform-origin:center}
+@keyframes sweep{from{transform:translateX(-300px)}to{transform:translateX(300px)}}
+.dial-readout{position:absolute; right:14px; top:8px; color:var(--amber); font-size:13px; letter-spacing:.12em; text-shadow:0 0 8px var(--glow)}
+
+/* hero */
+.hero{padding:40px 0 20px; text-align:center}
+.hero .logo{max-width:min(520px,86%); height:auto; filter:drop-shadow(0 12px 22px rgba(0,0,0,.75)) drop-shadow(0 0 28px rgba(255,157,46,.25))}
+.hero .call{margin:6px 0 4px; color:var(--brass-l); letter-spacing:.35em; text-transform:uppercase; font-size:13px}
+.hero p.sub{max-width:680px; margin:10px auto 26px; color:var(--muted); font-style:italic}
+
+/* section headings */
+.sec-title{display:flex; align-items:center; gap:14px; margin:46px 0 18px; color:var(--cream); font-size:23px; letter-spacing:.04em}
+.sec-title::before,.sec-title::after{content:""; height:2px; flex:1; background:linear-gradient(90deg,transparent,var(--brass))}
+.sec-title::after{transform:scaleX(-1)}
+
+/* project cards */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px}
+.card{display:flex; flex-direction:column; text-decoration:none; color:var(--text); overflow:hidden;
+  background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.45); transition:transform .18s, border-color .18s, box-shadow .18s; position:relative}
+.card:hover{transform:translateY(-4px); border-color:var(--brass); box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 22px rgba(255,157,46,.16)}
+.card .thumb{height:170px; background:#0c0906 center/cover no-repeat; border-bottom:2px solid var(--brass); position:relative}
+.card .thumb.ph{display:flex; align-items:center; justify-content:center; background:
+  radial-gradient(circle at 50% 120%, rgba(255,157,46,.28), transparent 60%), repeating-linear-gradient(0deg,#17100a 0 6px,#1d150d 6px 12px)}
+.card .thumb.ph svg{width:96px; height:96px; stroke:var(--brass-l); fill:none; stroke-width:2.2; filter:drop-shadow(0 0 8px rgba(255,157,46,.5))}
+.card .body{padding:16px 18px 20px; display:flex; flex-direction:column; gap:8px; flex:1}
+.card h3{margin:0; color:var(--cream); font-size:18.5px; line-height:1.3}
+.card p{margin:0; color:var(--muted); font-size:14.5px; line-height:1.55}
+.tag{align-self:flex-start; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#1a1208;
+  background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:3px 10px; border-radius:999px; font-weight:700}
+.card .go{margin-top:auto; color:var(--amber); font-size:13px; letter-spacing:.1em; font-family:ui-monospace,Consolas,monospace}
+.card.featured{grid-column:1/-1; flex-direction:row}
+.card.featured .thumb{height:auto; min-height:230px; width:42%; border-bottom:0; border-right:2px solid var(--brass)}
+.card.featured h3{font-size:24px}
+.card.featured .body{justify-content:center}
+.ribbon{position:absolute; top:14px; left:-34px; transform:rotate(-38deg); background:var(--glow); color:#1a0e04; font-size:11px;
+  font-weight:700; letter-spacing:.18em; padding:4px 44px; z-index:2; font-family:ui-monospace,Consolas,monospace; box-shadow:0 2px 8px rgba(0,0,0,.5)}
+
+/* link list & panels */
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px; padding:22px 26px; box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.links{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px 28px}
+.links li{padding-left:22px; position:relative; margin:0; font-size:15px}
+.links li::before{content:"\25C9"; position:absolute; left:0; color:var(--brass); font-size:13px; top:2px}
+.links small{display:block; color:var(--muted); font-size:13.5px; line-height:1.4}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+.solar{text-align:center}
+.solar img{max-width:100%; height:auto; border-radius:6px; background:#fff}
+
+/* article pages */
+.article{margin:30px auto 10px; background:linear-gradient(180deg,#241c13,#1b150e); border:1px solid var(--line);
+  border-radius:14px; overflow:hidden; box-shadow:0 18px 44px rgba(0,0,0,.6)}
+.article-hero{padding:34px 42px 28px; border-bottom:4px solid var(--brass);
+  background:radial-gradient(700px 240px at 85% -40%, rgba(255,157,46,.32), transparent 70%), linear-gradient(135deg,#3a2415 0%,#1e140c 100%)}
+.badge{display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:12px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:#1a1208; background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:5px 14px; border-radius:999px; margin-bottom:12px}
+.article-hero h1{margin:0 0 14px; font-size:31px; line-height:1.22; color:var(--cream); text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.meta{display:flex; flex-wrap:wrap; gap:8px 22px; font-size:13.5px; color:var(--muted); font-family:ui-monospace,Consolas,monospace}
+.meta strong{color:var(--brass-l); font-weight:600}
+.content{padding:34px 42px 44px}
+.content h2{color:var(--brass-l); font-size:23px; margin:40px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line)}
+.content h2:first-child{margin-top:0}
+.content h3{color:var(--amber); font-size:18px; margin:24px 0 8px}
+.content p{margin:0 0 15px}
+.content ul,.content ol{margin:0 0 18px; padding-left:26px}
+.content li{margin-bottom:8px}
+.content li::marker{color:var(--brass)}
+.content strong{color:var(--cream)}
+.content hr{border:0; border-top:1px solid var(--line); margin:28px 0}
+
+figure{margin:24px 0; text-align:center}
+figure img{max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); box-shadow:0 10px 26px rgba(0,0,0,.6); background:#000}
+figcaption,.diagram-caption{font-size:13.5px; color:var(--muted); margin-top:10px; font-style:italic}
+.diagram-section{margin:26px 0; text-align:center}
+.diagram-section svg{border-radius:12px; box-shadow:0 10px 26px rgba(0,0,0,.6); border:1px solid var(--line)}
+
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:18px 0 24px}
+.spec-card{background:#150f09; border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:8px; padding:14px 16px;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+.spec-card .label{font-size:11.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:700; margin-bottom:4px}
+.spec-card .value{font-size:16px; font-weight:700; color:var(--brass-l)}
+
+.table-wrap{overflow-x:auto; margin:18px 0 26px; border-radius:8px; border:1px solid var(--line)}
+table{width:100%; border-collapse:collapse; font-size:14.5px}
+th{background:linear-gradient(180deg,#5b3a1c,#3c2611); color:var(--brass-l); text-align:left; padding:12px 14px; font-weight:600; letter-spacing:.03em}
+td{padding:11px 14px; border-bottom:1px solid #3a2d1d; vertical-align:top}
+tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+tr:last-child td{border-bottom:none}
+
+.callout-box{background:rgba(143,214,143,.07); border:1px solid rgba(143,214,143,.3); border-left:4px solid var(--green); border-radius:8px; padding:16px 20px; margin:22px 0}
+.callout-box.warning{background:rgba(255,157,46,.09); border-color:rgba(255,157,46,.35); border-left-color:var(--glow)}
+.callout-box.danger{background:rgba(224,96,74,.1); border-color:rgba(224,96,74,.4); border-left-color:var(--red)}
+.callout-title{font-weight:700; color:var(--cream); margin-bottom:6px; font-size:15.5px}
+.callout-box p:last-child{margin-bottom:0}
+.bank-box{background:#0d0a07; border:1px solid var(--line); border-radius:8px; padding:14px 18px; font-size:13.5px; overflow-x:auto; color:var(--green); margin:12px 0 20px}
+
+.code{position:relative; margin:20px 0 26px}
+.code pre{margin:0; background:#0b0806; border:1px solid var(--line); border-left:4px solid var(--brass); border-radius:8px;
+  padding:18px 20px; overflow:auto; max-height:640px; font-size:13px; line-height:1.55; color:#e9dcc0; tab-size:2; box-shadow:inset 0 0 20px rgba(0,0,0,.6)}
+.code button{position:absolute; top:8px; right:12px; z-index:2; background:#2a2016; color:var(--brass-l); border:1px solid var(--brass); border-radius:6px;
+  font:12px ui-monospace,Consolas,monospace; letter-spacing:.08em; padding:4px 10px; cursor:pointer}
+.code button:hover{background:var(--brass); color:#1a1208}
+.cm{color:#8f8a73; font-style:italic}
+
+.pager{display:flex; justify-content:space-between; gap:14px; margin:26px 0 0; flex-wrap:wrap}
+.btn{display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:13px; letter-spacing:.1em; text-transform:uppercase; text-decoration:none;
+  color:#1a1208; background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:9px 18px; border-radius:8px; font-weight:700; box-shadow:0 3px 0 #7a5a22}
+.btn:hover{color:#000; filter:brightness(1.08)}
+.btn.ghost{background:transparent; color:var(--brass-l); border:1px solid var(--brass); box-shadow:none}
+
+footer{margin-top:50px; border-top:2px solid var(--brass); background:linear-gradient(180deg,#1a130c,#0d0905); padding:26px 0 40px; text-align:center; color:var(--muted); font-size:14px}
+footer .mono{color:var(--brass-l); letter-spacing:.2em}
+footer a.mail{display:inline-block; margin-top:8px}
+
+@media (max-width:760px){
+  .article-hero,.content{padding:24px 20px}
+  .article-hero h1{font-size:24px}
+  .card.featured{flex-direction:column}
+  .card.featured .thumb{width:100%; min-height:190px; border-right:0; border-bottom:2px solid var(--brass)}
+  .two{grid-template-columns:1fr}
+  .rail nav{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){ .dial .needle,.led{animation:none} html{scroll-behavior:auto} }
+@media print{ body{background:#fff;color:#000} .rail,.dial,footer,.pager,.code button{display:none} .article{box-shadow:none;border:0;background:#fff} .article-hero{background:#eee} .article-hero h1,.content h2,.content h3,.content strong{color:#000} }
+</style>
+</head>
+<body>
+<header class="rail"><div class="wrap">
+  <a class="brand" href="index.html" title="VU3GAO home"><img src="images/vu3gao.gif" alt="VU3GAO"><span class="led" aria-hidden="true"></span></a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="dial" style="margin-top:26px"><svg viewBox='0 0 940 100' role='img' aria-label='Decorative radio tuning dial'><defs><linearGradient id='dg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a1c0e'/><stop offset='1' stop-color='#0d0805'/></linearGradient><linearGradient id='ng' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#ff7a1a' stop-opacity='0'/><stop offset='.5' stop-color='#ffb347'/><stop offset='1' stop-color='#ff7a1a' stop-opacity='0'/></linearGradient></defs><rect width='940' height='100' fill='url(#dg)'/><line x1='20' y1='28' x2='20' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='20' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>1</text><line x1='27.5' y1='28' x2='27.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='35' y1='28' x2='35' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='42.5' y1='28' x2='42.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='50' y1='28' x2='50' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='57.5' y1='28' x2='57.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='65' y1='28' x2='65' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='72.5' y1='28' x2='72.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='80' y1='28' x2='80' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='87.5' y1='28' x2='87.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='95' y1='28' x2='95' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='95' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>3.5</text><line x1='102.5' y1='28' x2='102.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='110' y1='28' x2='110' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='117.5' y1='28' x2='117.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='125' y1='28' x2='125' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='132.5' y1='28' x2='132.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='140' y1='28' x2='140' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='147.5' y1='28' x2='147.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='155' y1='28' x2='155' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='162.5' y1='28' x2='162.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='170' y1='28' x2='170' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='170' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>6</text><line x1='177.5' y1='28' x2='177.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='185' y1='28' x2='185' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='192.5' y1='28' x2='192.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='200' y1='28' x2='200' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='207.5' y1='28' x2='207.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='215' y1='28' x2='215' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='222.5' y1='28' x2='222.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='230' y1='28' x2='230' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='237.5' y1='28' x2='237.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='245' y1='28' x2='245' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='245' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>8.5</text><line x1='252.5' y1='28' x2='252.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='260' y1='28' x2='260' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='267.5' y1='28' x2='267.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='275' y1='28' x2='275' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='282.5' y1='28' x2='282.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='290' y1='28' x2='290' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='297.5' y1='28' x2='297.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='305' y1='28' x2='305' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='312.5' y1='28' x2='312.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='320' y1='28' x2='320' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='320' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>11</text><line x1='327.5' y1='28' x2='327.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='335' y1='28' x2='335' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='342.5' y1='28' x2='342.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='350' y1='28' x2='350' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='357.5' y1='28' x2='357.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='365' y1='28' x2='365' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='372.5' y1='28' x2='372.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='380' y1='28' x2='380' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='387.5' y1='28' x2='387.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='395' y1='28' x2='395' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='395' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>13.5</text><line x1='402.5' y1='28' x2='402.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='410' y1='28' x2='410' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='417.5' y1='28' x2='417.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='425' y1='28' x2='425' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='432.5' y1='28' x2='432.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='440' y1='28' x2='440' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='447.5' y1='28' x2='447.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='455' y1='28' x2='455' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='462.5' y1='28' x2='462.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='470' y1='28' x2='470' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='470' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>16</text><line x1='477.5' y1='28' x2='477.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='485' y1='28' x2='485' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='492.5' y1='28' x2='492.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='500' y1='28' x2='500' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='507.5' y1='28' x2='507.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='515' y1='28' x2='515' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='522.5' y1='28' x2='522.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='530' y1='28' x2='530' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='537.5' y1='28' x2='537.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='545' y1='28' x2='545' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='545' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>18.5</text><line x1='552.5' y1='28' x2='552.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='560' y1='28' x2='560' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='567.5' y1='28' x2='567.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='575' y1='28' x2='575' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='582.5' y1='28' x2='582.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='590' y1='28' x2='590' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='597.5' y1='28' x2='597.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='605' y1='28' x2='605' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='612.5' y1='28' x2='612.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='620' y1='28' x2='620' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='620' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>21</text><line x1='627.5' y1='28' x2='627.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='635' y1='28' x2='635' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='642.5' y1='28' x2='642.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='650' y1='28' x2='650' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='657.5' y1='28' x2='657.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='665' y1='28' x2='665' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='672.5' y1='28' x2='672.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='680' y1='28' x2='680' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='687.5' y1='28' x2='687.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='695' y1='28' x2='695' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='695' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>23.5</text><line x1='702.5' y1='28' x2='702.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='710' y1='28' x2='710' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='717.5' y1='28' x2='717.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='725' y1='28' x2='725' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='732.5' y1='28' x2='732.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='740' y1='28' x2='740' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='747.5' y1='28' x2='747.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='755' y1='28' x2='755' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='762.5' y1='28' x2='762.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='770' y1='28' x2='770' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='770' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>26</text><line x1='777.5' y1='28' x2='777.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='785' y1='28' x2='785' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='792.5' y1='28' x2='792.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='800' y1='28' x2='800' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='807.5' y1='28' x2='807.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='815' y1='28' x2='815' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='822.5' y1='28' x2='822.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='830' y1='28' x2='830' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='837.5' y1='28' x2='837.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='845' y1='28' x2='845' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='845' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>28.5</text><line x1='852.5' y1='28' x2='852.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='860' y1='28' x2='860' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='867.5' y1='28' x2='867.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='875' y1='28' x2='875' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='882.5' y1='28' x2='882.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='890' y1='28' x2='890' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='897.5' y1='28' x2='897.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='905' y1='28' x2='905' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='912.5' y1='28' x2='912.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='920' y1='28' x2='920' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='920' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>31</text><text x='20' y='16' fill='#b09c78' font-size='11' font-family='Consolas,monospace' letter-spacing='3'>MHz</text><text x='920' y='16' text-anchor='end' fill='#b09c78' font-size='11' font-family='Consolas,monospace' letter-spacing='3'>VU3GAO &#183; HF &#183; QRP &#183; HOMEBREW</text><g class='needle'><rect x='467' y='4' width='4' height='92' fill='url(#ng)' opacity='.95'/><rect x='455' y='4' width='28' height='92' fill='#ff9d2e' opacity='.10'/></g></svg></div>
+  <article class="article">
+    <header class="article-hero">
+      <div class="badge">DIY Amateur Radio Construction Manual</div>
+      <h1>20m QRP Balanced Army Loop Antenna</h1>
+      <div class="meta"><span><strong>Author:</strong> Nitin William</span><span><strong>Date:</strong> December 3, 2026</span><span><strong>Band:</strong> 20 Meters (14.000&ndash;14.350 MHz)</span><span><strong>Power:</strong> 5 W QRP</span></div>
+    </header>
+    <div class="content">
+<h2>1. The Urban Amateur Radio Challenge</h2>
+      <p>
+        For amateur radio operators living in modern apartments, high-rise flats, or densely packed urban neighborhoods, putting up a full-size half-wave dipole for the 20-meter band (roughly 10 meters end-to-end) is rarely practical. Strict housing society rules, limited balcony space, concrete walls packed with steel rebar, and an ever-rising floor of local electrical noise from LED drivers, inverters, and switch-mode power supplies often discourage city operators from getting on HF.
+      </p>
+      <p>
+        When full-size wire antennas are out of the question, a <strong>Small Transmitting Loop (Magnetic Loop)</strong> offers one of the most effective compact alternatives for indoor and balcony operation.
+      </p>
+
+      <h2>2. Understanding the Magnetic Loop &amp; The Army Loop Variant</h2>
+      <h3>What is a Magnetic Loop?</h3>
+      <p>
+        A magnetic loop is an electrically small resonant antenna whose total conductor perimeter is typically less than one-tenth of the operating wavelength. Rather than relying on a large physical span to capture the electric field, a magnetic loop forms a high-<em>Q</em> LC tank circuit that responds primarily to the magnetic component of the electromagnetic wave.
+      </p>
+      <ul>
+        <li><strong>Compact Footprint:</strong> A 20m loop can easily fit on a tabletop or window sill.</li>
+        <li><strong>High Selectivity (<em>Q</em>):</strong> The narrow resonant bandwidth acts as a sharp front-end bandpass filter, rejecting out-of-band broadcast interference and receiver overloading.</li>
+        <li><strong>Deep Spatial Nulls:</strong> Rotating the loop allows the operator to aim its broadside nulls directly at local indoor noise sources (routers, computers, power supplies), dropping background QRM dramatically.</li>
+      </ul>
+
+      <h3>Why the &ldquo;Army Loop&rdquo; Topology?</h3>
+      <p>
+        Traditional magnetic loops use either a small secondary Faraday coupling loop or a gamma match to step down the high resonant impedance of the main loop to 50 &Omega;. Both methods introduce mechanical complexity, asymmetrical current distribution, or sensitivity to coupling-loop spacing.
+      </p>
+      <p>
+        The <strong>Army Loop</strong>—originally developed for rugged portable field deployment—simplifies construction by eliminating secondary coupling loops altogether. Instead, it uses a <strong>symmetric capacitive impedance-matching network</strong> paired with a <strong>1:1 current balun</strong>. Keeping both sides of the feed symmetrical prevents common-mode RF currents from flowing back down the coax shield, ensuring the antenna radiates cleanly while keeping RF out of the shack.
+      </p>
+
+      <h2>3. Design Specifications &amp; Electrical Overview</h2>
+      <p>
+        This design is tailored specifically for <strong>5W QRP operation on the 20-meter band (14.000–14.350 MHz)</strong> using a <strong>uBitx V6</strong> transceiver and an external <strong>MFJ-971</strong> QRP antenna tuner.
+      </p>
+
+      <div class="spec-grid">
+        <div class="spec-card">
+          <div class="label">Radiating Loop</div>
+          <div class="value">70 cm × 14 SWG Copper (Ø 22.3 cm)</div>
+        </div>
+        <div class="spec-card">
+          <div class="label">Loop Inductance (L)</div>
+          <div class="value">&approx; 0.67 &mu;H</div>
+        </div>
+        <div class="spec-card">
+          <div class="label">Resonating Capacitance</div>
+          <div class="value">184 pF – 193 pF</div>
+        </div>
+        <div class="spec-card">
+          <div class="label">Peak RF Stress @ 5W</div>
+          <div class="value">475 V<sub>peak</sub> / 5.6 A<sub>RMS</sub></div>
+        </div>
+        <div class="spec-card">
+          <div class="label">2:1 SWR Bandwidth</div>
+          <div class="value">&approx; 35 – 45 kHz</div>
+        </div>
+        <div class="spec-card">
+          <div class="label">Feedline Interface</div>
+          <div class="value">50 &Omega; Balanced (1:1 Guanella)</div>
+        </div>
+      </div>
+
+      <h2>4. Component Layout &amp; Wiring Diagram</h2>
+      <div class="diagram-section">
+        <svg viewBox="0 0 820 890" width="100%" style="max-width: 820px; height: auto; display: block; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="copperGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#f5b07a"/>
+      <stop offset="55%" stop-color="#c86d3b"/>
+      <stop offset="100%" stop-color="#8a4119"/>
+    </radialGradient>
+    <linearGradient id="alumGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cfd8dc"/>
+      <stop offset="50%" stop-color="#eceff1"/>
+      <stop offset="100%" stop-color="#90a4ae"/>
+    </linearGradient>
+    <radialGradient id="micaGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#d49a6a"/>
+      <stop offset="70%" stop-color="#9e5a2b"/>
+      <stop offset="100%" stop-color="#6e3a16"/>
+    </radialGradient>
+    <radialGradient id="toroidGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="60%" stop-color="#2e8b57"/>
+      <stop offset="85%" stop-color="#1b6b3e"/>
+      <stop offset="100%" stop-color="#0f4727"/>
+    </radialGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Background Card -->
+  <rect x="6" y="6" width="808" height="878" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- STAGE 1: FULL CIRCULAR COPPER LOOP -->
+  <!-- Full 360-degree circle (radius 122, center 410, 146) with narrow bottom feed gap between x=394 and x=426 -->
+  <path d="M 394 267 A 122 122 0 1 1 426 267" fill="none" stroke="url(#copperGrad)" stroke-width="11" stroke-linecap="round" filter="url(#shadow)"/>
+  <path d="M 394 267 A 122 122 0 1 1 426 267" fill="none" stroke="#fce2ce" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Center Info Badge inside Loop -->
+  <rect x="312" y="102" width="196" height="86" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="410" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2942">Main Radiating Loop (L1)</text>
+  <text x="410" y="143" text-anchor="middle" font-size="11.5" fill="#334155">70 cm × 14 SWG (2.03 mm) Copper</text>
+  <text x="410" y="160" text-anchor="middle" font-size="11.5" fill="#334155">Ø 22.3 cm Circle • L ≈ 0.67 µH</text>
+  <text x="410" y="177" text-anchor="middle" font-size="11" font-weight="600" fill="#0d9488">V_peak ≈ 475 V • I_rms ≈ 5.6 A @ 5W</text>
+
+  <!-- Feed drops from loop gap to Main Vertical Bus Lines (Left Bus x=255, Right Bus x=565) -->
+  <polyline points="394,267 394,296 255,296 255,515" fill="none" stroke="#b45309" stroke-width="3.5" stroke-linejoin="round"/>
+  <polyline points="426,267 426,296 565,296 565,515" fill="none" stroke="#b45309" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- Node A & Node B Indicators -->
+  <circle cx="255" cy="348" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="172" y="336" width="72" height="24" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="208" y="352" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">NODE A</text>
+
+  <circle cx="565" cy="348" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="576" y="336" width="72" height="24" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="612" y="352" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">NODE B</text>
+
+  <!-- STAGE 2: MAIN AIR VARIABLE CAPACITOR (C_var) -->
+  <line x1="255" y1="348" x2="345" y2="348" stroke="#334155" stroke-width="3"/>
+  <line x1="475" y1="348" x2="565" y2="348" stroke="#334155" stroke-width="3"/>
+
+  <!-- Air Variable Capacitor Graphic -->
+  <g filter="url(#shadow)">
+    <rect x="345" y="318" width="130" height="60" rx="6" fill="url(#alumGrad)" stroke="#64748b" stroke-width="1.5"/>
+    <!-- Stator & Rotor Plates -->
+    <line x1="368" y1="325" x2="368" y2="371" stroke="#475569" stroke-width="2.5"/>
+    <line x1="378" y1="325" x2="378" y2="371" stroke="#475569" stroke-width="2.5"/>
+    <line x1="388" y1="325" x2="388" y2="371" stroke="#475569" stroke-width="2.5"/>
+    <line x1="398" y1="325" x2="398" y2="371" stroke="#475569" stroke-width="2.5"/>
+    <line x1="408" y1="325" x2="408" y2="371" stroke="#475569" stroke-width="2.5"/>
+    <line x1="418" y1="325" x2="418" y2="371" stroke="#475569" stroke-width="2.5"/>
+    <!-- Central Rotor Shaft -->
+    <rect x="355" y="345" width="110" height="6" fill="#334155"/>
+    <!-- Insulated Shaft Extension & Knob to Right -->
+    <rect x="475" y="343" width="38" height="10" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+    <rect x="513" y="335" width="16" height="26" rx="3" fill="#1e293b"/>
+  </g>
+  <!-- Label Card for C_var -->
+  <rect x="35" y="318" width="198" height="58" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="134" y="337" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2942">C_var: 15–160 pF Air Variable</text>
+  <text x="134" y="353" text-anchor="middle" font-size="11" fill="#475569">1 mm Air Gap (&gt;1000 V Rating)</text>
+  <text x="134" y="368" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0d9488">Insulated Non-Conductive Shaft</text>
+
+  <!-- STAGE 3: PARALLEL PADDING CAPACITOR (C_pad) -->
+  <circle cx="255" cy="432" r="4.5" fill="#334155"/>
+  <circle cx="565" cy="432" r="4.5" fill="#334155"/>
+  <line x1="255" y1="432" x2="386" y2="432" stroke="#334155" stroke-width="3"/>
+  <line x1="434" y1="432" x2="565" y2="432" stroke="#334155" stroke-width="3"/>
+
+  <!-- Dipped Silver Mica Component Graphic -->
+  <g filter="url(#shadow)">
+    <rect x="386" y="414" width="48" height="36" rx="11" fill="url(#micaGrad)" stroke="#5c2d0c" stroke-width="1.5"/>
+    <text x="410" y="430" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">68 pF</text>
+    <text x="410" y="443" text-anchor="middle" font-size="9.5" font-weight="600" fill="#fde68a">1000 V</text>
+  </g>
+  <!-- Label Card for C_pad -->
+  <rect x="586" y="405" width="205" height="54" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="688" y="424" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2942">C_pad: 68 pF Silver Mica</text>
+  <text x="688" y="440" text-anchor="middle" font-size="11" fill="#475569">1000 V Fixed (or 4× 68 pF 500V 2S2P)</text>
+  <text x="688" y="454" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0d9488">Parallel Band-Shift Capacitor</text>
+
+  <!-- STAGE 4: SYMMETRIC COUPLING CAPACITORS (C_c1 & C_c2) -->
+  <!-- Continuous vertical connection from Bus A (255,515) through C_c1 to Toroid Input 1 (366,645) -->
+  <line x1="255" y1="515" x2="255" y2="532" stroke="#334155" stroke-width="3"/>
+  <g filter="url(#shadow)">
+    <rect x="233" y="532" width="44" height="34" rx="10" fill="url(#micaGrad)" stroke="#5c2d0c" stroke-width="1.5"/>
+    <text x="255" y="547" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">22 pF</text>
+    <text x="255" y="559" text-anchor="middle" font-size="9" font-weight="600" fill="#fde68a">500 V</text>
+  </g>
+  <!-- Continuous solid wire from bottom of C_c1 (255,566) directly into Toroid Input Left (366,645) -->
+  <polyline points="255,566 255,612 366,612 366,645" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Left Label for C_c1 -->
+  <rect x="35" y="523" width="185" height="50" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="127" y="543" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2942">C_c1: 22 pF (500 V)</text>
+  <text x="127" y="559" text-anchor="middle" font-size="10.5" fill="#475569">Silver Mica Coupling (Leg A)</text>
+
+  <!-- Continuous vertical connection from Bus B (565,515) through C_c2 to Toroid Input 2 (454,645) -->
+  <line x1="565" y1="515" x2="565" y2="532" stroke="#334155" stroke-width="3"/>
+  <g filter="url(#shadow)">
+    <rect x="543" y="532" width="44" height="34" rx="10" fill="url(#micaGrad)" stroke="#5c2d0c" stroke-width="1.5"/>
+    <text x="565" y="547" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">22 pF</text>
+    <text x="565" y="559" text-anchor="middle" font-size="9" font-weight="600" fill="#fde68a">500 V</text>
+  </g>
+  <!-- Continuous solid wire from bottom of C_c2 (565,566) directly into Toroid Input Right (454,645) -->
+  <polyline points="565,566 565,612 454,612 454,645" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Right Label for C_c2 -->
+  <rect x="600" y="523" width="185" height="50" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="692" y="543" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2942">C_c2: 22 pF (500 V)</text>
+  <text x="692" y="559" text-anchor="middle" font-size="10.5" fill="#475569">Silver Mica Coupling (Leg B)</text>
+
+  <!-- STAGE 5: T31 MM GREEN FERRITE TOROID 1:1 GUANELLA BALUN -->
+  <g filter="url(#shadow)">
+    <!-- Outer Green Ferrite Ring -->
+    <circle cx="410" cy="685" r="46" fill="url(#toroidGrad)" stroke="#0f4727" stroke-width="2"/>
+    <!-- Inner Hole -->
+    <circle cx="410" cy="685" r="20" fill="#f8fafc" stroke="#0f4727" stroke-width="1.5"/>
+    <!-- Bifilar Windings Left Half (5 Turns) -->
+    <path d="M 366 668 Q 382 672 391 674" fill="none" stroke="#d97706" stroke-width="3.5"/>
+    <path d="M 364 680 Q 380 682 390 682" fill="none" stroke="#b91c1c" stroke-width="3.5"/>
+    <path d="M 364 691 Q 380 691 390 690" fill="none" stroke="#d97706" stroke-width="3.5"/>
+    <path d="M 367 703 Q 382 700 391 697" fill="none" stroke="#b91c1c" stroke-width="3.5"/>
+    <!-- Midpoint Reisert Crossover Across Center -->
+    <line x1="391" y1="697" x2="429" y2="673" stroke="#d97706" stroke-width="3"/>
+    <line x1="391" y1="692" x2="429" y2="668" stroke="#b91c1c" stroke-width="3"/>
+    <!-- Bifilar Windings Right Half (5 Turns) -->
+    <path d="M 429 674 Q 438 672 454 668" fill="none" stroke="#d97706" stroke-width="3.5"/>
+    <path d="M 430 682 Q 440 682 456 680" fill="none" stroke="#b91c1c" stroke-width="3.5"/>
+    <path d="M 430 690 Q 440 691 456 691" fill="none" stroke="#d97706" stroke-width="3.5"/>
+    <path d="M 429 697 Q 438 700 454 703" fill="none" stroke="#b91c1c" stroke-width="3.5"/>
+  </g>
+
+  <!-- Balun Description Card -->
+  <rect x="492" y="652" width="285" height="68" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="634" y="672" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2942">T1: 1:1 Guanella Current Balun</text>
+  <text x="634" y="689" text-anchor="middle" font-size="11" fill="#475569">T31 mm Green Ferrite Toroid Core</text>
+  <text x="634" y="705" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0d9488">10 Bifilar Turns w/ Midpoint Crossover</text>
+
+  <!-- Wires from Toroid Output to SO-239 Connector -->
+  <polyline points="396,729 396,768 410,768 410,780" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+  <polyline points="424,729 424,768 434,768 434,788" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- STAGE 6: SO-239 CHASSIS CONNECTOR TO TRANSCEIVER -->
+  <g filter="url(#shadow)">
+    <!-- Flange -->
+    <rect x="376" y="782" width="68" height="10" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
+    <!-- Threaded Barrel -->
+    <rect x="394" y="792" width="32" height="24" rx="2" fill="url(#alumGrad)" stroke="#475569" stroke-width="1.2"/>
+    <line x1="394" y1="798" x2="426" y2="798" stroke="#64748b" stroke-width="1"/>
+    <line x1="394" y1="804" x2="426" y2="804" stroke="#64748b" stroke-width="1"/>
+    <line x1="394" y1="810" x2="426" y2="810" stroke="#64748b" stroke-width="1"/>
+    <!-- Center Pin -->
+    <circle cx="410" cy="780" r="3.5" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
+  </g>
+
+  <!-- Coax Line to Rig -->
+  <line x1="410" y1="816" x2="410" y2="838" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+  <rect x="240" y="838" width="340" height="34" rx="8" fill="#0f2942"/>
+  <text x="410" y="859" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">SO-239 Output → 50 Ω Coax → MFJ-971 Tuner → uBitx V6</text>
+</svg>
+        <div class="diagram-caption">
+          Figure 1: Top-to-bottom component layout and balanced RF feed chain for the 20m QRP Army Loop Antenna.
+        </div>
+      </div>
+
+      <h2>5. Bill of Materials</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Designator</th>
+              <th>Component</th>
+              <th>Value / Specification</th>
+              <th>Rating &amp; Construction Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>L1</strong></td>
+              <td>Main Radiating Loop</td>
+              <td>70 cm of 14 SWG (2.032 mm) bare solid copper wire</td>
+              <td>Formed into a clean 22.3 cm diameter circle</td>
+            </tr>
+            <tr>
+              <td><strong>C_var</strong></td>
+              <td>Main Tuning Capacitor</td>
+              <td>15–160 pF air variable capacitor</td>
+              <td><strong>1 mm air gap</strong> (&approx;1000–1500 V breakdown); fit with an insulated shaft</td>
+            </tr>
+            <tr>
+              <td><strong>C_pad</strong></td>
+              <td>Fixed Padding Capacitor</td>
+              <td><strong>68 pF</strong> total</td>
+              <td><strong>1000 V</strong> Silver Mica (single 68 pF 1000 V unit, or four 68 pF 500 V units in 2S2P)</td>
+            </tr>
+            <tr>
+              <td><strong>C_c1, C_c2</strong></td>
+              <td>Balanced Coupling Capacitors</td>
+              <td><strong>22 pF</strong> (Qty: 2, matched pair)</td>
+              <td><strong>500 V</strong> Silver Mica (each sees half the loop voltage, &approx;235 V<sub>peak</sub>)</td>
+            </tr>
+            <tr>
+              <td><strong>T1</strong></td>
+              <td>1:1 Guanella Current Balun</td>
+              <td>10 bifilar turns on <strong>T31 mm Green Ferrite Toroid</strong></td>
+              <td>Twisted 20–22 SWG enameled copper wire with midpoint crossover</td>
+            </tr>
+            <tr>
+              <td><strong>J1</strong></td>
+              <td>Coax Chassis Connector</td>
+              <td>SO-239 (UHF Female) bulkhead receptacle</td>
+              <td>Connects 50 &Omega; coax feedline to MFJ-971 tuner and transceiver</td>
+            </tr>
+            <tr>
+              <td><strong>Enclosure</strong></td>
+              <td>Tuning Unit Housing</td>
+              <td>Non-metallic ABS / PVC project box</td>
+              <td>Never use a metal box, which detunes the loop and absorbs RF</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout-box">
+        <div class="callout-title">Using 500 V Silver Mica Capacitors for the 68 pF Padding Stage</div>
+        <p style="margin-bottom: 8px;">
+          While <strong>500 V</strong> silver mica capacitors have more than a 2&times; safety margin at positions <strong>C_c1</strong> and <strong>C_c2</strong>, the padding capacitor (<strong>C_pad</strong>) sits directly across the full 475 V<sub>peak</sub> loop potential. If a single 1000 V capacitor is unavailable, wire <strong>four 68 pF 500 V silver micas in a 2-series, 2-parallel (2S2P) bank</strong> to obtain <strong>68 pF at 1000 V</strong>:
+        </p>
+        <div class="bank-box">
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+---[ 68 pF 500V ]---[ 68 pF 500V ]---+<br>
+          Node A --+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+-- Node B &nbsp;(Total = 68 pF @ 1000 V)<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+---[ 68 pF 500V ]---[ 68 pF 500V ]---+
+        </div>
+      </div>
+
+      <h2>6. Step-by-Step Construction Manual</h2>
+      <h3>Step 1: Winding the 1:1 Guanella Current Balun</h3>
+      <ol>
+        <li>Cut two <strong>45 cm</strong> lengths of <strong>20–22 SWG</strong> (0.7–0.9 mm) enameled copper wire and twist them together evenly at roughly <strong>3–4 twists per cm</strong> to form an &approx;50 &Omega; transmission line.</li>
+        <li>Wind <strong>5 turns</strong> of the twisted pair smoothly around one half of the <strong>T31 mm green ferrite toroid</strong>.</li>
+        <li>At the midpoint (after turn 5), pass the twisted pair straight across the center opening of the toroid to the opposite side (W1JR / Reisert crossover) and wind the remaining <strong>5 turns</strong> in the opposite direction around the second half of the core.</li>
+        <li>Confirm that the input and output lead pairs exit <strong>180&deg; opposite</strong> each other. Strip and tin the ends.</li>
+        <li>Secure the core inside the plastic enclosure using a nylon cable tie—never pass a metallic screw through the center of the toroid.</li>
+      </ol>
+
+      <h3>Step 2: Forming &amp; Mounting the Copper Loop</h3>
+      <ol>
+        <li>Straighten the <strong>70 cm</strong> length of <strong>14 SWG</strong> copper wire and form it smoothly around a cylindrical mandrel (such as a paint can or PVC pipe of ~21–22 cm diameter) until it holds a clean <strong>22.3 cm</strong> circle.</li>
+        <li>Clean both ends of the wire thoroughly with fine sandpaper or steel wool until bright copper is exposed.</li>
+        <li>Pass the two ends through closely spaced holes on top of the non-metallic project box, leaving roughly 1.5–2 cm inside for direct soldering. Support the upper arc of the loop with a lightweight PVC tee or wooden dowel upright so it cannot flex.</li>
+      </ol>
+
+      <h3>Step 3: Assembling the Tuning &amp; Matching Network</h3>
+      <p>
+        Because the loop&rsquo;s radiation resistance is only a fraction of a milliohm, <strong>every milliohm of stray solder or contact resistance directly reduces radiated efficiency</strong>.
+      </p>
+      <ol>
+        <li>Mount the <strong>160 pF air variable capacitor</strong> inside the plastic enclosure and attach a <strong>non-conductive plastic shaft extension and tuning knob</strong> through the front panel.</li>
+        <li>Solder the copper loop ends directly to the stator and rotor terminals of the 160 pF variable capacitor using short, heavy copper leads (avoid alligator clips or thin hookup wire).</li>
+        <li>Solder the <strong>68 pF (1000 V)</strong> padding capacitor directly across the variable capacitor terminals, keeping lead lengths under <strong>1 cm</strong>.</li>
+        <li>Solder one <strong>22 pF (500 V)</strong> silver mica capacitor (<strong>C_c1</strong>) from Node A to one input wire of the 1:1 Guanella balun, and the second <strong>22 pF (500 V)</strong> capacitor (<strong>C_c2</strong>) from Node B to the other input wire of the balun.</li>
+        <li>Solder the output pair of the 1:1 balun directly to the chassis-mount <strong>SO-239</strong> coax connector on the rear of the enclosure.</li>
+      </ol>
+
+      <h2>7. Station Setup &amp; Safe Alignment Procedure (uBitx V6 + MFJ-971)</h2>
+      <p>
+        Because the <strong>uBitx V6</strong> does not include an internal SWR bridge and its <strong>IRF510 final MOSFETs</strong> are sensitive to sustained high SWR during tuning, follow this exact sequence:
+      </p>
+      <ol>
+        <li><strong>Station Interconnects:</strong> Connect the uBitx V6 to the <strong>MFJ-971</strong> tuner using a short 0.5–1 m coaxial patch lead, and run 1.5–3 m of 50 &Omega; coax from the MFJ-971 to the loop enclosure. Wind 4–5 turns of the coax through a clip-on ferrite near the transceiver to prevent stray RF pickup on the mic or Raduino display.</li>
+        <li><strong>Bypass the Tuner First:</strong> Set the MFJ-971 to <strong>BYPASS</strong> and switch its meter to the <strong>6W QRP</strong> scale.</li>
+        <li><strong>Peak Resonance by Ear (Receive Only):</strong> Tune the uBitx V6 to your target frequency (e.g., <strong>14.200 MHz USB</strong> or <strong>14.074 MHz FT8</strong>). Slowly turn the loop&rsquo;s insulated tuning knob until background band noise and incoming signals rise sharply.</li>
+        <li><strong>Verify the SWR Dip at Low Duty Cycle:</strong> Switch the uBitx V6 to <strong>CW</strong> mode and transmit brief <strong>3–5 second key-down bursts</strong> while fine-tuning the loop&rsquo;s air variable capacitor for minimum reflected power on the MFJ-971 meter. Pause a few seconds between bursts to let the IRF510 heatsinks cool.
+          <br><em>Tip:</em> If the loop&rsquo;s natural minimum SWR at resonance is <strong>1.5:1 or lower</strong>, your 22 pF coupling values are ideal. If it sits above <strong>1.8:1</strong>, replace both 22 pF capacitors with <strong>27 pF</strong> silver micas (always keeping both values identical).
+        </li>
+        <li><strong>Final Touch-Up with the MFJ-971:</strong> Switch the MFJ-971 <strong>IN</strong> and lightly adjust its controls only to trim the remaining slight mismatch down to <strong>1.0:1</strong>.</li>
+        <li><strong>Re-Tuning Rule:</strong> Whenever you QSY more than <strong>20–25 kHz</strong> on 20m, always re-peak the <strong>loop&rsquo;s variable capacitor first</strong>, then touch up the MFJ-971.</li>
+      </ol>
+
+      <div class="callout-box warning">
+        <div class="callout-title">8. Indoor Operating &amp; RF Safety Guidelines</div>
+        <ul style="margin-bottom: 0;">
+          <li><strong>Clearance from Metal:</strong> Position the loop at least <strong>1 to 1.5 meters</strong> away from metal window grilles, aluminum frames, reinforced concrete walls, and desktop electronics. Nearby metal shifts the resonant frequency downward and absorbs RF energy.</li>
+          <li><strong>Directional Nulling:</strong> The loop radiates maximally in the plane of the wire (broadside to the edges) and exhibits sharp nulls perpendicular to its face. Rotate the base to aim the edge toward your target DX path or point the broad face at local QRM sources.</li>
+          <li><strong>RF Exposure Safety:</strong> Even at 5W QRP, high-intensity magnetic and electric near-fields exist around a compact loop during transmission. Maintain a minimum safe distance of <strong>0.5 to 1 meter</strong> between the loop and operators while transmitting, and never touch the loop wire or capacitor plates when keyed down.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+  <div class="pager"><span></span><a class="btn ghost" href="index.html#projects">Index</a><a class="btn" href="el84.html">Single Tube EL84 CW/AM Transmitter &rarr;</a></div>
+</main>
+<footer><div class="wrap">
+  <div class="mono">73 DE VU3GAO</div>
+  <div>Nitin William &middot; Amateur radio &amp; electronics experiments</div>
+  <a class="mail" href="mailto:nmwilliam@technologist.com">nmwilliam@technologist.com</a>
+</div></footer>
+<script>
+document.querySelectorAll('.code button').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = b.parentNode.querySelector('pre').innerText;
+    var done = function(){ b.textContent='COPIED'; setTimeout(function(){ b.textContent='COPY'; },1600); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(t).then(done); }
+    else { var r=document.createRange(); r.selectNodeContents(b.parentNode.querySelector('pre')); var s=getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); done(); }
+  });
+});
+</script>
+</body>
+</html>
