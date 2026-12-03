@@ -1,0 +1,14 @@
+# WiFi Access Point Settings
+WIFI_SSID = "GAO_WIFI_HF_Dual_Band_VFO_BFO"
+WIFI_PASSWORD = "admin123"
+
+# Si5351 Calibration (Parts Per Billion)
+# Adjust this to zero-beat your reference oscillator
+SI_CAL_PPB = 0
+
+# Intermediate Frequency (10MHz is common for BITX)
+IF_FREQ = 10000000
+
+# BFO Frequencies (Adjust based on your crystal filter profile)
+BFO_USB_POS = 10001500
+BFO_LSB_POS = 9998500
