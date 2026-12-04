@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QRP Dummy Load RF Power Meter with ESP32-C3 OLED | VU3GAO</title>
+<meta name="description" content="A 50 ohm QRP dummy load with a built-in RF power meter: diode detector, ESP32-C3 board with OLED and MicroPython code showing watts and peak hold. Circuit, photo and code by VU3GAO.">
+<!-- seo -->
+<meta name="keywords" content="QRP dummy load, RF power meter, 50 ohm dummy load, ESP32-C3 power meter, OLED power meter, MicroPython, diode detector, QRP watt meter, ham radio, VU3GAO">
+<meta name="author" content="Nitin William (VU3GAO)">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://vu3gao.github.io/dummyload.html">
+<meta property="og:site_name" content="VU3GAO">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="QRP Dummy Load RF Power Meter with ESP32-C3 OLED | VU3GAO">
+<meta property="og:description" content="A 50 ohm QRP dummy load with a built-in RF power meter: diode detector, ESP32-C3 board with OLED and MicroPython code showing watts and peak hold. Circuit, photo and code by VU3GAO.">
+<meta property="og:url" content="https://vu3gao.github.io/dummyload.html">
+<meta property="og:image" content="https://vu3gao.github.io/images/thumbs/dummyload.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="QRP Dummy Load RF Power Meter with ESP32-C3 OLED | VU3GAO">
+<meta name="twitter:description" content="A 50 ohm QRP dummy load with a built-in RF power meter: diode detector, ESP32-C3 board with OLED and MicroPython code showing watts and peak hold. Circuit, photo and code by VU3GAO.">
+<meta name="twitter:image" content="https://vu3gao.github.io/images/thumbs/dummyload.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://vu3gao.github.io/dummyload.html#article","headline":"QRP Dummy Load RF Power Meter with ESP32-C3 OLED | VU3GAO","description":"A 50 ohm QRP dummy load with a built-in RF power meter: diode detector, ESP32-C3 board with OLED and MicroPython code showing watts and peak hold. Circuit, photo and code by VU3GAO.","url":"https://vu3gao.github.io/dummyload.html","mainEntityOfPage":"https://vu3gao.github.io/dummyload.html","image":"https://vu3gao.github.io/images/thumbs/dummyload.jpg","inLanguage":"en","author":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"publisher":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"keywords":"QRP dummy load, RF power meter, 50 ohm dummy load, ESP32-C3 power meter, OLED power meter, MicroPython, diode detector, QRP watt meter, ham radio, VU3GAO","dateModified":"2026-12-04","isPartOf":{"@id":"https://vu3gao.github.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://vu3gao.github.io/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://vu3gao.github.io/#projects"},{"@type":"ListItem","position":3,"name":"QRP Dummy Load RF Power Meter with ESP32-C3 OLED | VU3GAO","item":"https://vu3gao.github.io/dummyload.html"}]}]}
+</script>
+<!-- /seo -->
+<meta name="theme-color" content="#120e0a">
+<style>
+:root{
+  --bg:#120e0a; --bg2:#1a140e; --panel:#211a12; --panel2:#2a2118; --line:#4a3a26;
+  --brass:#d4a24c; --brass-l:#f1d08a; --amber:#ffb347; --glow:#ff9d2e;
+  --cream:#f3e6c8; --text:#e6d8b8; --muted:#b09c78; --green:#8fd68f; --red:#e0604a;
+  --wood:#5a2a14;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); line-height:1.7; font-size:16.5px;
+  font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(255,157,46,.14), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg,#17110b,#0e0a07 60%);
+  background-attachment:fixed;
+}
+a{color:var(--brass-l); text-decoration-color:rgba(241,208,138,.4); text-underline-offset:3px}
+a:hover{color:#fff; text-decoration-color:var(--amber)}
+.mono,code,pre,.tag,.chip,.label,nav a,.dial-readout{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+.wrap{max-width:1040px; margin:0 auto; padding:0 20px}
+
+/* top rail */
+.rail{position:sticky; top:0; z-index:20; background:linear-gradient(180deg,#2b2016,#1a130c);
+  border-bottom:2px solid var(--brass); box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.rail .wrap{display:flex; align-items:center; gap:14px; min-height:52px; flex-wrap:wrap}
+.rail .brand{display:flex; align-items:center; gap:10px; font-weight:700; color:var(--brass-l); text-decoration:none; letter-spacing:.08em}
+.rail .brand img{height:34px; width:auto; display:block}
+.rail nav{margin-left:auto; display:flex; gap:4px; flex-wrap:wrap}
+.rail nav a{color:var(--cream); text-decoration:none; font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  padding:6px 12px; border-radius:6px; border:1px solid transparent}
+.rail nav a:hover{border-color:var(--brass); background:rgba(212,162,76,.12); color:#fff}
+.led{width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* tuning dial */
+.dial{background:linear-gradient(180deg,#0b0805,#17100a); border:1px solid var(--line); border-radius:12px;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.8), 0 0 0 3px #2a2016, 0 0 0 4px var(--brass); overflow:hidden; position:relative}
+.dial svg{display:block; width:100%; height:auto}
+.dial .needle{animation:sweep 22s ease-in-out infinite alternate; transform-origin:center}
+@keyframes sweep{from{transform:translateX(-300px)}to{transform:translateX(300px)}}
+.dial-readout{position:absolute; right:14px; top:8px; color:var(--amber); font-size:13px; letter-spacing:.12em; text-shadow:0 0 8px var(--glow)}
+
+/* hero */
+.hero{padding:40px 0 20px; text-align:center}
+.hero .logo{max-width:min(520px,86%); height:auto; filter:drop-shadow(0 12px 22px rgba(0,0,0,.75)) drop-shadow(0 0 28px rgba(255,157,46,.25))}
+.hero .call{margin:6px 0 4px; color:var(--brass-l); letter-spacing:.35em; text-transform:uppercase; font-size:13px}
+.hero p.sub{max-width:680px; margin:10px auto 26px; color:var(--muted); font-style:italic}
+
+/* section headings */
+.sec-title{display:flex; align-items:center; gap:14px; margin:46px 0 18px; color:var(--cream); font-size:23px; letter-spacing:.04em}
+.sec-title::before,.sec-title::after{content:""; height:2px; flex:1; background:linear-gradient(90deg,transparent,var(--brass))}
+.sec-title::after{transform:scaleX(-1)}
+
+/* project cards */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px}
+.card{display:flex; flex-direction:column; text-decoration:none; color:var(--text); overflow:hidden;
+  background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.45); transition:transform .18s, border-color .18s, box-shadow .18s; position:relative}
+.card:hover{transform:translateY(-4px); border-color:var(--brass); box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 22px rgba(255,157,46,.16)}
+.card .thumb{height:170px; background:#0c0906 center/cover no-repeat; border-bottom:2px solid var(--brass); position:relative}
+.card .thumb.ph{display:flex; align-items:center; justify-content:center; background:
+  radial-gradient(circle at 50% 120%, rgba(255,157,46,.28), transparent 60%), repeating-linear-gradient(0deg,#17100a 0 6px,#1d150d 6px 12px)}
+.card .thumb.ph svg{width:96px; height:96px; stroke:var(--brass-l); fill:none; stroke-width:2.2; filter:drop-shadow(0 0 8px rgba(255,157,46,.5))}
+.card .body{padding:16px 18px 20px; display:flex; flex-direction:column; gap:8px; flex:1}
+.card h3{margin:0; color:var(--cream); font-size:18.5px; line-height:1.3}
+.card p{margin:0; color:var(--muted); font-size:14.5px; line-height:1.55}
+.tag{align-self:flex-start; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#1a1208;
+  background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:3px 10px; border-radius:999px; font-weight:700}
+.card .go{margin-top:auto; color:var(--amber); font-size:13px; letter-spacing:.1em; font-family:ui-monospace,Consolas,monospace}
+.card.featured{grid-column:1/-1; flex-direction:row}
+.card.featured .thumb{height:auto; min-height:230px; width:42%; border-bottom:0; border-right:2px solid var(--brass)}
+.card.featured h3{font-size:24px}
+.card.featured .body{justify-content:center}
+.ribbon{position:absolute; top:14px; left:-34px; transform:rotate(-38deg); background:var(--glow); color:#1a0e04; font-size:11px;
+  font-weight:700; letter-spacing:.18em; padding:4px 44px; z-index:2; font-family:ui-monospace,Consolas,monospace; box-shadow:0 2px 8px rgba(0,0,0,.5)}
+
+/* link list & panels */
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px; padding:22px 26px; box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.links{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px 28px}
+.links li{padding-left:22px; position:relative; margin:0; font-size:15px}
+.links li::before{content:"\25C9"; position:absolute; left:0; color:var(--brass); font-size:13px; top:2px}
+.links small{display:block; color:var(--muted); font-size:13.5px; line-height:1.4}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+.solar{text-align:center}
+.solar img{max-width:100%; height:auto; border-radius:6px; background:#fff}
+
+/* article pages */
+.article{margin:30px auto 10px; background:linear-gradient(180deg,#241c13,#1b150e); border:1px solid var(--line);
+  border-radius:14px; overflow:hidden; box-shadow:0 18px 44px rgba(0,0,0,.6)}
+.article-hero{padding:34px 42px 28px; border-bottom:4px solid var(--brass);
+  background:radial-gradient(700px 240px at 85% -40%, rgba(255,157,46,.32), transparent 70%), linear-gradient(135deg,#3a2415 0%,#1e140c 100%)}
+.badge{display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:12px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:#1a1208; background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:5px 14px; border-radius:999px; margin-bottom:12px}
+.article-hero h1{margin:0 0 14px; font-size:31px; line-height:1.22; color:var(--cream); text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.meta{display:flex; flex-wrap:wrap; gap:8px 22px; font-size:13.5px; color:var(--muted); font-family:ui-monospace,Consolas,monospace}
+.meta strong{color:var(--brass-l); font-weight:600}
+.content{padding:34px 42px 44px}
+.content h2{color:var(--brass-l); font-size:23px; margin:40px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line)}
+.content h2:first-child{margin-top:0}
+.content h3{color:var(--amber); font-size:18px; margin:24px 0 8px}
+.content p{margin:0 0 15px}
+.content ul,.content ol{margin:0 0 18px; padding-left:26px}
+.content li{margin-bottom:8px}
+.content li::marker{color:var(--brass)}
+.content strong{color:var(--cream)}
+.content hr{border:0; border-top:1px solid var(--line); margin:28px 0}
+
+figure{margin:24px 0; text-align:center}
+figure img{max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); box-shadow:0 10px 26px rgba(0,0,0,.6); background:#000}
+figcaption,.diagram-caption{font-size:13.5px; color:var(--muted); margin-top:10px; font-style:italic}
+.diagram-section{margin:26px 0; text-align:center}
+.diagram-section svg{border-radius:12px; box-shadow:0 10px 26px rgba(0,0,0,.6); border:1px solid var(--line)}
+
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:18px 0 24px}
+.spec-card{background:#150f09; border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:8px; padding:14px 16px;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+.spec-card .label{font-size:11.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:700; margin-bottom:4px}
+.spec-card .value{font-size:16px; font-weight:700; color:var(--brass-l)}
+
+.table-wrap{overflow-x:auto; margin:18px 0 26px; border-radius:8px; border:1px solid var(--line)}
+table{width:100%; border-collapse:collapse; font-size:14.5px}
+th{background:linear-gradient(180deg,#5b3a1c,#3c2611); color:var(--brass-l); text-align:left; padding:12px 14px; font-weight:600; letter-spacing:.03em}
+td{padding:11px 14px; border-bottom:1px solid #3a2d1d; vertical-align:top}
+tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+tr:last-child td{border-bottom:none}
+
+.callout-box{background:rgba(143,214,143,.07); border:1px solid rgba(143,214,143,.3); border-left:4px solid var(--green); border-radius:8px; padding:16px 20px; margin:22px 0}
+.callout-box.warning{background:rgba(255,157,46,.09); border-color:rgba(255,157,46,.35); border-left-color:var(--glow)}
+.callout-box.danger{background:rgba(224,96,74,.1); border-color:rgba(224,96,74,.4); border-left-color:var(--red)}
+.callout-title{font-weight:700; color:var(--cream); margin-bottom:6px; font-size:15.5px}
+.callout-box p:last-child{margin-bottom:0}
+.bank-box{background:#0d0a07; border:1px solid var(--line); border-radius:8px; padding:14px 18px; font-size:13.5px; overflow-x:auto; color:var(--green); margin:12px 0 20px}
+
+.code{position:relative; margin:20px 0 26px}
+.code pre{margin:0; background:#0b0806; border:1px solid var(--line); border-left:4px solid var(--brass); border-radius:8px;
+  padding:18px 20px; overflow:auto; max-height:640px; font-size:13px; line-height:1.55; color:#e9dcc0; tab-size:2; box-shadow:inset 0 0 20px rgba(0,0,0,.6)}
+.code button{position:absolute; top:8px; right:12px; z-index:2; background:#2a2016; color:var(--brass-l); border:1px solid var(--brass); border-radius:6px;
+  font:12px ui-monospace,Consolas,monospace; letter-spacing:.08em; padding:4px 10px; cursor:pointer}
+.code button:hover{background:var(--brass); color:#1a1208}
+.cm{color:#8f8a73; font-style:italic}
+
+.pager{display:flex; justify-content:space-between; gap:14px; margin:26px 0 0; flex-wrap:wrap}
+.btn{display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:13px; letter-spacing:.1em; text-transform:uppercase; text-decoration:none;
+  color:#1a1208; background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:9px 18px; border-radius:8px; font-weight:700; box-shadow:0 3px 0 #7a5a22}
+.btn:hover{color:#000; filter:brightness(1.08)}
+.btn.ghost{background:transparent; color:var(--brass-l); border:1px solid var(--brass); box-shadow:none}
+
+footer{margin-top:50px; border-top:2px solid var(--brass); background:linear-gradient(180deg,#1a130c,#0d0905); padding:26px 0 40px; text-align:center; color:var(--muted); font-size:14px}
+footer .mono{color:var(--brass-l); letter-spacing:.2em}
+footer a.mail{display:inline-block; margin-top:8px}
+
+@media (max-width:760px){
+  .article-hero,.content{padding:24px 20px}
+  .article-hero h1{font-size:24px}
+  .card.featured{flex-direction:column}
+  .card.featured .thumb{width:100%; min-height:190px; border-right:0; border-bottom:2px solid var(--brass)}
+  .two{grid-template-columns:1fr}
+  .rail nav{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){ .dial .needle,.led{animation:none} html{scroll-behavior:auto} }
+@media print{ body{background:#fff;color:#000} .rail,.dial,footer,.pager,.code button{display:none} .article{box-shadow:none;border:0;background:#fff} .article-hero{background:#eee} .article-hero h1,.content h2,.content h3,.content strong{color:#000} }
+
+.cp-logo{position:absolute; top:26px; right:34px; height:46px; width:auto; filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+.article-hero{position:relative}
+.shot{max-width:640px; margin-left:auto; margin-right:auto}
+.shot img{background:#fff}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.fig-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; align-items:start}
+.pdfbtn{margin:6px 0 4px}
+.spec-card .value{overflow-wrap:anywhere}
+@media (max-width:760px){ .cp-logo{position:static; display:block; margin-bottom:14px; height:38px} .two-col{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header class="rail"><div class="wrap">
+  <a class="brand" href="index.html" title="VU3GAO home"><img src="images/vu3gao.gif" alt="VU3GAO"><span class="led" aria-hidden="true"></span></a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="dial" style="margin-top:26px"><svg viewBox='0 0 940 100' role='img' aria-label='Decorative radio tuning dial'><defs><linearGradient id='dg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a1c0e'/><stop offset='1' stop-color='#0d0805'/></linearGradient><linearGradient id='ng' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#ff7a1a' stop-opacity='0'/><stop offset='.5' stop-color='#ffb347'/><stop offset='1' stop-color='#ff7a1a' stop-opacity='0'/></linearGradient></defs><rect width='940' height='100' fill='url(#dg)'/><line x1='20' y1='28' x2='20' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='20' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>1</text><line x1='27.5' y1='28' x2='27.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='35' y1='28' x2='35' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='42.5' y1='28' x2='42.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='50' y1='28' x2='50' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='57.5' y1='28' x2='57.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='65' y1='28' x2='65' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='72.5' y1='28' x2='72.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='80' y1='28' x2='80' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='87.5' y1='28' x2='87.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='95' y1='28' x2='95' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='95' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>3.5</text><line x1='102.5' y1='28' x2='102.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='110' y1='28' x2='110' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='117.5' y1='28' x2='117.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='125' y1='28' x2='125' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='132.5' y1='28' x2='132.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='140' y1='28' x2='140' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='147.5' y1='28' x2='147.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='155' y1='28' x2='155' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='162.5' y1='28' x2='162.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='170' y1='28' x2='170' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='170' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>6</text><line x1='177.5' y1='28' x2='177.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='185' y1='28' x2='185' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='192.5' y1='28' x2='192.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='200' y1='28' x2='200' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='207.5' y1='28' x2='207.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='215' y1='28' x2='215' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='222.5' y1='28' x2='222.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='230' y1='28' x2='230' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='237.5' y1='28' x2='237.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='245' y1='28' x2='245' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='245' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>8.5</text><line x1='252.5' y1='28' x2='252.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='260' y1='28' x2='260' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='267.5' y1='28' x2='267.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='275' y1='28' x2='275' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='282.5' y1='28' x2='282.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='290' y1='28' x2='290' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='297.5' y1='28' x2='297.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='305' y1='28' x2='305' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='312.5' y1='28' x2='312.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='320' y1='28' x2='320' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='320' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>11</text><line x1='327.5' y1='28' x2='327.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='335' y1='28' x2='335' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='342.5' y1='28' x2='342.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='350' y1='28' x2='350' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='357.5' y1='28' x2='357.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='365' y1='28' x2='365' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='372.5' y1='28' x2='372.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='380' y1='28' x2='380' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='387.5' y1='28' x2='387.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='395' y1='28' x2='395' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='395' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>13.5</text><line x1='402.5' y1='28' x2='402.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='410' y1='28' x2='410' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='417.5' y1='28' x2='417.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='425' y1='28' x2='425' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='432.5' y1='28' x2='432.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='440' y1='28' x2='440' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='447.5' y1='28' x2='447.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='455' y1='28' x2='455' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='462.5' y1='28' x2='462.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='470' y1='28' x2='470' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='470' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>16</text><line x1='477.5' y1='28' x2='477.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='485' y1='28' x2='485' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='492.5' y1='28' x2='492.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='500' y1='28' x2='500' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='507.5' y1='28' x2='507.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='515' y1='28' x2='515' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='522.5' y1='28' x2='522.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='530' y1='28' x2='530' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='537.5' y1='28' x2='537.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='545' y1='28' x2='545' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='545' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>18.5</text><line x1='552.5' y1='28' x2='552.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='560' y1='28' x2='560' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='567.5' y1='28' x2='567.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='575' y1='28' x2='575' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='582.5' y1='28' x2='582.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='590' y1='28' x2='590' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='597.5' y1='28' x2='597.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='605' y1='28' x2='605' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='612.5' y1='28' x2='612.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='620' y1='28' x2='620' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='620' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>21</text><line x1='627.5' y1='28' x2='627.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='635' y1='28' x2='635' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='642.5' y1='28' x2='642.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='650' y1='28' x2='650' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='657.5' y1='28' x2='657.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='665' y1='28' x2='665' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='672.5' y1='28' x2='672.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='680' y1='28' x2='680' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='687.5' y1='28' x2='687.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='695' y1='28' x2='695' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='695' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>23.5</text><line x1='702.5' y1='28' x2='702.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='710' y1='28' x2='710' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='717.5' y1='28' x2='717.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='725' y1='28' x2='725' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='732.5' y1='28' x2='732.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='740' y1='28' x2='740' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='747.5' y1='28' x2='747.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='755' y1='28' x2='755' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='762.5' y1='28' x2='762.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='770' y1='28' x2='770' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='770' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>26</text><line x1='777.5' y1='28' x2='777.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='785' y1='28' x2='785' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='792.5' y1='28' x2='792.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='800' y1='28' x2='800' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='807.5' y1='28' x2='807.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='815' y1='28' x2='815' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='822.5' y1='28' x2='822.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='830' y1='28' x2='830' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='837.5' y1='28' x2='837.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='845' y1='28' x2='845' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='845' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>28.5</text><line x1='852.5' y1='28' x2='852.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='860' y1='28' x2='860' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='867.5' y1='28' x2='867.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='875' y1='28' x2='875' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='882.5' y1='28' x2='882.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='890' y1='28' x2='890' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='897.5' y1='28' x2='897.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='905' y1='28' x2='905' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='912.5' y1='28' x2='912.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='920' y1='28' x2='920' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='920' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>31</text><text x='20' y='16' fill='#b09c78' font-size='11' font-family='Consolas,monospace' letter-spacing='3'>MHz</text><text x='920' y='16' text-anchor='end' fill='#b09c78' font-size='11' font-family='Consolas,monospace' letter-spacing='3'>VU3GAO &#183; HF &#183; QRP &#183; HOMEBREW</text><g class='needle'><rect x='467' y='4' width='4' height='92' fill='url(#ng)' opacity='.95'/><rect x='455' y='4' width='28' height='92' fill='#ff9d2e' opacity='.10'/></g></svg></div>
+  
+  <article class="article">
+    <header class="article-hero">
+      <div class="badge">MicroPython Project</div>
+      <h1>ESP32-C3 OLED QRP Dummy Load &amp; RF Power Meter</h1>
+      <div class="meta"><span><strong>Author:</strong> Nitin William (VU3GAO)</span><span><strong>Board:</strong> ESP32-C3 with 0.42&Prime; OLED</span><span><strong>Load:</strong> 50 &Omega; (8 &times; 100 &Omega;)</span><span><strong>Firmware:</strong> MicroPython</span></div>
+    </header>
+    <div class="content">
+<p>Every QRP builder needs a place to point a transmitter while testing, and it helps a lot to <strong>see how many watts</strong> are going in. This little project is exactly that: a <strong>50&nbsp;&Omega; dummy load</strong> made from eight ordinary 100&nbsp;&Omega; resistors, with a simple <strong>diode peak detector</strong> feeding an <strong>ESP32-C3 board with a built-in OLED</strong>. The display shows the power in watts, a <strong>peak-hold</strong> value and a small bar graph, and the board&rsquo;s LED lights while RF is present.</p>
+<div class="callout-box warning"><div class="callout-title">MicroPython, not CircuitPython</div><p>The code uses the <code>machine</code> module, <code>SoftI2C</code> and <code>framebuf</code>, so it runs on <strong>MicroPython</strong> firmware for the ESP32-C3. It will not run on CircuitPython without being rewritten.</p></div>
+
+<h2>The finished meter</h2>
+<figure><a href="images/dummyload-photo.jpg" target="_blank" rel="noopener"><img src="images/dummyload-photo.jpg" alt="Built QRP dummy load on strip board with eight resistors, ESP32-C3 OLED board and a coax pigtail with UHF connector" width="1600" height="796" loading="lazy"></a><figcaption>Figure 1: The prototype on strip board &mdash; eight resistors at the top, the detector parts and the ESP32-C3 OLED board below, and a short coax pigtail to the UHF socket.</figcaption></figure>
+
+<div class="spec-grid">
+<div class="spec-card"><div class="label">Dummy load</div><div class="value">50 &Omega;, 8 &times; 100 &Omega;</div></div>
+<div class="spec-card"><div class="label">Detector</div><div class="value">1N5711 diode, 0.01 &micro;F</div></div>
+<div class="spec-card"><div class="label">Divider</div><div class="value">100 k / 6.8 k + 3.6 V Zener</div></div>
+<div class="spec-card"><div class="label">ADC input</div><div class="value">GPIO3 (A3), 12-bit</div></div>
+<div class="spec-card"><div class="label">Display</div><div class="value">SSD1306 OLED, I&sup2;C</div></div>
+<div class="spec-card"><div class="label">Bar graph</div><div class="value">0 to 35 W</div></div>
+<div class="spec-card"><div class="label">Peak hold</div><div class="value">About 1.5 seconds</div></div>
+<div class="spec-card"><div class="label">Update rate</div><div class="value">About 6 times a second</div></div>
+</div>
+
+<h2>The circuit</h2>
+<figure><a href="images/dummyload-circuit.jpg" target="_blank" rel="noopener"><img src="images/dummyload-circuit.jpg" alt="Circuit of the QRP dummy load power meter: 8 resistors, 1N5711 detector diode, 100k and 6.8k divider, 3.6 V Zener and ESP32-C3 board connected to ADC A3" width="812" height="546" loading="lazy"></a><figcaption>Figure 2: Circuit of the dummy load and detector, with the ESP32-C3 connections (GND and ADC A3).</figcaption></figure>
+<h3>The 50 &Omega; dummy load</h3>
+<p>Four branches of two 100&nbsp;&Omega; resistors in series (R1&ndash;R2, R3&ndash;R4, R5&ndash;R6, R7&ndash;R8) are connected in parallel. Each branch is 200&nbsp;&Omega;, and four 200&nbsp;&Omega; branches in parallel give <strong>50&nbsp;&Omega;</strong>. Sharing the heat between eight resistors means each one only dissipates about one eighth of the total power. Use resistors with a power rating that suits the power and duty cycle you intend to test; this is a QRP load, not a kilowatt load.</p>
+<h3>The detector</h3>
+<p>The tap (TP1) is taken at the <strong>middle</strong> of the resistor pairs, so it sees <strong>half</strong> of the RF voltage across the load. The diode D1 (1N5711, a fast Schottky type) charges the 0.01&nbsp;&micro;F capacitor C5 to the peak of that voltage. A <strong>100 k / 6.8 k divider</strong> brings it down to a level the ESP32 can read, and a <strong>3.6&nbsp;V Zener</strong> across the lower resistor protects the ADC input against overload. The divider output goes to <strong>GPIO3 (A3)</strong> and the detector ground goes to the board&rsquo;s <strong>GND</strong>.</p>
+
+<h2>How the code works</h2>
+<ul>
+<li><strong>Splash screen:</strong> at power-up a small ESP logo bitmap is shown for 2 seconds, then &ldquo;Rf-Power Meter VU3GAO&rdquo; for another 2 seconds.</li>
+<li><strong>Reading the voltage:</strong> the ADC on GPIO3 is set to 12 bits with 11&nbsp;dB attenuation (about 0&ndash;3.3&nbsp;V). Each reading is the <strong>average of 50 samples</strong> taken 1&nbsp;ms apart, which smooths out noise.</li>
+<li><strong>Converting to watts:</strong> the ADC value is converted to volts (&times;&nbsp;3.3&nbsp;/&nbsp;4095), multiplied by <strong>15.7</strong> to undo the 100&nbsp;k&nbsp;/&nbsp;6.8&nbsp;k divider, and <strong>0.5&nbsp;V</strong> is added to make up for the diode drop. The power is then <code>V&sup2; / 25</code>. The 25 comes from the circuit: the tap sees half of the peak voltage, and P&nbsp;=&nbsp;V<sub>peak</sub>&sup2;&nbsp;/&nbsp;(2&nbsp;&times;&nbsp;50&nbsp;&Omega;), so with V<sub>tap</sub>&nbsp;=&nbsp;V<sub>peak</sub>&nbsp;/&nbsp;2 it becomes V<sub>tap</sub>&sup2;&nbsp;/&nbsp;25. The result is rounded to 0.1&nbsp;W.</li>
+<li><strong>Display:</strong> it shows <code>Pwr:</code> (present power), <code>Max:</code> (peak) and a bar graph that fills across the box for 0 to 35&nbsp;W.</li>
+<li><strong>Peak hold:</strong> a new maximum is held for 10 display updates (about 1.5 seconds) before the peak falls back to the present reading.</li>
+<li><strong>LED:</strong> the on-board LED on GPIO8 turns on when the power is 0.1&nbsp;W or more (on these boards the LED is active-low, which is why the code writes 0 to switch it on).</li>
+</ul>
+<div class="callout-box"><div class="callout-title">Calibrating</div><p>The constants <code>15.70</code> (divider ratio) and <code>+ 0.5</code> (diode drop) are the two numbers to tune. Compare the reading with a known power from a wattmeter or a calibrated source, and adjust them until the two agree. The code comment mentions a 1N914 for the 0.5&nbsp;V figure; the circuit above uses a 1N5711, which has a different forward drop, so a calibration check is worthwhile. Accuracy at low power depends on the diode drop; the meter is intended for QRP levels and for spotting relative changes.</p></div>
+
+<h2>Libraries and firmware required</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Item</th><th>Where it comes from</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td><strong>MicroPython firmware</strong> for ESP32-C3</td><td><a href="https://micropython.org/download/ESP32_GENERIC_C3/" target="_blank" rel="noopener">micropython.org &mdash; ESP32_GENERIC_C3</a></td><td>Runs the program</td></tr>
+<tr><td><code>ssd1306.py</code></td><td><a href="https://github.com/micropython/micropython-lib/blob/master/micropython/drivers/display/ssd1306/ssd1306.py" target="_blank" rel="noopener">micropython-lib &mdash; ssd1306 driver</a>. Copy it to the board.</td><td>OLED display driver</td></tr>
+<tr><td><code>machine</code> (Pin, SoftI2C, ADC)</td><td>Built into MicroPython</td><td>GPIO, I&sup2;C, ADC</td></tr>
+<tr><td><code>framebuf</code>, <code>time</code>, <code>math</code></td><td>Built into MicroPython</td><td>Logo bitmap, delays, squaring</td></tr>
+</tbody></table></div>
+
+<h2>Hardware connections</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>ESP32-C3 pin</th></tr></thead>
+<tbody>
+<tr><td>RF detector voltage (ADC)</td><td>GPIO3 (A3)</td></tr>
+<tr><td>OLED SDA (software I&sup2;C, 400 kHz)</td><td>GPIO5</td></tr>
+<tr><td>OLED SCL</td><td>GPIO6</td></tr>
+<tr><td>Status LED (on-board)</td><td>GPIO8</td></tr>
+<tr><td>Detector ground</td><td>GND</td></tr>
+</tbody></table></div>
+<p>The board in the photo has the small OLED built in, wired to GPIO5 and GPIO6, which is why the code drives it through <code>SoftI2C</code> on those pins. The text and bar graph are positioned in the middle of the 128&times;64 buffer, which is where this board&rsquo;s small display window sits. If you use a different OLED, you may need to change the pins and the screen positions.</p>
+
+<h2>Getting started</h2>
+<ol>
+<li>Flash <strong>MicroPython</strong> to the ESP32-C3 (for example with <code>esptool</code>, following the instructions on the MicroPython download page).</li>
+<li>Copy <code>ssd1306.py</code> to the board, using Thonny or <code>mpremote</code>.</li>
+<li>Save the program below to the board as <code>main.py</code> so that it starts by itself at power-up. (The file in the download is called <code>Esp32C3OledDummyLoadPWR.py</code>; rename it, or run it from Thonny to test.)</li>
+<li>Build the load and detector as in Figure 2, and connect the divider output to GPIO3 and the ground to GND.</li>
+<li>Connect your transmitter through a short, good-quality coax lead, <strong>start with a very low power</strong> and check the reading before going higher.</li>
+</ol>
+<div class="callout-box danger"><div class="callout-title">&#9888; Mind the power</div><p>The Zener only protects the ADC input; it does not protect the resistors. Never exceed the power rating of the dummy load, and keep long, high-power transmissions away from it. Disconnect the board before using any other source of power, and keep the detector ground and the load grounds together.</p></div>
+
+<h2>Complete MicroPython code</h2>
+<p>Download: <a href="ESP32C3Oled_QRP_Dummy_Load_Power_Meter/Esp32C3OledDummyLoadPWR.py" download>Esp32C3OledDummyLoadPWR.py</a> &middot; <a href="images/dummyload-circuit.jpg" download>circuit diagram (JPG)</a> &middot; <a href="images/dummyload-photo.jpg" download>photo (JPG)</a></p>
+<div class="code"><button type="button" aria-label="Copy code">COPY</button><pre><code>import machine
+from machine import Pin, SoftI2C, ADC
+import time
+from time import sleep
+import ssd1306
+import framebuf
+import math
+
+rf_vol = ADC (Pin(3))
+rf_vol.width(ADC.WIDTH_12BIT)
+rf_vol.atten(ADC.ATTN_11DB)
+rf_led = Pin (8, Pin.OUT)
+
+i2c = machine.SoftI2C(scl=machine.Pin(6), sda=machine.Pin(5), freq=400000)
+oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+peak_pwr = 0.0
+peak_hold_delay = 10
+peak_hold_counter = 0
+rf_led.value(1)
+
+def map(value, in_min, in_max, out_min, out_max):
+    return (value - in_min) * (out_max - out_min) / (in_max - in_min) + out_min
+
+def display_logo():
+    esp = [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFE, 0x0F, 0xFF, 0xFF, 0xFF, 0x03, 0xFF,
+    0xFF, 0x81, 0xC0, 0xFF, 0xFB, 0x00, 0x70, 0x7F, 0xF3, 0x00, 0x18, 0x3F, 0xF7, 0x00, 0x0C, 0x3F,
+    0xE7, 0xFC, 0x06, 0x1F, 0xEE, 0x0F, 0x03, 0x0F, 0xC8, 0x03, 0x81, 0x8F, 0xD8, 0x00, 0xC0, 0x8F,
+    0xD0, 0x00, 0x60, 0xC7, 0xD0, 0xC0, 0x30, 0x67, 0xD0, 0xF8, 0x18, 0x67, 0xD0, 0x0C, 0x08, 0x27,
+    0xD8, 0x06, 0x0C, 0x3F, 0xD8, 0x03, 0x04, 0x1F, 0xDE, 0x01, 0x86, 0x1F, 0xCF, 0xC0, 0x82, 0x1F,
+    0xEF, 0xF0, 0xC2, 0x1F, 0xEE, 0x30, 0xC2, 0x1F, 0xF6, 0x38, 0x42, 0x1F, 0xF0, 0x18, 0x42, 0x3F,
+    0xFA, 0x38, 0x43, 0xFF, 0xFD, 0x70, 0xC3, 0xFF, 0xFE, 0xF0, 0xC3, 0x3F, 0xFF, 0x38, 0xCE, 0x7F,
+    0xFF, 0x8F, 0xF8, 0xFF, 0xFF, 0xE0, 0x03, 0xFF, 0xFF, 0xFE, 0x7F, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]
+    buffer = bytearray(esp)
+    fb = framebuf.FrameBuffer(buffer, 32, 32, framebuf.MONO_HLSB)
+    oled.contrast (100)
+    oled.fill(0)
+    oled.blit(fb, 48,28)
+    oled.show()
+    time.sleep(2)
+    oled.fill(0)
+    oled.text(&#39;Rf-Power&#39;, 34, 24)
+    oled.text(&#39;Meter&#39;, 45, 34)
+    oled.text(&#39;VU3GAO&#39;, 38, 44)
+    oled.show()
+    time.sleep(2)
+
+def display():
+    oled.fill(0)
+    oled.text(&#39; NitinW &#39;, 31, 24)
+    oled.rect(28,33,72,20,1)
+    oled.text(f&quot;Pwr:{rf_pwr:.1f}&quot;,35,35)
+    oled.text(f&quot;Max:{peak_pwr:.1f}&quot;,35,44)
+    oled.rect(28,54,72,10,1)
+    xaxis = int(map(rf_pwr,0,35,0,70))
+    for x in range(xaxis) :
+        oled.fill_rect((x + 27), 57,1,4,1)
+    oled.show()
+    
+def rf_average_adc_reading(num_samples=50, delay_ms=1):
+    total_reading = 0
+    for _ in range(num_samples):
+        total_reading += rf_vol.read()
+        time.sleep_ms(delay_ms)
+    return total_reading / num_samples
+
+def cal_pwr():
+    global rf_pwr
+    rf_volt = 0.0
+    rf_pwr = 0.0
+    rf_volt = rf_average_adc_reading() * (3.3 / 4095 )
+    rf_volt = (rf_volt) * 15.70 # 100k/6.8K
+    rf_volt = rf_volt + 0.5 # 0.5 Silicon Diode drop for IN914
+    rf_pwr = math.pow(rf_volt, 2 ) / 25.0
+    rf_pwr = round(rf_pwr, 1)
+    return rf_pwr
+    
+display_logo()
+
+while True:
+    cal_pwr()
+    display()
+    if rf_pwr &gt;= 0.1 :
+        rf_led.value(0)
+    else:
+        rf_led.value(1)
+    if rf_pwr &gt; peak_pwr :
+        peak_pwr = rf_pwr
+        peak_hold_counter = peak_hold_delay
+    if peak_hold_counter &gt; 0:
+        peak_hold_counter -= 1
+    else:
+        peak_pwr = rf_pwr      
+    sleep (0.15)</code></pre></div>
+    </div>
+  </article>
+  <div class="pager"><a class="btn ghost" href="esp32cam.html">&larr; ESP32-CAM Web Server</a><a class="btn ghost" href="index.html#projects">Index</a></div></main>
+<footer><div class="wrap">
+  <div class="mono">73 DE VU3GAO</div>
+  <div>Nitin William &middot; Amateur radio &amp; electronics experiments</div>
+  <a class="mail" href="mailto:nmwilliam@technologist.com">nmwilliam@technologist.com</a>
+</div></footer>
+<script>
+document.querySelectorAll('.code button').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = b.parentNode.querySelector('pre').innerText;
+    var done = function(){ b.textContent='COPIED'; setTimeout(function(){ b.textContent='COPY'; },1600); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(t).then(done); }
+    else { var r=document.createRange(); r.selectNodeContents(b.parentNode.querySelector('pre')); var s=getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); done(); }
+  });
+});
+</script>
+</body>
+</html>
