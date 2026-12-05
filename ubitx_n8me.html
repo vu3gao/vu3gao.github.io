@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>uBITX V6 N8ME Firmware with VU3GAO Mods - Arduino Nano Touch Screen Radio | VU3GAO</title>
+<meta name="description" content="N8ME's touch-screen firmware for the uBITX V6 HF transceiver with VU3GAO mods: CW keying fix, 7 MHz filter switching, cleaner VFO display and a heartbeat indicator. Full code bundle and manual to download.">
+<!-- seo -->
+<meta name="keywords" content="uBITX V6, N8ME firmware, uBITX firmware, Arduino Nano, ILI9341 touch screen, BITX20, HF Signals, Ashhar Farhan, CAT FT-817, uBITX mods, VU3GAO">
+<meta name="author" content="Nitin William (VU3GAO)">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://vu3gao.github.io/ubitx_n8me.html">
+<meta property="og:site_name" content="VU3GAO">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="uBITX V6 N8ME Firmware with VU3GAO Mods - Arduino Nano Touch Screen Radio | VU3GAO">
+<meta property="og:description" content="N8ME's touch-screen firmware for the uBITX V6 HF transceiver with VU3GAO mods: CW keying fix, 7 MHz filter switching, cleaner VFO display and a heartbeat indicator. Full code bundle and manual to download.">
+<meta property="og:url" content="https://vu3gao.github.io/ubitx_n8me.html">
+<meta property="og:image" content="https://vu3gao.github.io/images/thumbs/ubitx-n8me.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="uBITX V6 N8ME Firmware with VU3GAO Mods - Arduino Nano Touch Screen Radio | VU3GAO">
+<meta name="twitter:description" content="N8ME's touch-screen firmware for the uBITX V6 HF transceiver with VU3GAO mods: CW keying fix, 7 MHz filter switching, cleaner VFO display and a heartbeat indicator. Full code bundle and manual to download.">
+<meta name="twitter:image" content="https://vu3gao.github.io/images/thumbs/ubitx-n8me.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://vu3gao.github.io/ubitx_n8me.html#article","headline":"uBITX V6 N8ME Firmware with VU3GAO Mods - Arduino Nano Touch Screen Radio | VU3GAO","description":"N8ME's touch-screen firmware for the uBITX V6 HF transceiver with VU3GAO mods: CW keying fix, 7 MHz filter switching, cleaner VFO display and a heartbeat indicator. Full code bundle and manual to download.","url":"https://vu3gao.github.io/ubitx_n8me.html","mainEntityOfPage":"https://vu3gao.github.io/ubitx_n8me.html","image":"https://vu3gao.github.io/images/thumbs/ubitx-n8me.png","inLanguage":"en","author":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"publisher":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"keywords":"uBITX V6, N8ME firmware, uBITX firmware, Arduino Nano, ILI9341 touch screen, BITX20, HF Signals, Ashhar Farhan, CAT FT-817, uBITX mods, VU3GAO","dateModified":"2026-12-04","isPartOf":{"@id":"https://vu3gao.github.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://vu3gao.github.io/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://vu3gao.github.io/#projects"},{"@type":"ListItem","position":3,"name":"uBITX V6 N8ME Firmware with VU3GAO Mods - Arduino Nano Touch Screen Radio | VU3GAO","item":"https://vu3gao.github.io/ubitx_n8me.html"}]}]}
+</script>
+<!-- /seo -->
+<meta name="theme-color" content="#120e0a">
+<style>
+:root{
+  --bg:#120e0a; --bg2:#1a140e; --panel:#211a12; --panel2:#2a2118; --line:#4a3a26;
+  --brass:#d4a24c; --brass-l:#f1d08a; --amber:#ffb347; --glow:#ff9d2e;
+  --cream:#f3e6c8; --text:#e6d8b8; --muted:#b09c78; --green:#8fd68f; --red:#e0604a;
+  --wood:#5a2a14;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); line-height:1.7; font-size:16.5px;
+  font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(255,157,46,.14), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg,#17110b,#0e0a07 60%);
+  background-attachment:fixed;
+}
+a{color:var(--brass-l); text-decoration-color:rgba(241,208,138,.4); text-underline-offset:3px}
+a:hover{color:#fff; text-decoration-color:var(--amber)}
+.mono,code,pre,.tag,.chip,.label,nav a,.dial-readout{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+.wrap{max-width:1040px; margin:0 auto; padding:0 20px}
+
+/* top rail */
+.rail{position:sticky; top:0; z-index:20; background:linear-gradient(180deg,#2b2016,#1a130c);
+  border-bottom:2px solid var(--brass); box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.rail .wrap{display:flex; align-items:center; gap:14px; min-height:52px; flex-wrap:wrap}
+.rail .brand{display:flex; align-items:center; gap:10px; font-weight:700; color:var(--brass-l); text-decoration:none; letter-spacing:.08em}
+.rail .brand img{height:34px; width:auto; display:block}
+.rail nav{margin-left:auto; display:flex; gap:4px; flex-wrap:wrap}
+.rail nav a{color:var(--cream); text-decoration:none; font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  padding:6px 12px; border-radius:6px; border:1px solid transparent}
+.rail nav a:hover{border-color:var(--brass); background:rgba(212,162,76,.12); color:#fff}
+.led{width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* tuning dial */
+.dial{background:linear-gradient(180deg,#0b0805,#17100a); border:1px solid var(--line); border-radius:12px;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.8), 0 0 0 3px #2a2016, 0 0 0 4px var(--brass); overflow:hidden; position:relative}
+.dial svg{display:block; width:100%; height:auto}
+.dial .needle{animation:sweep 22s ease-in-out infinite alternate; transform-origin:center}
+@keyframes sweep{from{transform:translateX(-300px)}to{transform:translateX(300px)}}
+.dial-readout{position:absolute; right:14px; top:8px; color:var(--amber); font-size:13px; letter-spacing:.12em; text-shadow:0 0 8px var(--glow)}
+
+/* hero */
+.hero{padding:40px 0 20px; text-align:center}
+.hero .logo{max-width:min(520px,86%); height:auto; filter:drop-shadow(0 12px 22px rgba(0,0,0,.75)) drop-shadow(0 0 28px rgba(255,157,46,.25))}
+.hero .call{margin:6px 0 4px; color:var(--brass-l); letter-spacing:.35em; text-transform:uppercase; font-size:13px}
+.hero p.sub{max-width:680px; margin:10px auto 26px; color:var(--muted); font-style:italic}
+
+/* section headings */
+.sec-title{display:flex; align-items:center; gap:14px; margin:46px 0 18px; color:var(--cream); font-size:23px; letter-spacing:.04em}
+.sec-title::before,.sec-title::after{content:""; height:2px; flex:1; background:linear-gradient(90deg,transparent,var(--brass))}
+.sec-title::after{transform:scaleX(-1)}
+
+/* project cards */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px}
+.card{display:flex; flex-direction:column; text-decoration:none; color:var(--text); overflow:hidden;
+  background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.45); transition:transform .18s, border-color .18s, box-shadow .18s; position:relative}
+.card:hover{transform:translateY(-4px); border-color:var(--brass); box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 22px rgba(255,157,46,.16)}
+.card .thumb{height:170px; background:#0c0906 center/cover no-repeat; border-bottom:2px solid var(--brass); position:relative}
+.card .thumb.ph{display:flex; align-items:center; justify-content:center; background:
+  radial-gradient(circle at 50% 120%, rgba(255,157,46,.28), transparent 60%), repeating-linear-gradient(0deg,#17100a 0 6px,#1d150d 6px 12px)}
+.card .thumb.ph svg{width:96px; height:96px; stroke:var(--brass-l); fill:none; stroke-width:2.2; filter:drop-shadow(0 0 8px rgba(255,157,46,.5))}
+.card .body{padding:16px 18px 20px; display:flex; flex-direction:column; gap:8px; flex:1}
+.card h3{margin:0; color:var(--cream); font-size:18.5px; line-height:1.3}
+.card p{margin:0; color:var(--muted); font-size:14.5px; line-height:1.55}
+.tag{align-self:flex-start; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#1a1208;
+  background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:3px 10px; border-radius:999px; font-weight:700}
+.card .go{margin-top:auto; color:var(--amber); font-size:13px; letter-spacing:.1em; font-family:ui-monospace,Consolas,monospace}
+.card.featured{grid-column:1/-1; flex-direction:row}
+.card.featured .thumb{height:auto; min-height:230px; width:42%; border-bottom:0; border-right:2px solid var(--brass)}
+.card.featured h3{font-size:24px}
+.card.featured .body{justify-content:center}
+.ribbon{position:absolute; top:14px; left:-34px; transform:rotate(-38deg); background:var(--glow); color:#1a0e04; font-size:11px;
+  font-weight:700; letter-spacing:.18em; padding:4px 44px; z-index:2; font-family:ui-monospace,Consolas,monospace; box-shadow:0 2px 8px rgba(0,0,0,.5)}
+
+/* link list & panels */
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px; padding:22px 26px; box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.links{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px 28px}
+.links li{padding-left:22px; position:relative; margin:0; font-size:15px}
+.links li::before{content:"\25C9"; position:absolute; left:0; color:var(--brass); font-size:13px; top:2px}
+.links small{display:block; color:var(--muted); font-size:13.5px; line-height:1.4}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+.solar{text-align:center}
+.solar img{max-width:100%; height:auto; border-radius:6px; background:#fff}
+
+/* article pages */
+.article{margin:30px auto 10px; background:linear-gradient(180deg,#241c13,#1b150e); border:1px solid var(--line);
+  border-radius:14px; overflow:hidden; box-shadow:0 18px 44px rgba(0,0,0,.6)}
+.article-hero{padding:34px 42px 28px; border-bottom:4px solid var(--brass);
+  background:radial-gradient(700px 240px at 85% -40%, rgba(255,157,46,.32), transparent 70%), linear-gradient(135deg,#3a2415 0%,#1e140c 100%)}
+.badge{display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:12px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:#1a1208; background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:5px 14px; border-radius:999px; margin-bottom:12px}
+.article-hero h1{margin:0 0 14px; font-size:31px; line-height:1.22; color:var(--cream); text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.meta{display:flex; flex-wrap:wrap; gap:8px 22px; font-size:13.5px; color:var(--muted); font-family:ui-monospace,Consolas,monospace}
+.meta strong{color:var(--brass-l); font-weight:600}
+.content{padding:34px 42px 44px}
+.content h2{color:var(--brass-l); font-size:23px; margin:40px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line)}
+.content h2:first-child{margin-top:0}
+.content h3{color:var(--amber); font-size:18px; margin:24px 0 8px}
+.content p{margin:0 0 15px}
+.content ul,.content ol{margin:0 0 18px; padding-left:26px}
+.content li{margin-bottom:8px}
+.content li::marker{color:var(--brass)}
+.content strong{color:var(--cream)}
+.content hr{border:0; border-top:1px solid var(--line); margin:28px 0}
+
+figure{margin:24px 0; text-align:center}
+figure img{max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); box-shadow:0 10px 26px rgba(0,0,0,.6); background:#000}
+figcaption,.diagram-caption{font-size:13.5px; color:var(--muted); margin-top:10px; font-style:italic}
+.diagram-section{margin:26px 0; text-align:center}
+.diagram-section svg{border-radius:12px; box-shadow:0 10px 26px rgba(0,0,0,.6); border:1px solid var(--line)}
+
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:18px 0 24px}
+.spec-card{background:#150f09; border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:8px; padding:14px 16px;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+.spec-card .label{font-size:11.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:700; margin-bottom:4px}
+.spec-card .value{font-size:16px; font-weight:700; color:var(--brass-l)}
+
+.table-wrap{overflow-x:auto; margin:18px 0 26px; border-radius:8px; border:1px solid var(--line)}
+table{width:100%; border-collapse:collapse; font-size:14.5px}
+th{background:linear-gradient(180deg,#5b3a1c,#3c2611); color:var(--brass-l); text-align:left; padding:12px 14px; font-weight:600; letter-spacing:.03em}
+td{padding:11px 14px; border-bottom:1px solid #3a2d1d; vertical-align:top}
+tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+tr:last-child td{border-bottom:none}
+
+.callout-box{background:rgba(143,214,143,.07); border:1px solid rgba(143,214,143,.3); border-left:4px solid var(--green); border-radius:8px; padding:16px 20px; margin:22px 0}
+.callout-box.warning{background:rgba(255,157,46,.09); border-color:rgba(255,157,46,.35); border-left-color:var(--glow)}
+.callout-box.danger{background:rgba(224,96,74,.1); border-color:rgba(224,96,74,.4); border-left-color:var(--red)}
+.callout-title{font-weight:700; color:var(--cream); margin-bottom:6px; font-size:15.5px}
+.callout-box p:last-child{margin-bottom:0}
+.bank-box{background:#0d0a07; border:1px solid var(--line); border-radius:8px; padding:14px 18px; font-size:13.5px; overflow-x:auto; color:var(--green); margin:12px 0 20px}
+
+.code{position:relative; margin:20px 0 26px}
+.code pre{margin:0; background:#0b0806; border:1px solid var(--line); border-left:4px solid var(--brass); border-radius:8px;
+  padding:18px 20px; overflow:auto; max-height:640px; font-size:13px; line-height:1.55; color:#e9dcc0; tab-size:2; box-shadow:inset 0 0 20px rgba(0,0,0,.6)}
+.code button{position:absolute; top:8px; right:12px; z-index:2; background:#2a2016; color:var(--brass-l); border:1px solid var(--brass); border-radius:6px;
+  font:12px ui-monospace,Consolas,monospace; letter-spacing:.08em; padding:4px 10px; cursor:pointer}
+.code button:hover{background:var(--brass); color:#1a1208}
+.cm{color:#8f8a73; font-style:italic}
+
+.pager{display:flex; justify-content:space-between; gap:14px; margin:26px 0 0; flex-wrap:wrap}
+.btn{display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:13px; letter-spacing:.1em; text-transform:uppercase; text-decoration:none;
+  color:#1a1208; background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:9px 18px; border-radius:8px; font-weight:700; box-shadow:0 3px 0 #7a5a22}
+.btn:hover{color:#000; filter:brightness(1.08)}
+.btn.ghost{background:transparent; color:var(--brass-l); border:1px solid var(--brass); box-shadow:none}
+
+footer{margin-top:50px; border-top:2px solid var(--brass); background:linear-gradient(180deg,#1a130c,#0d0905); padding:26px 0 40px; text-align:center; color:var(--muted); font-size:14px}
+footer .mono{color:var(--brass-l); letter-spacing:.2em}
+footer a.mail{display:inline-block; margin-top:8px}
+
+@media (max-width:760px){
+  .article-hero,.content{padding:24px 20px}
+  .article-hero h1{font-size:24px}
+  .card.featured{flex-direction:column}
+  .card.featured .thumb{width:100%; min-height:190px; border-right:0; border-bottom:2px solid var(--brass)}
+  .two{grid-template-columns:1fr}
+  .rail nav{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){ .dial .needle,.led{animation:none} html{scroll-behavior:auto} }
+@media print{ body{background:#fff;color:#000} .rail,.dial,footer,.pager,.code button{display:none} .article{box-shadow:none;border:0;background:#fff} .article-hero{background:#eee} .article-hero h1,.content h2,.content h3,.content strong{color:#000} }
+
+.cp-logo{position:absolute; top:26px; right:34px; height:46px; width:auto; filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+.article-hero{position:relative}
+.shot{max-width:640px; margin-left:auto; margin-right:auto}
+.shot img{background:#fff}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.fig-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; align-items:start}
+.pdfbtn{margin:6px 0 4px}
+.spec-card .value{overflow-wrap:anywhere}
+@media (max-width:760px){ .cp-logo{position:static; display:block; margin-bottom:14px; height:38px} .two-col{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header class="rail"><div class="wrap">
+  <a class="brand" href="index.html" title="VU3GAO home"><img src="images/vu3gao.gif" alt="VU3GAO"><span class="led" aria-hidden="true"></span></a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="dial" style="margin-top:26px"><svg viewBox='0 0 940 100' role='img' aria-label='Decorative radio tuning dial'><defs><linearGradient id='dg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a1c0e'/><stop offset='1' stop-color='#0d0805'/></linearGradient><linearGradient id='ng' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#ff7a1a' stop-opacity='0'/><stop offset='.5' stop-color='#ffb347'/><stop offset='1' stop-color='#ff7a1a' stop-opacity='0'/></linearGradient></defs><rect width='940' height='100' fill='url(#dg)'/><line x1='20' y1='28' x2='20' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='20' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>1</text><line x1='27.5' y1='28' x2='27.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='35' y1='28' x2='35' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='42.5' y1='28' x2='42.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='50' y1='28' x2='50' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='57.5' y1='28' x2='57.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='65' y1='28' x2='65' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='72.5' y1='28' x2='72.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='80' y1='28' x2='80' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='87.5' y1='28' x2='87.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='95' y1='28' x2='95' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='95' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>3.5</text><line x1='102.5' y1='28' x2='102.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='110' y1='28' x2='110' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='117.5' y1='28' x2='117.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='125' y1='28' x2='125' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='132.5' y1='28' x2='132.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='140' y1='28' x2='140' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='147.5' y1='28' x2='147.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='155' y1='28' x2='155' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='162.5' y1='28' x2='162.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='170' y1='28' x2='170' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='170' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>6</text><line x1='177.5' y1='28' x2='177.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='185' y1='28' x2='185' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='192.5' y1='28' x2='192.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='200' y1='28' x2='200' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='207.5' y1='28' x2='207.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='215' y1='28' x2='215' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='222.5' y1='28' x2='222.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='230' y1='28' x2='230' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='237.5' y1='28' x2='237.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='245' y1='28' x2='245' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='245' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>8.5</text><line x1='252.5' y1='28' x2='252.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='260' y1='28' x2='260' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='267.5' y1='28' x2='267.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='275' y1='28' x2='275' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='282.5' y1='28' x2='282.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='290' y1='28' x2='290' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='297.5' y1='28' x2='297.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='305' y1='28' x2='305' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='312.5' y1='28' x2='312.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='320' y1='28' x2='320' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='320' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>11</text><line x1='327.5' y1='28' x2='327.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='335' y1='28' x2='335' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='342.5' y1='28' x2='342.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='350' y1='28' x2='350' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='357.5' y1='28' x2='357.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='365' y1='28' x2='365' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='372.5' y1='28' x2='372.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='380' y1='28' x2='380' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='387.5' y1='28' x2='387.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='395' y1='28' x2='395' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='395' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>13.5</text><line x1='402.5' y1='28' x2='402.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='410' y1='28' x2='410' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='417.5' y1='28' x2='417.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='425' y1='28' x2='425' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='432.5' y1='28' x2='432.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='440' y1='28' x2='440' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='447.5' y1='28' x2='447.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='455' y1='28' x2='455' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='462.5' y1='28' x2='462.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='470' y1='28' x2='470' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='470' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>16</text><line x1='477.5' y1='28' x2='477.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='485' y1='28' x2='485' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='492.5' y1='28' x2='492.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='500' y1='28' x2='500' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='507.5' y1='28' x2='507.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='515' y1='28' x2='515' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='522.5' y1='28' x2='522.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='530' y1='28' x2='530' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='537.5' y1='28' x2='537.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='545' y1='28' x2='545' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='545' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>18.5</text><line x1='552.5' y1='28' x2='552.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='560' y1='28' x2='560' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='567.5' y1='28' x2='567.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='575' y1='28' x2='575' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='582.5' y1='28' x2='582.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='590' y1='28' x2='590' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='597.5' y1='28' x2='597.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='605' y1='28' x2='605' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='612.5' y1='28' x2='612.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='620' y1='28' x2='620' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='620' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>21</text><line x1='627.5' y1='28' x2='627.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='635' y1='28' x2='635' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='642.5' y1='28' x2='642.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='650' y1='28' x2='650' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='657.5' y1='28' x2='657.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='665' y1='28' x2='665' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='672.5' y1='28' x2='672.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='680' y1='28' x2='680' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='687.5' y1='28' x2='687.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='695' y1='28' x2='695' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='695' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>23.5</text><line x1='702.5' y1='28' x2='702.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='710' y1='28' x2='710' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='717.5' y1='28' x2='717.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='725' y1='28' x2='725' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='732.5' y1='28' x2='732.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='740' y1='28' x2='740' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='747.5' y1='28' x2='747.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='755' y1='28' x2='755' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='762.5' y1='28' x2='762.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='770' y1='28' x2='770' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='770' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>26</text><line x1='777.5' y1='28' x2='777.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='785' y1='28' x2='785' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='792.5' y1='28' x2='792.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='800' y1='28' x2='800' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='807.5' y1='28' x2='807.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='815' y1='28' x2='815' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='822.5' y1='28' x2='822.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='830' y1='28' x2='830' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='837.5' y1='28' x2='837.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='845' y1='28' x2='845' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='845' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>28.5</text><line x1='852.5' y1='28' x2='852.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='860' y1='28' x2='860' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='867.5' y1='28' x2='867.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='875' y1='28' x2='875' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='882.5' y1='28' x2='882.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='890' y1='28' x2='890' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='897.5' y1='28' x2='897.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='905' y1='28' x2='905' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='912.5' y1='28' x2='912.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='920' y1='28' x2='920' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='920' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>31</text><text x='20' y='16' fill='#b09c78' font-size='11' font-family='Consolas,monospace' letter-spacing='3'>MHz</text><text x='920' y='16' text-anchor='end' fill='#b09c78' font-size='11' font-family='Consolas,monospace' letter-spacing='3'>VU3GAO &#183; HF &#183; QRP &#183; HOMEBREW</text><g class='needle'><rect x='467' y='4' width='4' height='92' fill='url(#ng)' opacity='.95'/><rect x='455' y='4' width='28' height='92' fill='#ff9d2e' opacity='.10'/></g></svg></div>
+  
+  <article class="article">
+    <header class="article-hero">
+      <div class="badge">Arduino &middot; uBITX V6 Firmware</div>
+      <h1>uBITX V6 &mdash; N8ME Firmware with VU3GAO Mods</h1>
+      <div class="meta"><span><strong>Firmware:</strong> Mark Erbaugh, N8ME</span><span><strong>Mods:</strong> Nitin William (VU3GAO)</span><span><strong>Board:</strong> Arduino Nano (Raduino)</span><span><strong>Display:</strong> 2.8&Prime; ILI9341 touch TFT</span></div>
+    </header>
+    <div class="content">
+<p>The <strong>uBITX V6</strong> is a popular HF SSB/CW transceiver kit, and its brain is a small Arduino Nano on the &ldquo;TFT Raduino&rdquo; board with a touch-screen display. This page is about a replacement firmware for that Nano: the clean, touch-friendly <strong>N8ME firmware</strong> written by Mark Erbaugh, together with a set of <strong>mods by Nitin William (VU3GAO)</strong> that fix a few real-world annoyances. The complete bundle, with the original N8ME user manual, is free to download below.</p>
+<p class="pdfbtn"><a class="btn" href="uBITX_6_N8ME_2_VU3GAO_Mods/uBITX_6_N8ME_2_VU3GAO_Mods.zip" download>&#128230; Download the complete firmware bundle (.zip)</a> <a class="btn ghost" href="uBITX_6_N8ME_2_VU3GAO_Mods/N8ME%20uBITX%20Firmware%20User%20Manual.pdf">&#128196; N8ME user manual (PDF)</a></p>
+
+<h2>The uBITX V6 transceiver</h2>
+<p>The uBITX was designed by <strong>Ashhar Farhan, VU2ESE</strong> of <a href="https://hfsignals.com/" target="_blank" rel="noopener">HF Signals</a>, Hyderabad, India. The V6 is a compact, general-coverage HF transceiver for <strong>SSB and CW</strong>: it receives from 500&nbsp;kHz to 30&nbsp;MHz and puts out about 10&nbsp;W up to 20&nbsp;m (less on the higher bands) from two IRF510 transistors in push-pull. It is a double-conversion superhet with a first IF of 45&nbsp;MHz behind a 15&nbsp;kHz roofing filter, followed by an 8-crystal SSB filter. The schematics and software are open source, and thousands have been built. The &ldquo;full kit&rdquo; comes with the main board built and tested, so assembly is mostly wiring, in a few hours.</p>
+<figure><a href="images/ubitx-v6.jpg" target="_blank" rel="noopener"><img src="images/ubitx-v6.jpg" alt="The uBITX V6 transceiver in its black case with the TFT Raduino display, tuning knob and volume knob" width="1000" height="750" loading="lazy"></a><figcaption>Figure 1: The uBITX V6 built from the full kit. Photo: <a href="https://hfsignals.com/kits/ubitx/" target="_blank" rel="noopener">HF Signals / Ashhar Farhan, VU2ESE</a> (used here with credit; the screen shows the stock firmware).</figcaption></figure>
+<p>The &ldquo;Raduino&rdquo; at the front is an <strong>Arduino Nano</strong> with an <strong>Si5351</strong> clock generator, which makes the VFO and BFO, and the touch display. The stock firmware is by Ashhar Farhan (<a href="https://github.com/afarhan/ubitxv6" target="_blank" rel="noopener">github.com/afarhan/ubitxv6</a>). Many builders have written their own, and N8ME&rsquo;s is one of the nicest.</p>
+
+<h2>The N8ME firmware</h2>
+<p>Mark Erbaugh, N8ME, wrote this firmware as an exercise to sharpen his Arduino skills and released it on the BITX20 group in <strong>December 2020</strong> as an alpha (version 0.1) with a user manual. It is designed for the <em>stock</em> uBITX V6 hardware and replaces the stock screen with a <strong>full touch-button interface</strong>. The source is released under the MIT licence, uses a little code from the stock GPL firmware, and the display runs on the small <strong>PDQ GFX / ILI9341</strong> library (MIT), which is bundled. Its main points:</p>
+<figure><a href="images/n8me-screenshot.jpg" target="_blank" rel="noopener"><img src="images/n8me-screenshot.jpg" alt="Screenshot of the N8ME uBITX firmware main screen with LSB, BAND, SPLT, step, ATTN, TUNE, CFG, FINP, SPOT, LOCK, CW SPD, SHFT and RIT buttons" width="726" height="373" loading="lazy"></a><figcaption>Figure 2: The N8ME firmware main screen, from the author&rsquo;s own user manual (this is the original N8ME layout, before the VU3GAO changes).</figcaption></figure>
+<ul>
+<li><strong>Two VFOs, A and B</strong> &mdash; tap the frequency digits to choose the main one; hold to copy it to the other VFO. The active VFO changes colour in transmit.</li>
+<li><strong>Touch buttons</strong> with a tap and a hold action: mode (CW/SSB, then USB/LSB on hold), band selection, split, tuning step (10&nbsp;Hz to 10&nbsp;kHz), RIT, tune carrier, frequency entry (FINP) keypad, CW speed and more.</li>
+<li><strong>Band screen</strong> for 80 to 10&nbsp;m and the medium-wave band; the new frequency lands in the same relative position in the new band.</li>
+<li><strong>Configuration screen (CFG)</strong> for CW pitch, keyer type (Iambic A, Iambic B, hand key, Winkeyer), paddle reverse, touch-screen calibration, tune power, CW delay, frequency and BFO calibration.</li>
+<li><strong>CAT control</strong> emulating a Yaesu FT-817 over the USB serial link at 38400 baud, 8N2 &mdash; tested by the author with FLDIGI and WSJT-X (Hamlib), among others.</li>
+<li>VFO settings are <strong>saved</strong> and restored at power-up (this build saves them automatically).</li>
+</ul>
+<p>The full operating instructions are in the <a href="uBITX_6_N8ME_2_VU3GAO_Mods/N8ME%20uBITX%20Firmware%20User%20Manual.pdf">N8ME user manual (PDF)</a>, which is part of the bundle.</p>
+
+<h2>The VU3GAO mods</h2>
+<p>VU3GAO has made a few improvements to this firmware and published them on the BITX20 group at groups.io as <em>uBITX_6_N8ME_2_VU3GAO_Mods</em>. The file announcement describes them as fixes for:</p>
+<ul>
+<li><strong>The CW keying issue</strong> &mdash; cleaner, more reliable keying.</li>
+<li><strong>Filter switching at 7&nbsp;MHz</strong> &mdash; the low-pass filter relay selection at the 7&nbsp;MHz band edge.</li>
+<li><strong>VFO display overlap with RF shift and tuning</strong> &mdash; the on-screen number for the RF shift or tune power no longer collides with the VFO digits.</li>
+<li><strong>An improved layout with a heartbeat indicator</strong> &mdash; a small yellow bar flashes once a second to show the software is alive, and a cyan bar below it flashes when CAT commands arrive.</li>
+</ul>
+<p>The banner on the screen reads <strong>&ldquo;N8ME &micro;BITX 0.1 &ndash; VU3GAO&rdquo;</strong>. The group threads where this firmware is discussed are listed below.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>BITX20 group (groups.io)</th><th>What it is about</th></tr></thead>
+<tbody>
+<tr><td><a href="https://groups.io/g/BITX20/topic/87043475" target="_blank" rel="noopener">File uploaded: uBITX_6_N8ME_2_VU3GAO_Mods.zip</a></td><td>The announcement of this firmware and the list of fixes above.</td></tr>
+<tr><td><a href="https://groups.io/g/BITX20/files/uBITX_6_N8ME_2_VU3GAO_Mods" target="_blank" rel="noopener">The group&rsquo;s Files area</a></td><td>The original upload of the mods (the same firmware as the bundle on this page).</td></tr>
+<tr><td><a href="https://groups.io/g/BITX20/topic/87043060" target="_blank" rel="noopener">UBITX V6 N8ME Firmware issues</a></td><td>A builder&rsquo;s question about the VU3GAO build.</td></tr>
+<tr><td><a href="https://groups.io/g/BITX20/topic/87659252" target="_blank" rel="noopener">Setup menu with N8ME, uBitx 6</a></td><td>Tap the <strong>CFG</strong> button to open the configuration menu; see also the manual.</td></tr>
+<tr><td><a href="https://groups.io/g/BITX20/topic/88774456" target="_blank" rel="noopener">Where do I find the latest firmware</a></td><td>Confirms that these N8ME mods come from VU3GAO.</td></tr>
+<tr><td><a href="https://groups.io/g/BITX20/message/96099" target="_blank" rel="noopener">File uploaded (message 96099)</a></td><td>A user&rsquo;s tip: install Ashhar&rsquo;s original firmware first, then the N8ME/VU3GAO one, to clear old settings memory; otherwise gibberish may show over the settings display.</td></tr>
+<tr><td><a href="https://groups.io/g/BITX20/topic/new_firmware_sketch/78942637" target="_blank" rel="noopener">New firmware sketch (N8ME)</a></td><td>Mark Erbaugh&rsquo;s original announcement of the N8ME firmware.</td></tr>
+</tbody></table></div>
+<p>The group posts are summarised here in my own words; please follow the links for the full discussions.</p>
+
+<h2>The screen as drawn by this firmware</h2>
+<p>This is the main screen of the VU3GAO build, drawn with the same layout, colours, fonts and button positions as <code>display.cpp</code> and <code>main_buttons.h</code> (a 320&times;240 screen, buttons 64&times;40 pixels, 5 columns by 6 rows). It is a rendering of the code, not a photo, and the frequencies and memories are sample values.</p>
+<figure><a href="images/ubitx-n8me-mock.png" target="_blank" rel="noopener"><img src="images/ubitx-n8me-mock.png" alt="Mock-up of the VU3GAO build main screen: green banner, VFO A 7.10000 in yellow, VFO B 14.20000 dim, heartbeat and CAT bars, buttons BAND SPLT 1K FINP RF, LSB RIT TUNE CFG CW SPD, and memories M1 to M5" width="640" height="480" loading="lazy"></a><figcaption>Figure 3: The main screen of this build, rendered from the code. VFO A is active (bright yellow) and VFO B is dim.</figcaption></figure>
+<ul>
+<li><strong>Top row:</strong> the green banner, then VFO A on the left and VFO B on the right. The kHz digits are large and the last two (10&nbsp;Hz and 100&nbsp;Hz) are small. Yellow is receive and red is transmit; the inactive VFO is shown dimmer.</li>
+<li><strong>Heartbeat and CAT bars</strong> under VFO A: yellow flashing once a second, cyan flashing on CAT traffic. A red &ldquo;PTT&rdquo; label appears in transmit.</li>
+<li><strong>Third row:</strong> BAND, SPLT, tuning step, FINP, and the RF attenuation step (0, &minus;10, &minus;20 or &minus;30&nbsp;dB, shown as the RF button).</li>
+<li><strong>Fourth row:</strong> mode (LSB, USB, CWL or CWU), RIT, TUNE, CFG and CW speed.</li>
+<li><strong>Bottom row:</strong> memories M1 to M5, showing the stored frequency in kHz, or &ldquo;***&rdquo; when empty.</li>
+</ul>
+
+<h2>Features in this build</h2>
+<p>The choice of features is made in <code>defines.h</code> by commenting lines in or out. This is important because the Arduino Nano has only 32&nbsp;KB of flash and 2&nbsp;KB of RAM, so not everything fits at once. This build has:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Enabled</th><th>Switched off (comment removed to enable)</th></tr></thead>
+<tbody><tr><td>CAT (FT-817 subset), ham band screen, memories M1&ndash;M5, stepped RF attenuator (0 to &minus;30 dB), tune carrier, paddle polarity, heartbeat display, CAT activity indicator, automatic VFO saving, Winkeyer on the paddle jack</td><td>Broadcast band screen, continuously variable RF shift, ATTN, LOCK, IF shift, SPOT, manual VFO save, TX disable, RX-only</td></tr></tbody></table></div>
+<p>If you switch more features on, the sketch may no longer fit in the Nano; the compiler will tell you.</p>
+
+<h2>Pins used (Arduino Nano)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Pin</th><th>Function</th><th>Pin</th></tr></thead>
+<tbody>
+<tr><td>Encoder A / B / push</td><td>A0 / A1 / A2</td><td>TX/RX relay</td><td>D7</td></tr>
+<tr><td>PTT</td><td>A3</td><td>CW sidetone</td><td>D6</td></tr>
+<tr><td>Analog keyer (paddles)</td><td>A6</td><td>TX low-pass filter relays A / B / C</td><td>D5 / D4 / D3</td></tr>
+<tr><td>Touch-screen chip select</td><td>D8</td><td>CW key line</td><td>D2</td></tr>
+</tbody></table></div>
+
+<h2>Installing it</h2>
+<ol>
+<li>Download the zip and unzip it. Keep the folder name <code>uBITX_6_N8ME_2_VU3GAO_Mods</code>, because it must match the <code>.ino</code> file name, and keep the <code>PDQ_MinLib</code> folder inside it.</li>
+<li>Open the <code>.ino</code> in the <strong>Arduino IDE</strong>. Select <strong>Arduino Nano</strong>, processor <strong>ATmega328P</strong> (old or new bootloader, to match your board). No extra libraries are needed: the display library is included, and the sketch uses only the standard <code>EEPROM</code>, <code>SPI</code> and <code>Wire</code> libraries.</li>
+<li>Upload to the Raduino&rsquo;s Nano through the USB port.</li>
+<li>If you had another firmware on the radio before, a tip from the group is to first load the stock firmware once, then this one, so that the old settings memory is cleared. After the first start, open <strong>CFG</strong> and do the <strong>touch calibration</strong>, then the <strong>frequency calibration</strong> and <strong>BFO calibration</strong>, and press <strong>SAVE</strong>.</li>
+</ol>
+<div class="callout-box warning"><div class="callout-title">Before you transmit</div><p>As the N8ME manual says, this firmware works with the stock uBITX V6 hardware, so the usual hardware cautions apply: make sure the SWR is low enough to protect the final transistors, and practise RF safety. Keep a backup of your existing firmware, since a Nano cannot be read back easily; the simplest is to keep the old Nano and flash a spare.</p></div>
+
+<h2>Download the code</h2>
+<p><a class="btn" href="uBITX_6_N8ME_2_VU3GAO_Mods/uBITX_6_N8ME_2_VU3GAO_Mods.zip" download>&#128230; uBITX_6_N8ME_2_VU3GAO_Mods.zip &mdash; complete bundle (all sources, PDQ library and manual)</a></p>
+<details><summary>Or download the individual files</summary>
+<ul>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/band.cpp">band.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/band.h">band.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/bfo_cal.cpp">bfo_cal.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/cat.cpp">cat.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/cat.h">cat.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/cw_delay.cpp">cw_delay.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/cw_pitch.cpp">cw_pitch.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/cw_speed.cpp">cw_speed.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/defines.h">defines.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/display.cpp">display.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/display.h">display.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/freq_cal.cpp">freq_cal.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/glcdfont.c">glcdfont.c</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/hb_hand_key.cpp">hb_hand_key.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/hb_iambic.cpp">hb_iambic.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/hb_tune.cpp">hb_tune.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/hb_winkeyer.cpp">hb_winkeyer.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/heartbeat.cpp">heartbeat.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/heartbeat.h">heartbeat.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/if_shift.cpp">if_shift.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/keypad.cpp">keypad.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/keypad.h">keypad.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/loop_master.cpp">loop_master.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/loop_master.h">loop_master.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_buttons.h">main_buttons.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop.cpp">main_loop.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop.h">main_loop.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop_button_setup.cpp">main_loop_button_setup.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop_button_text.cpp">main_loop_button_text.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop_highlight_clear.cpp">main_loop_highlight_clear.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop_hold_release.cpp">main_loop_hold_release.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop_ptt_change.cpp">main_loop_ptt_change.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop_setup.cpp">main_loop_setup.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop_touch.cpp">main_loop_touch.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop_touch_release.cpp">main_loop_touch_release.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/main_loop_update.cpp">main_loop_update.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/N8ME%20uBITX%20Firmware%20User%20Manual.pdf">N8ME uBITX Firmware User Manual.pdf</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/nano_font.cpp">nano_font.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/nano_font.h">nano_font.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/parameter_limits.h">parameter_limits.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/gfxfont.h">PDQ_MinLib/gfxfont.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/glcdfont.c">PDQ_MinLib/glcdfont.c</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/glcdfont_min.c">PDQ_MinLib/glcdfont_min.c</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/license.txt">PDQ_MinLib/license.txt</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/PDQ_FastPin.h">PDQ_MinLib/PDQ_FastPin.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/PDQ_GFX.cpp">PDQ_MinLib/PDQ_GFX.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/PDQ_GFX.h">PDQ_MinLib/PDQ_GFX.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/PDQ_ILI9341.cpp">PDQ_MinLib/PDQ_ILI9341.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/PDQ_ILI9341.h">PDQ_MinLib/PDQ_ILI9341.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/PDQ_ILI9341_config.h">PDQ_MinLib/PDQ_ILI9341_config.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/README.md">PDQ_MinLib/README.md</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/PDQ_MinLib/README.txt">PDQ_MinLib/README.txt</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/pins.h">pins.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/point.h">point.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/radio.cpp">radio.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/radio.h">radio.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/radio_data.cpp">radio_data.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/radio_eeprom.cpp">radio_eeprom.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/radio_frequency.cpp">radio_frequency.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/radio_rotary.cpp">radio_rotary.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/rf_shift.cpp">rf_shift.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/rotary.cpp">rotary.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/rotary.h">rotary.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/setup.cpp">setup.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/setup.h">setup.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/setup_button_setup.cpp">setup_button_setup.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/setup_button_text.cpp">setup_button_text.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/setup_buttons.h">setup_buttons.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/setup_highlight_clear.cpp">setup_highlight_clear.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/setup_touch.cpp">setup_touch.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/setup_touch_release.cpp">setup_touch_release.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/setup_update.cpp">setup_update.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/str_buffer.cpp">str_buffer.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/str_buffer.h">str_buffer.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/texts.cpp">texts.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/texts.h">texts.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/texts_inc.h">texts_inc.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/touch.cpp">touch.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/touch.h">touch.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/touchscreen_calibration.cpp">touchscreen_calibration.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/touchscreen_calibration.h">touchscreen_calibration.h</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/tune_pwr.cpp">tune_pwr.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/uBITX_6_N8ME_2_VU3GAO_Mods.ino">uBITX_6_N8ME_2_VU3GAO_Mods.ino</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/ubitx_si5351.cpp">ubitx_si5351.cpp</a></li>
+<li><a href="uBITX_6_N8ME_2_VU3GAO_Mods/ubitx_si5351.h">ubitx_si5351.h</a></li>
+</ul></details>
+
+<h2>The code</h2>
+<p>The firmware is made of about 80 small files, so only the key ones are shown here. The rest are in the download.</p>
+<h3>uBITX_6_N8ME_2_VU3GAO_Mods.ino &mdash; main sketch</h3>
+<div class="code"><button type="button" aria-label="Copy code">COPY</button><pre><code>/*
+* This sketch is released under the terms of the MIT Open Source License
+* (see the Operation Manual for details)
+*/
+
+#include &quot;defines.h&quot;
+#include &quot;texts.h&quot;
+#include &quot;display.h&quot;
+#include &quot;heartbeat.h&quot;
+#include &quot;main_loop.h&quot;
+#include &quot;radio.h&quot;
+
+
+void setup() {
+// put your setup code here, to run once:
+
+  #ifdef USE_CAT
+    Serial.begin(38400, SERIAL_8N2);
+    Serial.flush();
+  #endif
+
+  radio_obj.reset_mee_eeprom();
+ 
+  
+  disp.begin();
+
+  radio_obj.begin();
+
+  loop_main.make_active();
+
+// start after loop installed for ISR handling
+  rotary_begin();
+  heartbeat_begin();
+  initTouch();
+}
+
+void loop() {
+// put your main code here, to run repeatedly:
+  loop_master::do_loop();
+}</code></pre></div>
+<h3>defines.h &mdash; features</h3>
+<div class="code"><button type="button" aria-label="Copy code">COPY</button><pre><code>#pragma once
+
+// use the defines below to enable or disable features
+// ---------------------------------------------------
+#define USE_CAT              // CAT, subset of Yaesu FT817ND - works with WSJT-X and FLDigi hamlib
+#define USE_HAM_BAND         // band selection screen (ham bands)
+
+// MEE add-ons
+//#define USE_BC_BAND        // band selection screen (broadcast bands)
+#define USE_MEMORY           // M1 .. M5 buttons
+// #define USE_RF_SHIFT      // RF shift - provides an adjustable RF shift
+#define USE_RF_SHIFT_STEP    // RF shift - provides stepped settings of 0, -10dB, -20dB, -30dB
+//#define USE_ATTN           // RF Attenuator - based on reducing drive level of 1st IF
+//#define USE_LOCK           // frequency lock
+//#define USE_IF_SHIFT       // IF shift - tone control
+// #define USE_SPOT          // CW spotting tone
+#define USE_TUNE             // Tune output
+#define USE_PDL_POL          // paddle polarity
+// #define USE_TX_DIS        // Tx disable button
+#define USE_HB_DISP          // Flashing HB indicator
+#define USE_CAT_ACTIVITY     // Flashing CAT activity indicator
+// #define USE_MAN_SAVE      // manually save VFOs
+#define USE_AUTO_SAVE        // Periodic auto-save VFOs 
+#define USE_WINKEY           // Winkeyer (CW - tip, PTT - ring) option on paddle jack
+// #define USE_RX_ONLY       // disable all TX functions</code></pre></div>
+<h3>pins.h &mdash; pin assignment</h3>
+<div class="code"><button type="button" aria-label="Copy code">COPY</button><pre><code>#pragma once
+
+#include &lt;Arduino.h&gt;
+#include &quot;defines.h&quot;
+
+const byte SW1_A = A0;
+const byte SW1_B = A1;
+const byte SW1_S = A2;
+const byte PTT = A3;
+
+const byte PIN_TOUCH_CS = 8;
+
+const byte ANALOG_KEYER = A6;
+
+// uBITx board control lines
+const byte TX_RX = 7;
+const byte CW_TONE = 6;
+const byte TX_LPF_A = 5;
+const byte TX_LPF_B = 4;
+const byte TX_LPF_C = 3;
+const byte CW_KEY = 2;</code></pre></div>
+<h3>main_buttons.h &mdash; button positions on the main screen</h3>
+<p>The number is the position on the screen grid (0 to 4 is the first row, 25 to 29 the last row), so buttons can be moved around by changing the numbers.</p>
+<div class="code"><button type="button" aria-label="Copy code">COPY</button><pre><code>#pragma once
+#include &quot;defines.h&quot;
+
+#include &lt;Arduino.h&gt;
+
+/* value is the position on the screen
+ *  0 ..  4 first row 
+ *    ..
+ * 25 .. 29 last row
+ * 
+ * value can be changed to move buttons around
+ */
+
+const byte FREQ_DISP_A1 = 0;//6; 
+const byte FREQ_DISP_A2 = 1;//7; 
+const byte FREQ_DISP_B1 = 3;//8;
+const byte FREQ_DISP_B2 = 4;//9;
+const byte CPU_TEMP     = 9;
+
+#if defined USE_HAM_BAND || defined USE_BC_BAND
+  const byte BUTTON_BAND  = 10;
+#endif
+
+#ifdef USE_ATTN
+const byte BUTTON_ATTN  = 21;
+#endif
+#ifdef USE_LOCK
+const byte BUTTON_LOCK  = 20;
+#endif
+const byte BUTTON_SETUP = 18;
+const byte BUTTON_SPLIT = 11;
+const byte BUTTON_MODE  = 15;
+const byte BUTTON_STEP  = 12;
+const byte BUTTON_FINP  = 13;
+#ifdef USE_TUNE
+const byte BUTTON_TUNE  = 17;
+#endif
+const byte BUTTON_CWS   = 19;
+const byte BUTTON_RIT   = 16;
+#ifdef USE_SPOT
+const byte BUTTON_SPOT  = 22;
+#endif
+#ifdef USE_IF_SHIFT
+const byte BUTTON_IF_SHIFT = 23;
+#endif
+#if defined USE_RF_SHIFT || defined USE_RF_SHIFT_STEP
+const byte BUTTON_RF_SHIFT = 14;
+#endif
+#ifdef USE_MAN_SAVE
+const byte BUTTON_SAVE  = 24;
+#endif
+
+#ifdef USE_MEMORY
+const byte BUTTON_M1 = 25;
+const byte BUTTON_M2 = 26;
+const byte BUTTON_M3 = 27;
+const byte BUTTON_M4 = 28;
+const byte BUTTON_M5 = 29;
+#endif</code></pre></div>
+<h3>display.cpp (excerpt) &mdash; heartbeat and CAT indicators</h3>
+<div class="code"><button type="button" aria-label="Copy code">COPY</button><pre><code>#ifdef USE_HB_DISP
+void display::heartbeat(void) {
+  const byte RECT_SIZE = 4;
+  static bool on_off = false;
+  on_off = !on_off;
+  disp.fillRect(CHAR_HEIGHT + RECT_SIZE, BANNER_SIZE + BUTTON_HEIGHT + (CHAR_HEIGHT*2),
+                BUTTON_HEIGHT, RECT_SIZE,
+               on_off ? HB_COLOR : BG_COLOR);
+}
+#endif
+
+#ifdef USE_CAT_ACTIVITY
+void display::cat_activity(void) {
+  const byte RECT_SIZE = 4;
+  static bool on_off = false;
+  on_off = !on_off;
+  disp.fillRect(CHAR_HEIGHT + RECT_SIZE, BANNER_SIZE + BUTTON_HEIGHT + (CHAR_HEIGHT*3) + RECT_SIZE,
+                BUTTON_HEIGHT, RECT_SIZE,
+                on_off ? CAT_HB_COLOR : BG_COLOR);
+}
+#endif</code></pre></div>
+<h3>texts_inc.h &mdash; all on-screen texts, including the banner</h3>
+<div class="code"><button type="button" aria-label="Copy code">COPY</button><pre><code>#ifdef IN_HEADER_FILE
+  #define MAKE_TEXT(A,B) extern const char A[];
+#else
+  #define MAKE_TEXT(A,B) const char A[] PROGMEM = B;
+#endif
+
+/* This is a way to maintain all PROGMEM texts in a single file.
+ *
+ * The arguments to the MAKE_TEXT macro are the name of the text and the value (in PROGMEM)
+ * In text.h IN_HEADER_FILE is defined. In texts.cpp it is not.
+ * 
+ * texts.h
+ * -----
+ * #ifndef texts_h
+ * #define texts_h
+ *
+ * #define IN_HEADER_FILE
+ * #include &quot;texts_inc.h&quot;
+ *
+ * #endif
+ * 
+ * texts.cpp
+ * -----
+ * #include &quot;texts.h&quot;
+ * #undef IN_HEADER_FILE
+ * #include &quot;texts_inc.h&quot;
+ */
+
+#include &lt;Arduino.h&gt;
+
+MAKE_TEXT(ENTER, &quot;ENTER&quot;)
+MAKE_TEXT(BS, &quot;\x11&quot; &quot;-&quot;)
+MAKE_TEXT(CANCEL, &quot;CANCEL&quot;)
+MAKE_TEXT(DECIMAL, &quot;.&quot;)
+MAKE_TEXT(FREQ1, &quot;FREQ&quot;)
+MAKE_TEXT(CAL, &quot;CAL&quot;)
+MAKE_TEXT(BFO, &quot;BFO&quot;)
+MAKE_TEXT(DELAY, &quot;DELAY&quot;)
+MAKE_TEXT(KEYER, &quot;KEYER&quot;)
+MAKE_TEXT(TOUCH, &quot;TOUCH&quot;)
+MAKE_TEXT(RIT, &quot;RIT&quot;)
+MAKE_TEXT(SPLIT, &quot;SPLT&quot;)
+MAKE_TEXT(FREQ, &quot;FREQ&quot;)
+MAKE_TEXT(FINP, &quot;FINP&quot;)
+MAKE_TEXT(CWP, &quot;CW PTCH&quot;)
+MAKE_TEXT(CWS, &quot;CW SPD&quot;)
+MAKE_TEXT(TUNE, &quot;TUNE&quot;)
+MAKE_TEXT(LOCK, &quot;LOCK&quot;)
+MAKE_TEXT(SETUP, &quot;CFG&quot;)
+MAKE_TEXT(BANNER, &quot;N8ME [BITX 0.1 - VU3GAO&quot;)
+MAKE_TEXT(KHZ, &quot;KHZ&quot;)
+MAKE_TEXT(LSB_TEXT, &quot;LSB&quot;)
+MAKE_TEXT(USB_TEXT, &quot;USB&quot;)
+MAKE_TEXT(CWL_TEXT, &quot;CWL&quot;)
+MAKE_TEXT(CWU_TEXT, &quot;CWU&quot;)
+MAKE_TEXT(STEP_10, &quot;10&quot;)
+MAKE_TEXT(STEP_20, &quot;20&quot;)
+MAKE_TEXT(STEP_50, &quot;50&quot;)
+MAKE_TEXT(STEP_100, &quot;100&quot;)
+MAKE_TEXT(STEP_200, &quot;200&quot;)
+MAKE_TEXT(STEP_500, &quot;500&quot;)
+MAKE_TEXT(STEP_1K, &quot;1K&quot;)
+MAKE_TEXT(STEP_2K, &quot;2K&quot;)
+MAKE_TEXT(STEP_5K, &quot;5K&quot;)
+MAKE_TEXT(STEP_10K, &quot;10K&quot;)
+MAKE_TEXT(INPUT_FREQ, &quot;FREQUENCY (KHZ)&quot;)
+MAKE_TEXT(KEYER_HAND, &quot;HAND&quot;)
+MAKE_TEXT(KEYER_IAMA, &quot;IAMBIC A&quot;)
+MAKE_TEXT(KEYER_IAMB, &quot;IAMBIC B&quot;)
+MAKE_TEXT(KEYER_WK, &quot;WINKEY&quot;)
+MAKE_TEXT(PADDLE, &quot;PADDLE&quot;)
+MAKE_TEXT(NORMAL, &quot;NORMAL&quot;)
+MAKE_TEXT(REVERSE, &quot;REV&quot;)
+MAKE_TEXT(PTT_TEXT, &quot;PTT&quot;)
+MAKE_TEXT(SPOT, &quot;SPOT&quot;)
+MAKE_TEXT(MW, &quot;MW&quot;)
+MAKE_TEXT(ATTN, &quot;ATTN&quot;)
+MAKE_TEXT(TOUCH_CAL, &quot;CLICK ON THE CROSS&quot;)
+MAKE_TEXT(SAVE, &quot;SAVE&quot;)
+MAKE_TEXT(PUSH_ABORT, &quot;PUSH KNOB TO ABORT&quot;)
+MAKE_TEXT(TX_TEXT, &quot;TX&quot;)
+MAKE_TEXT(EN_TEXT, &quot;ENABLE&quot;)
+MAKE_TEXT(DIS_TEXT, &quot;DISABLE&quot;)
+MAKE_TEXT(TUNE_PWR, &quot;TUNE PWR&quot;)
+MAKE_TEXT(BAND, &quot;BAND&quot;)
+MAKE_TEXT(TEST, &quot;TEST&quot;)
+MAKE_TEXT(EEPROM_RESET, &quot;EEPROM HAS BEEN RESET&quot;)
+MAKE_TEXT(STARS, &quot;***&quot;)
+MAKE_TEXT(VFO, &quot;VFO&quot;)
+MAKE_TEXT(RF, &quot;RF ATT&quot;)
+MAKE_TEXT(IF, &quot;IF&quot;)
+MAKE_TEXT(SHIFT, &quot;SHIFT&quot;)</code></pre></div>
+
+<h2>What the BITX20 group says</h2>
+<p>Here is some of the friendly feedback this firmware has received from fellow builders on the BITX20 group at groups.io. It is summarised in my own words, with call signs where they appear in the posts; follow the links for the originals. My thanks to everyone who tried it and reported back.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Who</th><th>Feedback</th><th>Post</th></tr></thead>
+<tbody>
+<tr><td><strong>AC9TU</strong> (Evan)</td><td>Recommended this firmware to a builder with CW keying problems. He had read on the group that it solves the keying issues, and had used it himself to improve the display. He pointed out that it is free and that you can go back to the stock software if it does not help.</td><td><a href="https://groups.io/g/BITX20/topic/91878374" target="_blank" rel="noopener">Thread</a></td></tr>
+<tr><td><strong>K4LXY</strong> (Howard)</td><td>Has been running the N8ME/VU3GAO sketch on his V6 uBITX, and found it much better for CW than the original firmware, although he feels it does not completely cure the keying problem on his rig. (His question about opening the setup menu was answered by VU3GAO: tap CFG.)</td><td><a href="https://groups.io/g/BITX20/topic/87659252" target="_blank" rel="noopener">Setup menu thread</a>, <a href="https://groups.io/g/BITX20/topic/91878374" target="_blank" rel="noopener">CW thread</a></td></tr>
+<tr><td><strong>N8ME</strong> (Mark Erbaugh)</td><td>The original author. He describes the CAT code in his firmware, which is included in the VU3GAO mod, as made to work with both WSJT-X and FLRig, and posted the settings he uses on his Mac.</td><td><a href="https://groups.io/g/BITX20/topic/95683712" target="_blank" rel="noopener">WSJT-X on Mac thread</a></td></tr>
+</tbody></table></div>
+<p>Other members, whose call signs I could not see in the posts I could reach, have said similar things:</p>
+<ul>
+<li>One builder recommended the N8ME with VU3GAO mods as the software he likes best for the stock V6 display, because it shows the calibration values on the configuration screen so that you can read and note them. <a href="https://groups.io/g/BITX20/message/92222" target="_blank" rel="noopener">Post</a></li>
+<li>A builder who tried both firmwares for the stock display and a Nextion display said the N8ME firmware on the factory display works very well and that he likes it. <a href="https://groups.io/g/BITX20/message/92258" target="_blank" rel="noopener">Post</a></li>
+<li>Several members in the &ldquo;V6 strait key issue&rdquo; discussion said that after loading the N8ME firmware, a straight-key problem went away, the tuning felt like a bigger rig, and the radio became a better transceiver overall. (These posts refer to the N8ME firmware in general.) <a href="https://groups.io/g/BITX20/message/90832" target="_blank" rel="noopener">Post</a></li>
+<li>Another member suggested that new owners, once the V6 is working, look at the N8ME update, saying it fixes the USB/LSB switching issue and improves CW operation. <a href="https://groups.io/g/BITX20/message/95355" target="_blank" rel="noopener">Post</a></li>
+<li>A builder who made his own cosmetic changes to the N8ME firmware (moving the CW spot button, adding IF shift) tested it with WSJT-X and reported that it works great. <a href="https://groups.io/g/BITX20/message/106085" target="_blank" rel="noopener">Post</a></li>
+<li>Several people pointed newcomers to the file in the Files area when asked for the latest firmware. <a href="https://groups.io/g/BITX20/topic/88774456" target="_blank" rel="noopener">Post</a></li>
+</ul>
+<p>If you have used this firmware and would like your call sign and comments added here, please write to me using the address below.</p>
+
+<h2>Credits and licence</h2>
+<p>The N8ME firmware is &copy; Mark Erbaugh, N8ME, under the MIT licence; it includes a little code from the stock uBITX 6.0 firmware (GPL v3, Ashhar Farhan) and the PDQ GFX / ILI9341 library (MIT, based on Adafruit&rsquo;s library). The mods are by Nitin William, VU3GAO, and are shared on the same terms: use at your own risk. Thanks also to AC9TU, K4LXY and the other BITX20 members for testing and feedback, and to Ashhar Farhan, VU2ESE, for the uBITX itself. The uBITX V6 is a product of HF Signals; the photograph in Figure 1 belongs to HF Signals.</p>
+    </div>
+  </article>
+  <div class="pager"><a class="btn ghost" href="dummyload.html">&larr; QRP Dummy Load Meter</a><a class="btn ghost" href="index.html#projects">Index</a></div></main>
+<footer><div class="wrap">
+  <div class="mono">73 DE VU3GAO</div>
+  <div>Nitin William &middot; Amateur radio &amp; electronics experiments</div>
+  <a class="mail" href="mailto:nmwilliam@technologist.com">nmwilliam@technologist.com</a>
+</div></footer>
+<script>
+document.querySelectorAll('.code button').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = b.parentNode.querySelector('pre').innerText;
+    var done = function(){ b.textContent='COPIED'; setTimeout(function(){ b.textContent='COPY'; },1600); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(t).then(done); }
+    else { var r=document.createRange(); r.selectNodeContents(b.parentNode.querySelector('pre')); var s=getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); done(); }
+  });
+});
+</script>
+</body>
+</html>
