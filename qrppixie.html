@@ -222,6 +222,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>The ESP32 makes its own WiFi network. Join it with your phone, open <code>http://192.168.4.1/</code>, tap <strong>START RECEIVER</strong>, and you are listening to 40m. The phone is the front panel: channel buttons, filters, volume and a big CW key. Hold the key and you are transmitting. The receiver mutes at once and comes back a few milliseconds after you let go.</p>
 
 <figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_thumb.png" alt="The WiFi Pixie web UI, receive and transmit states" width="640" height="360"><figcaption>The control page served by the ESP32-C3, rendered directly from the HTML inside the sketch (left: receiving, right: key down).</figcaption></figure>
+ <figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_pcb.svg" alt="Artist impression of the WiFi Pixie on a 2 inch square PCB with the ESP32-C3 Super Mini, transistors, FT37-43 toroid, a vertical red T37-2 toroid for L1, resistors, capacitors and a vertical SMA antenna connector placed" width="600" height="600"><figcaption>Artist&rsquo;s impression of the Pixie on a 2&nbsp;&times;&nbsp;2&nbsp;inch (50.8&nbsp;mm) board, with the real parts placed for illustration. This is not a routed PCB layout; follow the schematic below when building.</figcaption></figure>
 
 <h3>Specifications</h3>
 <div class="spec-grid">
@@ -229,7 +230,8 @@ footer a.mail{display:inline-block; margin-top:8px}
   <div class="spec-card"><div class="label">Power</div><div class="value">USB-C 5 V, about 0.25&ndash;0.4 A in TX</div></div>
   <div class="spec-card"><div class="label">RF transistors</div><div class="value">2 &times; 2N2222A (detector/PA and PA switch)</div></div>
   <div class="spec-card"><div class="label">Audio transistor</div><div class="value">1 &times; BC549C, 5 parts</div></div>
-  <div class="spec-card"><div class="label">Output transformer</div><div class="value">T1, FT37-31, bifilar, 1:4</div></div>
+  <div class="spec-card"><div class="label">Output transformer</div><div class="value">T1, FT37-43, bifilar, 1:4</div></div>
+  <div class="spec-card"><div class="label">Output filter inductor</div><div class="value">L1, 1&nbsp;&micro;H on a T37-2 (red) toroid</div></div>
   <div class="spec-card"><div class="label">Channels (TX)</div><div class="value">7.007 299 / 7.017 544 / 7.024 390 / 7.032 967 MHz</div></div>
   <div class="spec-card"><div class="label">TX power (expected)</div><div class="value">0.2&ndash;0.4 W at 5 V</div></div>
   <div class="spec-card"><div class="label">Analog RX gain</div><div class="value">about 47 dB (detector ~10, audio stage ~37)</div></div>
@@ -271,7 +273,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <rect x="730" y="96" width="120" height="64" rx="7" class="bd-ba"/>
 <text x="790" y="116" class="bd-t1" text-anchor="middle">T1  1:4</text>
 <text x="790" y="134" class="bd-t2" text-anchor="middle">12.5 -> 50 ohm</text>
-<text x="790" y="149" class="bd-t2" text-anchor="middle">FT37-31 bifilar</text>
+<text x="790" y="149" class="bd-t2" text-anchor="middle">FT37-43 bifilar</text>
 <rect x="868" y="96" width="120" height="64" rx="7" class="bd-ba"/>
 <text x="928" y="116" class="bd-t1" text-anchor="middle">PI LPF + TRAP</text>
 <text x="928" y="134" class="bd-t2" text-anchor="middle">470p / 1u / 470p</text>
@@ -471,7 +473,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <text x="708" y="314" class="t2" text-anchor="start">COM</text>
 <text x="688" y="341" class="t2" text-anchor="end">tap 12.5 ohm</text>
 <text x="688" y="394" class="t2" text-anchor="end">50 ohm end</text>
-<text x="730" y="340" class="t1" text-anchor="start">T1 FT37-31</text>
+<text x="730" y="340" class="t1" text-anchor="start">T1 FT37-43</text>
 <text x="730" y="354" class="t2" text-anchor="start">bifilar, 2 turns</text>
 <text x="730" y="368" class="t2" text-anchor="start">1:4 impedance</text>
 <circle cx="570" cy="440" r="26" class="w"/>
@@ -552,7 +554,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <polyline points="848,474 852,474" class="w"/>
 <text x="864" y="444" class="t2" text-anchor="start">C2 470p</text>
 <path d="M880 400 L890 400 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 L980 400" class="w"/>
-<text x="930" y="428" class="t2" text-anchor="middle">L1 1u</text>
+<text x="930" y="428" class="t2" text-anchor="middle">L1 1u T37-2</text>
 <polyline points="870,400 870,350 920,350" class="w" style="stroke-dasharray:4 3"/>
 <polyline points="920,350 928,350" class="w"/>
 <polyline points="928,338 928,362" class="w"/>
@@ -646,17 +648,17 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>The LO drive is different for the two jobs. The ESP32-C3 pin has four drive strengths of about 5, 10, 20 and 40&nbsp;mA. In transmit I use the strongest, so Q1 is switched hard and gives full power. In receive I use the weakest. It still switches the mixer, but less LO current flows, so less of it leaks out of the antenna. Both levels are set with sliders under &#9881; on the phone (TX&nbsp;LO and RX&nbsp;LO). They are saved, and a change takes effect at once. The firmware sets the TX drive together with the TX frequency before Q2 turns on, and returns to the RX drive only after the PA is off.</p>
 
 <h3>The transformer T1</h3>
-<p>At 5&nbsp;V this PA wants a load of about 12&nbsp;&Omega;, so T1 steps the 50&nbsp;&Omega; antenna impedance down by a factor of four. It is a bifilar autotransformer on an FT37-31:</p>
+<p>At 5&nbsp;V this PA wants a load of about 12&nbsp;&Omega;, so T1 steps the 50&nbsp;&Omega; antenna impedance down by a factor of four. It is a bifilar autotransformer on a small FT37-43 ferrite toroid:</p>
 <ol>
   <li>Wind <strong>two enamelled wires together</strong> (about 0.4&nbsp;mm), <strong>2 turns</strong> through the core.</li>
   <li>Join the <strong>end of wire&nbsp;A to the start of wire&nbsp;B</strong>. That junction is the <strong>tap</strong>, and it goes to Q1&rsquo;s collector.</li>
   <li>The <strong>start of wire&nbsp;A</strong> is the <strong>COM end</strong>. It goes to node A and the bypass capacitors, so it is RF ground.</li>
   <li>The <strong>end of wire&nbsp;B</strong> is the 50&nbsp;&Omega; side and goes through C<sub>blk</sub> to the pi filter.</li>
 </ol>
-<p>I haven&rsquo;t checked the A<sub>L</sub> of the FT37-31, so measure it. I expect about 3&ndash;4&nbsp;&micro;H on the low side. The DC current is 0.25&nbsp;A, so keep an eye on the output and the core temperature. If the output is low or the core gets warm, try 3 turns or an FT37-43 core.</p>
+<p>I haven&rsquo;t checked the A<sub>L</sub> of my FT37-43, so measure it. The datasheet value is about 420&nbsp;nH/N&sup2;, which would give roughly 1.7&nbsp;&micro;H for 2 turns (about 75&nbsp;&Omega; at 7&nbsp;MHz) on the low side. The DC current is 0.25&nbsp;A, so keep an eye on the output and the core temperature. If the output is low or the core gets warm, try 3 turns (about 3.8&nbsp;&micro;H).</p>
 
 <h3>Output filter</h3>
-<p>The filter is a pi network, 470&nbsp;pF / 1&nbsp;&micro;H / 470&nbsp;pF, with C3 across L1 as a notch for the second harmonic. These figures are calculated for 50&nbsp;&Omega; at both ends with ideal parts:</p>
+<p>The filter is a pi network, 470&nbsp;pF / 1&nbsp;&micro;H / 470&nbsp;pF, with C3 across L1 as a notch for the second harmonic. L1 is wound on a <strong>T37-2 (red) powdered-iron toroid</strong> and is mounted standing upright on the board. The T37-2 has an A<sub>L</sub> of about 4.0&nbsp;nH/N&sup2;, so 1&nbsp;&micro;H takes about 16 turns (L&nbsp;=&nbsp;A<sub>L</sub>&nbsp;&times;&nbsp;N&sup2;). Red (mix 2) is a good choice here: it keeps its Q high at 7&nbsp;MHz and, being powdered iron, it does not saturate in the pi filter. Wind the turns evenly round the core, then squeeze or spread them while watching the response on a NanoVNA. These figures are calculated for 50&nbsp;&Omega; at both ends with ideal parts:</p>
 <div class="table-wrap"><table>
 <tr><th>Filter</th><th>7.0&ndash;7.3 MHz</th><th>14.0&ndash;14.4 MHz</th><th>21.2 MHz</th><th>28.4 MHz</th></tr>
 <tr><td>Without C3</td><td>0 dB</td><td>&minus;9 to &minus;10 dB</td><td>&minus;21 dB</td><td>&minus;29 dB</td></tr>
@@ -729,12 +731,12 @@ footer a.mail{display:inline-block; margin-top:8px}
 <tr><td>R2</td><td>220&nbsp;&Omega;</td><td>Base DC return.</td></tr>
 <tr><td>R<sub>e</sub></td><td>1&nbsp;k&Omega;</td><td>Receive emitter resistor. A higher value means less carrier leakage in receive; a lower value gives more detector gain (470&nbsp;&Omega;&ndash;2.2&nbsp;k&Omega;).</td></tr>
 <tr><td>R<sub>b</sub>, R<sub>be</sub></td><td>150&nbsp;&Omega;, 10&nbsp;k&Omega;</td><td>Q2 base resistor (about 17&nbsp;mA from GPIO5) and pull-down for boot.</td></tr>
-<tr><td>T1</td><td>FT37-31, 2 turns bifilar</td><td>1:4 autotransformer, see above.</td></tr>
+<tr><td>T1</td><td>FT37-43, 2 turns bifilar</td><td>1:4 autotransformer, see above.</td></tr>
 <tr><td>R<sub>L</sub>, D<sub>s</sub></td><td>1&nbsp;k&Omega;, 1N5819</td><td>Audio load and the Schottky that carries the PA current. Try R<sub>L</sub> from 470&nbsp;&Omega; to 2.2&nbsp;k&Omega;.</td></tr>
 <tr><td>C<sub>bp</sub></td><td>100&nbsp;nF + 10&nbsp;nF</td><td>RF bypass at node A, right at the COM end of T1.</td></tr>
 <tr><td>C<sub>bulk</sub></td><td>470&nbsp;&micro;F, 10&nbsp;V</td><td>On the 5&nbsp;V line next to R<sub>L</sub>/D<sub>s</sub>.</td></tr>
 <tr><td>C<sub>blk</sub></td><td>100&nbsp;nF</td><td>DC block between T1 and the filter.</td></tr>
-<tr><td>C2, C4, L1</td><td>470&nbsp;pF, 470&nbsp;pF, 1&nbsp;&micro;H</td><td>Pi filter. C2 and C4 C0G/NP0. L1 is about 18 turns on a T37-6; trim it on a NanoVNA.</td></tr>
+<tr><td>C2, C4, L1</td><td>470&nbsp;pF, 470&nbsp;pF, 1&nbsp;&micro;H</td><td>Pi filter. C2 and C4 C0G/NP0. L1 is about 16 turns on a T37-2 (red) toroid, mounted vertically; trim it on a NanoVNA.</td></tr>
 <tr><td>C3</td><td>130&nbsp;pF C0G (2&nbsp;%)</td><td>Across L1, second-harmonic notch at 13.96&nbsp;MHz.</td></tr>
 <tr><td>Q4</td><td>BC549C (or BC550C)</td><td>The only audio part with gain.</td></tr>
 <tr><td>R<sub>c</sub>, R<sub>f</sub></td><td>10&nbsp;k&Omega;, 270&nbsp;k&Omega;</td><td>Collector load and collector-feedback bias.</td></tr>
