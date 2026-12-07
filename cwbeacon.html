@@ -3,8 +3,82 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GAO 40m CW Beacon (CircuitPython) - VU3GAO</title>
-<meta name="description" content="Simple 40m CW beacon on an ESP32-C3 Super Mini with CircuitPython and a WiFi control page, by VU3GAO.">
+<title>40m CW Beacon with ESP32-C3 &amp; CircuitPython | VU3GAO</title>
+<meta name="description" content="Simple 40m CW beacon on an ESP32-C3 Super Mini: Morse keyed by CircuitPython and started from a WiFi web page. Code and notes by VU3GAO.">
+<!-- seo -->
+<meta name="keywords" content="CW beacon, 40m beacon, 7 MHz beacon, Morse code beacon, ESP32-C3 beacon, CircuitPython CW, ham radio beacon, VU3GAO">
+<meta name="author" content="Nitin William (VU3GAO)">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://vu3gao.github.io/cwbeacon.html">
+<meta property="og:site_name" content="VU3GAO">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="40m CW Beacon with ESP32-C3 &amp; CircuitPython | VU3GAO">
+<meta property="og:description" content="Simple 40m CW beacon on an ESP32-C3 Super Mini: Morse keyed by CircuitPython and started from a WiFi web page. Code and notes by VU3GAO.">
+<meta property="og:url" content="https://vu3gao.github.io/cwbeacon.html">
+<meta property="og:image" content="https://vu3gao.github.io/images/thumbs/cwbeacon.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="40m CW Beacon with ESP32-C3 &amp; CircuitPython | VU3GAO">
+<meta name="twitter:description" content="Simple 40m CW beacon on an ESP32-C3 Super Mini: Morse keyed by CircuitPython and started from a WiFi web page. Code and notes by VU3GAO.">
+<meta name="twitter:image" content="https://vu3gao.github.io/images/thumbs/cwbeacon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://vu3gao.github.io/cwbeacon.html#article",
+   "headline": "40m CW Beacon with ESP32-C3 & CircuitPython",
+   "description": "Simple 40m CW beacon on an ESP32-C3 Super Mini: Morse keyed by CircuitPython and started from a WiFi web page. Code and notes by VU3GAO.",
+   "url": "https://vu3gao.github.io/cwbeacon.html",
+   "mainEntityOfPage": "https://vu3gao.github.io/cwbeacon.html",
+   "image": "https://vu3gao.github.io/images/thumbs/cwbeacon.png",
+   "inLanguage": "en",
+   "author": {
+    "@type": "Person",
+    "name": "Nitin William",
+    "alternateName": "VU3GAO",
+    "url": "https://vu3gao.github.io/"
+   },
+   "publisher": {
+    "@type": "Person",
+    "name": "Nitin William",
+    "alternateName": "VU3GAO",
+    "url": "https://vu3gao.github.io/"
+   },
+   "keywords": "CW beacon, 40m beacon, 7 MHz beacon, Morse code beacon, ESP32-C3 beacon, CircuitPython CW, ham radio beacon, VU3GAO",
+   "dateModified": "2026-12-03",
+   "isPartOf": {
+    "@id": "https://vu3gao.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://vu3gao.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Projects",
+     "item": "https://vu3gao.github.io/#projects"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "40m CW Beacon with ESP32-C3 & CircuitPython",
+     "item": "https://vu3gao.github.io/cwbeacon.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- /seo -->
 <meta name="theme-color" content="#120e0a">
 <style>
 :root{

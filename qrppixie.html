@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>40m QRP WiFi Pixie: One-Transistor CW Transceiver with ESP32-C3 | VU3GAO</title>
+<meta name="description" content="USB-C powered one-transistor 40m QRP CW transceiver on an ESP32-C3 Super Mini: product detector and PA in one bipolar with a 1:4 bifilar output transformer, a single BC549C audio stage, software 2 kHz audio filtering and click removal, live audio streamed to a phone over WiFi with a big CW key and fast break-in.">
+<!-- seo -->
+<meta name="keywords" content="QRP transceiver, 40m CW, Pixie transceiver, ESP32-C3, WiFi web server radio, single transistor transceiver, direct conversion, I2S clock synthesiser, BC549C, USB powered, ham radio, VU3GAO">
+<meta name="author" content="Nitin William (VU3GAO)">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://vu3gao.github.io/qrppixie.html">
+<meta property="og:site_name" content="VU3GAO">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="40m QRP WiFi Pixie: One-Transistor CW Transceiver with ESP32-C3 | VU3GAO">
+<meta property="og:description" content="USB-C powered one-transistor 40m QRP CW transceiver on an ESP32-C3 Super Mini: product detector and PA in one bipolar with a 1:4 bifilar output transformer, a single BC549C audio stage, software 2 kHz audio filtering and click removal, live audio streamed to a phone over WiFi with a big CW key and fast break-in.">
+<meta property="og:url" content="https://vu3gao.github.io/qrppixie.html">
+<meta property="og:image" content="https://vu3gao.github.io/images/thumbs/qrppixie.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="40m QRP WiFi Pixie: One-Transistor CW Transceiver with ESP32-C3 | VU3GAO">
+<meta name="twitter:description" content="USB-C powered one-transistor 40m QRP CW transceiver on an ESP32-C3 Super Mini: product detector and PA in one bipolar with a 1:4 bifilar output transformer, a single BC549C audio stage, software 2 kHz audio filtering and click removal, live audio streamed to a phone over WiFi with a big CW key and fast break-in.">
+<meta name="twitter:image" content="https://vu3gao.github.io/images/thumbs/qrppixie.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://vu3gao.github.io/qrppixie.html#article","headline":"40m QRP WiFi Pixie: One-Transistor CW Transceiver with ESP32-C3","description":"USB-C powered one-transistor 40m QRP CW transceiver on an ESP32-C3 Super Mini: product detector and PA in one bipolar with a 1:4 bifilar output transformer, a single BC549C audio stage, software 2 kHz audio filtering and click removal, live audio streamed to a phone over WiFi with a big CW key and fast break-in.","url":"https://vu3gao.github.io/qrppixie.html","mainEntityOfPage":"https://vu3gao.github.io/qrppixie.html","image":"https://vu3gao.github.io/images/thumbs/qrppixie.png","inLanguage":"en","author":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"publisher":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"dateModified":"2026-12-05","isPartOf":{"@id":"https://vu3gao.github.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://vu3gao.github.io/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://vu3gao.github.io/#projects"},{"@type":"ListItem","position":3,"name":"40m QRP WiFi Pixie","item":"https://vu3gao.github.io/qrppixie.html"}]}]}
+</script>
+<!-- /seo -->
+<meta name="theme-color" content="#120e0a">
+<style>
+:root{
+  --bg:#120e0a; --bg2:#1a140e; --panel:#211a12; --panel2:#2a2118; --line:#4a3a26;
+  --brass:#d4a24c; --brass-l:#f1d08a; --amber:#ffb347; --glow:#ff9d2e;
+  --cream:#f3e6c8; --text:#e6d8b8; --muted:#b09c78; --green:#8fd68f; --red:#e0604a;
+  --wood:#5a2a14;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); line-height:1.7; font-size:16.5px;
+  font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(255,157,46,.14), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg,#17110b,#0e0a07 60%);
+  background-attachment:fixed;
+}
+a{color:var(--brass-l); text-decoration-color:rgba(241,208,138,.4); text-underline-offset:3px}
+a:hover{color:#fff; text-decoration-color:var(--amber)}
+.mono,code,pre,.tag,.chip,.label,nav a,.dial-readout{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+.wrap{max-width:1040px; margin:0 auto; padding:0 20px}
+
+/* top rail */
+.rail{position:sticky; top:0; z-index:20; background:linear-gradient(180deg,#2b2016,#1a130c);
+  border-bottom:2px solid var(--brass); box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.rail .wrap{display:flex; align-items:center; gap:14px; min-height:52px; flex-wrap:wrap}
+.rail .brand{display:flex; align-items:center; gap:10px; font-weight:700; color:var(--brass-l); text-decoration:none; letter-spacing:.08em}
+.rail .brand img{height:34px; width:auto; display:block}
+.rail nav{margin-left:auto; display:flex; gap:4px; flex-wrap:wrap}
+.rail nav a{color:var(--cream); text-decoration:none; font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  padding:6px 12px; border-radius:6px; border:1px solid transparent}
+.rail nav a:hover{border-color:var(--brass); background:rgba(212,162,76,.12); color:#fff}
+.led{width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* tuning dial */
+.dial{background:linear-gradient(180deg,#0b0805,#17100a); border:1px solid var(--line); border-radius:12px;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.8), 0 0 0 3px #2a2016, 0 0 0 4px var(--brass); overflow:hidden; position:relative}
+.dial svg{display:block; width:100%; height:auto}
+.dial .needle{animation:sweep 22s ease-in-out infinite alternate; transform-origin:center}
+@keyframes sweep{from{transform:translateX(-300px)}to{transform:translateX(300px)}}
+.dial-readout{position:absolute; right:14px; top:8px; color:var(--amber); font-size:13px; letter-spacing:.12em; text-shadow:0 0 8px var(--glow)}
+
+/* hero */
+.hero{padding:40px 0 20px; text-align:center}
+.hero .logo{max-width:min(520px,86%); height:auto; filter:drop-shadow(0 12px 22px rgba(0,0,0,.75)) drop-shadow(0 0 28px rgba(255,157,46,.25))}
+.hero .call{margin:6px 0 4px; color:var(--brass-l); letter-spacing:.35em; text-transform:uppercase; font-size:13px}
+.hero p.sub{max-width:680px; margin:10px auto 26px; color:var(--muted); font-style:italic}
+
+/* section headings */
+.sec-title{display:flex; align-items:center; gap:14px; margin:46px 0 18px; color:var(--cream); font-size:23px; letter-spacing:.04em}
+.sec-title::before,.sec-title::after{content:""; height:2px; flex:1; background:linear-gradient(90deg,transparent,var(--brass))}
+.sec-title::after{transform:scaleX(-1)}
+
+/* project cards */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px}
+.card{display:flex; flex-direction:column; text-decoration:none; color:var(--text); overflow:hidden;
+  background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.45); transition:transform .18s, border-color .18s, box-shadow .18s; position:relative}
+.card:hover{transform:translateY(-4px); border-color:var(--brass); box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 22px rgba(255,157,46,.16)}
+.card .thumb{height:170px; background:#0c0906 center/cover no-repeat; border-bottom:2px solid var(--brass); position:relative}
+.card .thumb.ph{display:flex; align-items:center; justify-content:center; background:
+  radial-gradient(circle at 50% 120%, rgba(255,157,46,.28), transparent 60%), repeating-linear-gradient(0deg,#17100a 0 6px,#1d150d 6px 12px)}
+.card .thumb.ph svg{width:96px; height:96px; stroke:var(--brass-l); fill:none; stroke-width:2.2; filter:drop-shadow(0 0 8px rgba(255,157,46,.5))}
+.card .body{padding:16px 18px 20px; display:flex; flex-direction:column; gap:8px; flex:1}
+.card h3{margin:0; color:var(--cream); font-size:18.5px; line-height:1.3}
+.card p{margin:0; color:var(--muted); font-size:14.5px; line-height:1.55}
+.tag{align-self:flex-start; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#1a1208;
+  background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:3px 10px; border-radius:999px; font-weight:700}
+.card .go{margin-top:auto; color:var(--amber); font-size:13px; letter-spacing:.1em; font-family:ui-monospace,Consolas,monospace}
+.card.featured{grid-column:1/-1; flex-direction:row}
+.card.featured .thumb{height:auto; min-height:230px; width:42%; border-bottom:0; border-right:2px solid var(--brass)}
+.card.featured h3{font-size:24px}
+.card.featured .body{justify-content:center}
+.ribbon{position:absolute; top:14px; left:-34px; transform:rotate(-38deg); background:var(--glow); color:#1a0e04; font-size:11px;
+  font-weight:700; letter-spacing:.18em; padding:4px 44px; z-index:2; font-family:ui-monospace,Consolas,monospace; box-shadow:0 2px 8px rgba(0,0,0,.5)}
+
+/* link list & panels */
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px; padding:22px 26px; box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.links{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px 28px}
+.links li{padding-left:22px; position:relative; margin:0; font-size:15px}
+.links li::before{content:"\25C9"; position:absolute; left:0; color:var(--brass); font-size:13px; top:2px}
+.links small{display:block; color:var(--muted); font-size:13.5px; line-height:1.4}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+.solar{text-align:center}
+.solar img{max-width:100%; height:auto; border-radius:6px; background:#fff}
+
+/* article pages */
+.article{margin:30px auto 10px; background:linear-gradient(180deg,#241c13,#1b150e); border:1px solid var(--line);
+  border-radius:14px; overflow:hidden; box-shadow:0 18px 44px rgba(0,0,0,.6)}
+.article-hero{padding:34px 42px 28px; border-bottom:4px solid var(--brass);
+  background:radial-gradient(700px 240px at 85% -40%, rgba(255,157,46,.32), transparent 70%), linear-gradient(135deg,#3a2415 0%,#1e140c 100%)}
+.badge{display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:12px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:#1a1208; background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:5px 14px; border-radius:999px; margin-bottom:12px}
+.article-hero h1{margin:0 0 14px; font-size:31px; line-height:1.22; color:var(--cream); text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.meta{display:flex; flex-wrap:wrap; gap:8px 22px; font-size:13.5px; color:var(--muted); font-family:ui-monospace,Consolas,monospace}
+.meta strong{color:var(--brass-l); font-weight:600}
+.content{padding:34px 42px 44px}
+.content h2{color:var(--brass-l); font-size:23px; margin:40px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line)}
+.content h2:first-child{margin-top:0}
+.content h3{color:var(--amber); font-size:18px; margin:24px 0 8px}
+.content p{margin:0 0 15px}
+.content ul,.content ol{margin:0 0 18px; padding-left:26px}
+.content li{margin-bottom:8px}
+.content li::marker{color:var(--brass)}
+.content strong{color:var(--cream)}
+.content hr{border:0; border-top:1px solid var(--line); margin:28px 0}
+
+figure{margin:24px 0; text-align:center}
+figure img{max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); box-shadow:0 10px 26px rgba(0,0,0,.6); background:#000}
+figcaption,.diagram-caption{font-size:13.5px; color:var(--muted); margin-top:10px; font-style:italic}
+.diagram-section{margin:26px 0; text-align:center}
+.diagram-section svg{border-radius:12px; box-shadow:0 10px 26px rgba(0,0,0,.6); border:1px solid var(--line)}
+
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:18px 0 24px}
+.spec-card{background:#150f09; border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:8px; padding:14px 16px;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+.spec-card .label{font-size:11.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:700; margin-bottom:4px}
+.spec-card .value{font-size:16px; font-weight:700; color:var(--brass-l)}
+
+.table-wrap{overflow-x:auto; margin:18px 0 26px; border-radius:8px; border:1px solid var(--line)}
+table{width:100%; border-collapse:collapse; font-size:14.5px}
+th{background:linear-gradient(180deg,#5b3a1c,#3c2611); color:var(--brass-l); text-align:left; padding:12px 14px; font-weight:600; letter-spacing:.03em}
+td{padding:11px 14px; border-bottom:1px solid #3a2d1d; vertical-align:top}
+tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+tr:last-child td{border-bottom:none}
+
+.callout-box{background:rgba(143,214,143,.07); border:1px solid rgba(143,214,143,.3); border-left:4px solid var(--green); border-radius:8px; padding:16px 20px; margin:22px 0}
+.callout-box.warning{background:rgba(255,157,46,.09); border-color:rgba(255,157,46,.35); border-left-color:var(--glow)}
+.callout-box.danger{background:rgba(224,96,74,.1); border-color:rgba(224,96,74,.4); border-left-color:var(--red)}
+.callout-title{font-weight:700; color:var(--cream); margin-bottom:6px; font-size:15.5px}
+.callout-box p:last-child{margin-bottom:0}
+.bank-box{background:#0d0a07; border:1px solid var(--line); border-radius:8px; padding:14px 18px; font-size:13.5px; overflow-x:auto; color:var(--green); margin:12px 0 20px}
+
+.code{position:relative; margin:20px 0 26px}
+.code pre{margin:0; background:#0b0806; border:1px solid var(--line); border-left:4px solid var(--brass); border-radius:8px;
+  padding:18px 20px; overflow:auto; max-height:640px; font-size:13px; line-height:1.55; color:#e9dcc0; tab-size:2; box-shadow:inset 0 0 20px rgba(0,0,0,.6)}
+.code button{position:absolute; top:8px; right:12px; z-index:2; background:#2a2016; color:var(--brass-l); border:1px solid var(--brass); border-radius:6px;
+  font:12px ui-monospace,Consolas,monospace; letter-spacing:.08em; padding:4px 10px; cursor:pointer}
+.code button:hover{background:var(--brass); color:#1a1208}
+.cm{color:#8f8a73; font-style:italic}
+
+.pager{display:flex; justify-content:space-between; gap:14px; margin:26px 0 0; flex-wrap:wrap}
+.btn{display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:13px; letter-spacing:.1em; text-transform:uppercase; text-decoration:none;
+  color:#1a1208; background:linear-gradient(180deg,var(--brass-l),var(--brass)); padding:9px 18px; border-radius:8px; font-weight:700; box-shadow:0 3px 0 #7a5a22}
+.btn:hover{color:#000; filter:brightness(1.08)}
+.btn.ghost{background:transparent; color:var(--brass-l); border:1px solid var(--brass); box-shadow:none}
+
+footer{margin-top:50px; border-top:2px solid var(--brass); background:linear-gradient(180deg,#1a130c,#0d0905); padding:26px 0 40px; text-align:center; color:var(--muted); font-size:14px}
+footer .mono{color:var(--brass-l); letter-spacing:.2em}
+footer a.mail{display:inline-block; margin-top:8px}
+
+@media (max-width:760px){
+  .article-hero,.content{padding:24px 20px}
+  .article-hero h1{font-size:24px}
+  .card.featured{flex-direction:column}
+  .card.featured .thumb{width:100%; min-height:190px; border-right:0; border-bottom:2px solid var(--brass)}
+  .two{grid-template-columns:1fr}
+  .rail nav{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){ .dial .needle,.led{animation:none} html{scroll-behavior:auto} }
+@media print{ body{background:#fff;color:#000} .rail,.dial,footer,.pager,.code button{display:none} .article{box-shadow:none;border:0;background:#fff} .article-hero{background:#eee} .article-hero h1,.content h2,.content h3,.content strong{color:#000} }
+
+.cp-logo{position:absolute; top:26px; right:34px; height:46px; width:auto; filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+.article-hero{position:relative}
+.shot{max-width:640px; margin-left:auto; margin-right:auto}
+.shot img{background:#fff}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.fig-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; align-items:start}
+.pdfbtn{margin:6px 0 4px}
+.spec-card .value{overflow-wrap:anywhere}
+@media (max-width:760px){ .cp-logo{position:static; display:block; margin-bottom:14px; height:38px} .two-col{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header class="rail"><div class="wrap">
+  <a class="brand" href="index.html" title="VU3GAO home"><img src="images/vu3gao.gif" alt="VU3GAO"><span class="led" aria-hidden="true"></span></a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="dial" style="margin-top:26px"><svg viewBox='0 0 940 100' role='img' aria-label='Decorative radio tuning dial'><defs><linearGradient id='dg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a1c0e'/><stop offset='1' stop-color='#0d0805'/></linearGradient><linearGradient id='ng' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#ff7a1a' stop-opacity='0'/><stop offset='.5' stop-color='#ffb347'/><stop offset='1' stop-color='#ff7a1a' stop-opacity='0'/></linearGradient></defs><rect width='940' height='100' fill='url(#dg)'/><line x1='20' y1='28' x2='20' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='20' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>1</text><line x1='27.5' y1='28' x2='27.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='35' y1='28' x2='35' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='42.5' y1='28' x2='42.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='50' y1='28' x2='50' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='57.5' y1='28' x2='57.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='65' y1='28' x2='65' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='72.5' y1='28' x2='72.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='80' y1='28' x2='80' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='87.5' y1='28' x2='87.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='95' y1='28' x2='95' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='95' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>3.5</text><line x1='102.5' y1='28' x2='102.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='110' y1='28' x2='110' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='117.5' y1='28' x2='117.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='125' y1='28' x2='125' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='132.5' y1='28' x2='132.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='140' y1='28' x2='140' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='147.5' y1='28' x2='147.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='155' y1='28' x2='155' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='162.5' y1='28' x2='162.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='170' y1='28' x2='170' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='170' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>6</text><line x1='177.5' y1='28' x2='177.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='185' y1='28' x2='185' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='192.5' y1='28' x2='192.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='200' y1='28' x2='200' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='207.5' y1='28' x2='207.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='215' y1='28' x2='215' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='222.5' y1='28' x2='222.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='230' y1='28' x2='230' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='237.5' y1='28' x2='237.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='245' y1='28' x2='245' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='245' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>8.5</text><line x1='252.5' y1='28' x2='252.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='260' y1='28' x2='260' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='267.5' y1='28' x2='267.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='275' y1='28' x2='275' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='282.5' y1='28' x2='282.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='290' y1='28' x2='290' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='297.5' y1='28' x2='297.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='305' y1='28' x2='305' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='312.5' y1='28' x2='312.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='320' y1='28' x2='320' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='320' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>11</text><line x1='327.5' y1='28' x2='327.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='335' y1='28' x2='335' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='342.5' y1='28' x2='342.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='350' y1='28' x2='350' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='357.5' y1='28' x2='357.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='365' y1='28' x2='365' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='372.5' y1='28' x2='372.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='380' y1='28' x2='380' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='387.5' y1='28' x2='387.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='395' y1='28' x2='395' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='395' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>13.5</text><line x1='402.5' y1='28' x2='402.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='410' y1='28' x2='410' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='417.5' y1='28' x2='417.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='425' y1='28' x2='425' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='432.5' y1='28' x2='432.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='440' y1='28' x2='440' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='447.5' y1='28' x2='447.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='455' y1='28' x2='455' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='462.5' y1='28' x2='462.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='470' y1='28' x2='470' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='470' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>16</text><line x1='477.5' y1='28' x2='477.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='485' y1='28' x2='485' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='492.5' y1='28' x2='492.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='500' y1='28' x2='500' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='507.5' y1='28' x2='507.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='515' y1='28' x2='515' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='522.5' y1='28' x2='522.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='530' y1='28' x2='530' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='537.5' y1='28' x2='537.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='545' y1='28' x2='545' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='545' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>18.5</text><line x1='552.5' y1='28' x2='552.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='560' y1='28' x2='560' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='567.5' y1='28' x2='567.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='575' y1='28' x2='575' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='582.5' y1='28' x2='582.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='590' y1='28' x2='590' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='597.5' y1='28' x2='597.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='605' y1='28' x2='605' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='612.5' y1='28' x2='612.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='620' y1='28' x2='620' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='620' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>21</text><line x1='627.5' y1='28' x2='627.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='635' y1='28' x2='635' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='642.5' y1='28' x2='642.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='650' y1='28' x2='650' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='657.5' y1='28' x2='657.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='665' y1='28' x2='665' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='672.5' y1='28' x2='672.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='680' y1='28' x2='680' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='687.5' y1='28' x2='687.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='695' y1='28' x2='695' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='695' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>23.5</text><line x1='702.5' y1='28' x2='702.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='710' y1='28' x2='710' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='717.5' y1='28' x2='717.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='725' y1='28' x2='725' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='732.5' y1='28' x2='732.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='740' y1='28' x2='740' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='747.5' y1='28' x2='747.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='755' y1='28' x2='755' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='762.5' y1='28' x2='762.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='770' y1='28' x2='770' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='770' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>26</text><line x1='777.5' y1='28' x2='777.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='785' y1='28' x2='785' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='792.5' y1='28' x2='792.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='800' y1='28' x2='800' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='807.5' y1='28' x2='807.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='815' y1='28' x2='815' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='822.5' y1='28' x2='822.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='830' y1='28' x2='830' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='837.5' y1='28' x2='837.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='845' y1='28' x2='845' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='845' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>28.5</text><line x1='852.5' y1='28' x2='852.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='860' y1='28' x2='860' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='867.5' y1='28' x2='867.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='875' y1='28' x2='875' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='882.5' y1='28' x2='882.5' y2='50' stroke='#d4a24c' stroke-width='1.5'/><line x1='890' y1='28' x2='890' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='897.5' y1='28' x2='897.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='905' y1='28' x2='905' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='912.5' y1='28' x2='912.5' y2='42' stroke='#8a6a30' stroke-width='1'/><line x1='920' y1='28' x2='920' y2='58' stroke='#f1d08a' stroke-width='2'/><text x='920' y='78' text-anchor='middle' fill='#f1d08a' font-size='12' font-family='Consolas,monospace'>31</text><text x='20' y='16' fill='#b09c78' font-size='11' font-family='Consolas,monospace' letter-spacing='3'>MHz</text><text x='920' y='16' text-anchor='end' fill='#b09c78' font-size='11' font-family='Consolas,monospace' letter-spacing='3'>VU3GAO &#183; HF &#183; QRP &#183; HOMEBREW</text><g class='needle'><rect x='467' y='4' width='4' height='92' fill='url(#ng)' opacity='.95'/><rect x='455' y='4' width='28' height='92' fill='#ff9d2e' opacity='.10'/></g></svg></div>
+
+  <article class="article">
+    <header class="article-hero">
+      <div class="badge">ESP32-C3 &middot; Arduino Project</div>
+      <h1>VU3GAO 40m_QRP_Wifi_Pixie</h1>
+      <div class="meta"><span><strong>Author:</strong> Nitin William</span><span><strong>Board:</strong> ESP32-C3 Super Mini</span><span><strong>Supply:</strong> USB-C, 5 V only</span><span><strong>Band:</strong> 40m CW, 4 fixed channels 7.007&ndash;7.033 MHz</span><span><strong>Firmware:</strong> Arduino-ESP32, single .ino</span><span><strong>Status:</strong> first cut</span></div>
+    </header>
+    <div class="content">
+
+<h2>A CW transceiver with a phone for a front panel</h2>
+<p>This is my take on the old Pixie. It is a 40m CW transceiver where one transistor does both jobs: product detector on receive, power amplifier on transmit. I replaced the crystal and the LM386 with an <strong>ESP32-C3 Super Mini</strong>. The ESP32 generates the 7&nbsp;MHz oscillator signal and samples the audio, and the whole radio runs from a <strong>USB-C</strong> supply.</p>
+<p>The ESP32 makes its own WiFi network. Join it with your phone, open <code>http://192.168.4.1/</code>, tap <strong>START RECEIVER</strong>, and you are listening to 40m. The phone is the front panel: channel buttons, filters, volume and a big CW key. Hold the key and you are transmitting. The receiver mutes at once and comes back a few milliseconds after you let go.</p>
+
+<figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_thumb.png" alt="The WiFi Pixie web UI, receive and transmit states" width="640" height="360"><figcaption>The control page served by the ESP32-C3, rendered directly from the HTML inside the sketch (left: receiving, right: key down).</figcaption></figure>
+
+<h3>Specifications</h3>
+<div class="spec-grid">
+  <div class="spec-card"><div class="label">Controller</div><div class="value">ESP32-C3 Super Mini</div></div>
+  <div class="spec-card"><div class="label">Power</div><div class="value">USB-C 5 V, about 0.25&ndash;0.4 A in TX</div></div>
+  <div class="spec-card"><div class="label">RF transistors</div><div class="value">2 &times; 2N2222A (detector/PA and PA switch)</div></div>
+  <div class="spec-card"><div class="label">Audio transistor</div><div class="value">1 &times; BC549C, 5 parts</div></div>
+  <div class="spec-card"><div class="label">Output transformer</div><div class="value">T1, FT37-31, bifilar, 1:4</div></div>
+  <div class="spec-card"><div class="label">Channels (TX)</div><div class="value">7.007 299 / 7.017 544 / 7.024 390 / 7.032 967 MHz</div></div>
+  <div class="spec-card"><div class="label">TX power (expected)</div><div class="value">0.2&ndash;0.4 W at 5 V</div></div>
+  <div class="spec-card"><div class="label">Analog RX gain</div><div class="value">about 47 dB (detector ~10, audio stage ~37)</div></div>
+  <div class="spec-card"><div class="label">LO drive (TX / RX)</div><div class="value">40 mA / 5 mA, set from the phone</div></div>
+  <div class="spec-card"><div class="label">Audio filters</div><div class="value">200 Hz to 2 kHz, optional 250 Hz CW filter</div></div>
+  <div class="spec-card"><div class="label">WiFi network</div><div class="value">GAO_40m_QRP_Pixie</div></div>
+  <div class="spec-card"><div class="label">Password</div><div class="value">admin123</div></div>
+  <div class="spec-card"><div class="label">Page</div><div class="value">http://192.168.4.1/</div></div>
+</div>
+
+<h2>How it fits together</h2>
+<p>Before the schematic, here is the whole radio as blocks. The top row is the transmit chain, from the key on the phone to the antenna. The middle row is the analog receive chain, from the antenna back to the ADC. The bottom row shows the processing that the ESP32-C3 applies to the audio before it goes to the phone. The LO block feeds Q1 in both directions: at full drive on transmit, and at low drive, one tone lower, on receive.</p>
+<div class="diagram-section"><svg viewBox="0 0 1180 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block diagram: transmit chain from the phone key to the antenna, receive chain from the antenna to the ADC, and the DSP chain in the ESP32-C3 to the phone">
+<style>.bd-w{stroke:#d4a24c;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}.bd-af{fill:#d4a24c;stroke:none}.bd-t1{fill:#f3e6c8;font:bold 12px Consolas,monospace}.bd-t2{fill:#b09c78;font:11px Consolas,monospace}.bd-tt{fill:#ffb347;font:bold 13px Consolas,monospace;letter-spacing:.08em}.bd-tl{fill:#b09c78;font:11px Consolas,monospace}.bd-ba{fill:#140f0a;stroke:#d4a24c;stroke-width:1.5}.bd-be{fill:#33230e;stroke:#ffb347;stroke-width:1.5}.bd-te{fill:#ffb347;font:bold 12px Consolas,monospace}.bd-bp{fill:#14200f;stroke:#8fd68f;stroke-width:1.5}</style>
+<rect width="1180" height="560" fill="#0d0a07"/>
+<text x="40" y="40" class="bd-tt" text-anchor="start">TRANSMIT</text>
+<text x="40" y="248" class="bd-tt" text-anchor="start">RECEIVE: ANALOG</text>
+<text x="178" y="414" class="bd-tt" text-anchor="start">RECEIVE: DSP IN THE ESP32-C3, THEN THE PHONE</text>
+<rect x="40" y="96" width="120" height="64" rx="7" class="bd-bp"/>
+<text x="100" y="116" class="bd-t1" text-anchor="middle">PHONE</text>
+<text x="100" y="134" class="bd-t2" text-anchor="middle">CW KEY button</text>
+<text x="100" y="149" class="bd-t2" text-anchor="middle">sends K1 / K0</text>
+<rect x="178" y="96" width="120" height="64" rx="7" class="bd-be"/>
+<text x="238" y="116" class="bd-te" text-anchor="middle">WIFI</text>
+<text x="238" y="134" class="bd-t2" text-anchor="middle">WebSocket</text>
+<text x="238" y="149" class="bd-t2" text-anchor="middle">192.168.4.1</text>
+<rect x="316" y="96" width="120" height="64" rx="7" class="bd-be"/>
+<text x="376" y="116" class="bd-te" text-anchor="middle">KEYING / QSK</text>
+<text x="376" y="134" class="bd-t2" text-anchor="middle">radio task, 1 ms</text>
+<text x="376" y="149" class="bd-t2" text-anchor="middle">dead-man, 30 s</text>
+<rect x="454" y="96" width="120" height="64" rx="7" class="bd-be"/>
+<text x="514" y="116" class="bd-te" text-anchor="middle">LO: I2S DIVIDER</text>
+<text x="514" y="134" class="bd-t2" text-anchor="middle">160M / (N + b/a)</text>
+<text x="514" y="149" class="bd-t2" text-anchor="middle">TX drive 40 mA</text>
+<rect x="592" y="96" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="652" y="116" class="bd-t1" text-anchor="middle">Q1 CLASS-C PA</text>
+<text x="652" y="134" class="bd-t2" text-anchor="middle">Q2 shorts Re</text>
+<text x="652" y="149" class="bd-t2" text-anchor="middle">0.2-0.4 W</text>
+<rect x="730" y="96" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="790" y="116" class="bd-t1" text-anchor="middle">T1  1:4</text>
+<text x="790" y="134" class="bd-t2" text-anchor="middle">12.5 -> 50 ohm</text>
+<text x="790" y="149" class="bd-t2" text-anchor="middle">FT37-31 bifilar</text>
+<rect x="868" y="96" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="928" y="116" class="bd-t1" text-anchor="middle">PI LPF + TRAP</text>
+<text x="928" y="134" class="bd-t2" text-anchor="middle">470p / 1u / 470p</text>
+<text x="928" y="149" class="bd-t2" text-anchor="middle">C3 130p notch</text>
+<polyline points="160,128 178,128" class="bd-w"/>
+<polygon points="178,128 170,124 170,132" class="bd-af"/>
+<polyline points="298,128 316,128" class="bd-w"/>
+<polygon points="316,128 308,124 308,132" class="bd-af"/>
+<polyline points="436,128 454,128" class="bd-w"/>
+<polygon points="454,128 446,124 446,132" class="bd-af"/>
+<polyline points="574,128 592,128" class="bd-w"/>
+<polygon points="592,128 584,124 584,132" class="bd-af"/>
+<polyline points="712,128 730,128" class="bd-w"/>
+<polygon points="730,128 722,124 722,132" class="bd-af"/>
+<polyline points="850,128 868,128" class="bd-w"/>
+<polygon points="868,128 860,124 860,132" class="bd-af"/>
+<polyline points="376,96 376,72 652,72" class="bd-w" style="stroke-dasharray:5 4"/>
+<polyline points="652,72 652,96" class="bd-w" style="stroke-dasharray:5 4"/>
+<polygon points="652,96 648,88 656,88" class="bd-af"/>
+<text x="514" y="66" class="bd-tl" text-anchor="middle">GPIO5 -> Q2: PA on after 100 us</text>
+<polyline points="988,128 1066,128" class="bd-w"/>
+<polygon points="1066,128 1058,124 1058,132" class="bd-af"/>
+<polyline points="1066,128 1066,102" class="bd-w"/>
+<polyline points="1052,78 1066,102 1080,78" class="bd-w"/>
+<text x="1086" y="132" class="bd-t1" text-anchor="start">ANT</text>
+<text x="1086" y="146" class="bd-t2" text-anchor="start">50 ohm</text>
+<polyline points="1066,128 1066,294" class="bd-w"/>
+<polyline points="1066,294 988,294" class="bd-w"/>
+<polygon points="988,294 996,290 996,298" class="bd-af"/>
+<rect x="868" y="262" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="928" y="282" class="bd-t1" text-anchor="middle">PI LPF + TRAP</text>
+<text x="928" y="300" class="bd-t2" text-anchor="middle">the same filter</text>
+<text x="928" y="315" class="bd-t2" text-anchor="middle">on receive</text>
+<rect x="730" y="262" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="790" y="282" class="bd-t1" text-anchor="middle">T1  1:4</text>
+<text x="790" y="300" class="bd-t2" text-anchor="middle">50 -> 12.5 ohm</text>
+<rect x="592" y="262" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="652" y="282" class="bd-t1" text-anchor="middle">Q1 DETECTOR</text>
+<text x="652" y="300" class="bd-t2" text-anchor="middle">Re 1k in circuit</text>
+<text x="652" y="315" class="bd-t2" text-anchor="middle">RF x LO -> audio</text>
+<rect x="454" y="262" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="514" y="282" class="bd-t1" text-anchor="middle">NODE A</text>
+<text x="514" y="300" class="bd-t2" text-anchor="middle">RL 1k || Ds</text>
+<text x="514" y="315" class="bd-t2" text-anchor="middle">audio voltage</text>
+<rect x="316" y="262" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="376" y="282" class="bd-t1" text-anchor="middle">Q4  BC549C</text>
+<text x="376" y="300" class="bd-t2" text-anchor="middle">x95 (+39 dB)</text>
+<text x="376" y="315" class="bd-t2" text-anchor="middle">3.4 kHz anti-alias</text>
+<rect x="178" y="262" width="120" height="64" rx="7" class="bd-be"/>
+<text x="238" y="282" class="bd-te" text-anchor="middle">ADC  GPIO3</text>
+<text x="238" y="300" class="bd-t2" text-anchor="middle">12-bit DMA, 64 kHz</text>
+<text x="238" y="315" class="bd-t2" text-anchor="middle">6 dB atten.</text>
+<rect x="40" y="262" width="120" height="64" rx="7" class="bd-be"/>
+<text x="100" y="282" class="bd-te" text-anchor="middle">AVERAGE 4:1</text>
+<text x="100" y="300" class="bd-t2" text-anchor="middle">64 -> 16 kHz</text>
+<text x="100" y="315" class="bd-t2" text-anchor="middle">clip detect</text>
+<polyline points="868,294 850,294" class="bd-w"/>
+<polygon points="850,294 858,290 858,298" class="bd-af"/>
+<polyline points="730,294 712,294" class="bd-w"/>
+<polygon points="712,294 720,290 720,298" class="bd-af"/>
+<polyline points="592,294 574,294" class="bd-w"/>
+<polygon points="574,294 582,290 582,298" class="bd-af"/>
+<polyline points="454,294 436,294" class="bd-w"/>
+<polygon points="436,294 444,290 444,298" class="bd-af"/>
+<polyline points="316,294 298,294" class="bd-w"/>
+<polygon points="298,294 306,290 306,298" class="bd-af"/>
+<polyline points="178,294 160,294" class="bd-w"/>
+<polygon points="160,294 168,290 168,298" class="bd-af"/>
+<polyline points="514,160 514,211 632,211" class="bd-w" style="stroke-dasharray:5 4"/>
+<polyline points="632,211 632,262" class="bd-w" style="stroke-dasharray:5 4"/>
+<polygon points="632,262 628,254 636,254" class="bd-af"/>
+<polyline points="632,211 632,211" class="bd-w" style="stroke-dasharray:5 4"/>
+<text x="522" y="203" class="bd-tl" text-anchor="start">RX LO: drive 5 mA, one tone (~700 Hz) below TX</text>
+<polyline points="100,326 100,428" class="bd-w"/>
+<polygon points="100,428 96,420 104,420" class="bd-af"/>
+<rect x="40" y="428" width="120" height="64" rx="7" class="bd-be"/>
+<text x="100" y="448" class="bd-te" text-anchor="middle">DC + MEDIAN</text>
+<text x="100" y="466" class="bd-t2" text-anchor="middle">DC tracker</text>
+<text x="100" y="481" class="bd-t2" text-anchor="middle">3-sample median</text>
+<rect x="178" y="428" width="120" height="64" rx="7" class="bd-be"/>
+<text x="238" y="448" class="bd-te" text-anchor="middle">NOISE BLANKER</text>
+<text x="238" y="466" class="bd-t2" text-anchor="middle">3 ms look-ahead</text>
+<text x="238" y="481" class="bd-t2" text-anchor="middle">bursts <= 2.5 ms</text>
+<rect x="316" y="428" width="120" height="64" rx="7" class="bd-be"/>
+<text x="376" y="448" class="bd-te" text-anchor="middle">HP 200 / LP 2k</text>
+<text x="376" y="466" class="bd-t2" text-anchor="middle">6th-order LP</text>
+<text x="376" y="481" class="bd-t2" text-anchor="middle">16 -> 8 kHz</text>
+<rect x="454" y="428" width="120" height="64" rx="7" class="bd-be"/>
+<text x="514" y="448" class="bd-te" text-anchor="middle">CW FILTER</text>
+<text x="514" y="466" class="bd-t2" text-anchor="middle">250 Hz, 6 poles</text>
+<text x="514" y="481" class="bd-t2" text-anchor="middle">8 ms cross-fade</text>
+<rect x="592" y="428" width="120" height="64" rx="7" class="bd-be"/>
+<text x="652" y="448" class="bd-te" text-anchor="middle">AGC / GAIN</text>
+<text x="652" y="466" class="bd-t2" text-anchor="middle">300 ms hang</text>
+<text x="652" y="481" class="bd-t2" text-anchor="middle">up to +67 dB</text>
+<rect x="730" y="428" width="120" height="64" rx="7" class="bd-be"/>
+<text x="790" y="448" class="bd-te" text-anchor="middle">LIMIT + MUTE</text>
+<text x="790" y="466" class="bd-t2" text-anchor="middle">mute 3 ms down</text>
+<text x="790" y="481" class="bd-t2" text-anchor="middle">6 ms up</text>
+<rect x="868" y="428" width="120" height="64" rx="7" class="bd-be"/>
+<text x="928" y="448" class="bd-te" text-anchor="middle">WEBSOCKET</text>
+<text x="928" y="466" class="bd-t2" text-anchor="middle">8 kHz 16-bit</text>
+<text x="928" y="481" class="bd-t2" text-anchor="middle">20 ms frames</text>
+<rect x="1006" y="428" width="120" height="64" rx="7" class="bd-bp"/>
+<text x="1066" y="448" class="bd-t1" text-anchor="middle">PHONE</text>
+<text x="1066" y="466" class="bd-t2" text-anchor="middle">jitter buffer</text>
+<text x="1066" y="481" class="bd-t2" text-anchor="middle">speaker, sidetone</text>
+<polyline points="160,460 178,460" class="bd-w"/>
+<polygon points="178,460 170,456 170,464" class="bd-af"/>
+<polyline points="298,460 316,460" class="bd-w"/>
+<polygon points="316,460 308,456 308,464" class="bd-af"/>
+<polyline points="436,460 454,460" class="bd-w"/>
+<polygon points="454,460 446,456 446,464" class="bd-af"/>
+<polyline points="574,460 592,460" class="bd-w"/>
+<polygon points="592,460 584,456 584,464" class="bd-af"/>
+<polyline points="712,460 730,460" class="bd-w"/>
+<polygon points="730,460 722,456 722,464" class="bd-af"/>
+<polyline points="850,460 868,460" class="bd-w"/>
+<polygon points="868,460 860,456 860,464" class="bd-af"/>
+<polyline points="988,460 1006,460" class="bd-w"/>
+<polygon points="1006,460 998,456 998,464" class="bd-af"/>
+<rect x="40" y="513" width="22" height="14" rx="3" class="bd-ba"/>
+<text x="70" y="524" class="bd-t2" text-anchor="start">analog hardware</text>
+<rect x="250" y="513" width="22" height="14" rx="3" class="bd-be"/>
+<text x="280" y="524" class="bd-t2" text-anchor="start">ESP32-C3 firmware</text>
+<rect x="460" y="513" width="22" height="14" rx="3" class="bd-bp"/>
+<text x="490" y="524" class="bd-t2" text-anchor="start">phone</text>
+<text x="680" y="524" class="bd-t2" text-anchor="start">dashed = control / LO, solid = signal</text>
+</svg>
+<div class="diagram-caption">Figure 1. Block diagram: the transmit chain (top), the analog receive chain (middle), and the DSP in the ESP32-C3 and the phone (bottom).</div></div>
+
+<h2>Circuit</h2>
+<p>The whole radio is drawn on one sheet. From left to right it shows the ESP32, the detector/PA (Q1) with its switch (Q2), the transformer T1, and finally the pi filter and the antenna. The audio stage is in the dashed box at the top. The two halves meet at <strong>node A</strong>, the cold end of the transformer.</p>
+<div class="diagram-section"><svg viewBox="0 0 1160 860" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Complete schematic: ESP32-C3 LO drive, single-transistor product detector and class-C PA with 1:4 bifilar transformer, emitter keying transistor, pi filter with trap, and the BC549C receive audio stage into the ADC">
+<style>.w{stroke:#d4a24c;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}.af{fill:#d4a24c;stroke:none}.dt{fill:#ffb347}.t1{fill:#f3e6c8;font:13px Consolas,monospace}.t2{fill:#b09c78;font:12px Consolas,monospace}.tt{fill:#ffb347;font:bold 13px Consolas,monospace;letter-spacing:.08em}.hi{fill:#1d150d;stroke:#ffb347;stroke-width:1.6}.pw{fill:#8fd68f;font:bold 13px Consolas,monospace}.opt{stroke-dasharray:4 3}.grp{fill:none;stroke:#5c4a2a;stroke-width:1;stroke-dasharray:6 4}</style>
+<rect width="1160" height="860" fill="#0d0a07"/>
+<rect x="214" y="100" width="364" height="258" rx="8" class="grp"/>
+<text x="226" y="120" class="tt" text-anchor="start">RECEIVE AUDIO CHAIN (Q4)</text>
+<text x="188" y="392" class="tt" text-anchor="start">PRODUCT DETECTOR / CLASS-C PA</text>
+<text x="730" y="612" class="tt" text-anchor="start">PA SWITCH (Q2)</text>
+<text x="850" y="312" class="tt" text-anchor="start">PI LOW-PASS WITH TRAP</text>
+<rect x="20" y="40" width="130" height="720" rx="6" class="hi"/>
+<text x="85" y="372" class="t1" text-anchor="middle">ESP32-C3</text>
+<text x="85" y="388" class="t2" text-anchor="middle">SUPER MINI</text>
+<text x="85" y="500" class="t2" text-anchor="middle">7 MHz LO =</text>
+<text x="85" y="516" class="t2" text-anchor="middle">I2S MCLK</text>
+<text x="142" y="84" class="t2" text-anchor="end">5V (USB-C)</text>
+<text x="142" y="144" class="t2" text-anchor="end">3V3</text>
+<text x="142" y="214" class="t2" text-anchor="end">GPIO3 ADC</text>
+<text x="142" y="444" class="t2" text-anchor="end">GPIO4 LO</text>
+<text x="142" y="704" class="t2" text-anchor="end">GPIO5 TXEN</text>
+<polyline points="150,80 730,80" class="w"/>
+<text x="170" y="72" class="pw" text-anchor="start">+5 V</text>
+<circle cx="600" cy="80" r="3" class="dt"/>
+<polyline points="600,80 600,116" class="w"/>
+<polyline points="588,116 612,116" class="w"/>
+<polyline points="588,124 612,124" class="w"/>
+<polyline points="600,124 600,160" class="w"/>
+<text x="614" y="114" class="t2" text-anchor="start">+</text>
+<polyline points="600,160 600,166" class="w"/>
+<polyline points="590,166 610,166" class="w"/>
+<polyline points="594,170 606,170" class="w"/>
+<polyline points="598,174 602,174" class="w"/>
+<text x="616" y="124" class="t2" text-anchor="start">470u</text>
+<circle cx="660" cy="80" r="3" class="dt"/>
+<polyline points="660,80 660,142.5 660,152.5 653,157.5 667,167.5 653,177.5 667,187.5 660,192.5 660,202.5 660,265" class="w"/>
+<text x="650" y="176" class="t2" text-anchor="end">RL 1k</text>
+<circle cx="730" cy="80" r="3" class="dt"/>
+<polyline points="730,80 730,160" class="w"/>
+<polygon points="721,160 739,160 730,176" class="w"/>
+<polyline points="721,180 721,176 739,176 739,172" class="w"/>
+<polyline points="730,176 730,265" class="w"/>
+<text x="745" y="172" class="t2" text-anchor="start">Ds 1N5819</text>
+<polyline points="560,265 730,265" class="w"/>
+<circle cx="660" cy="265" r="3" class="dt"/>
+<circle cx="730" cy="265" r="3" class="dt"/>
+<circle cx="700" cy="265" r="3" class="dt"/>
+<text x="708" y="286" class="t1" text-anchor="start">node A</text>
+<circle cx="610" cy="265" r="3" class="dt"/>
+<polyline points="610,265 610,286" class="w"/>
+<polyline points="598,286 622,286" class="w"/>
+<polyline points="598,294 622,294" class="w"/>
+<polyline points="610,294 610,315" class="w"/>
+<polyline points="610,315 610,321" class="w"/>
+<polyline points="600,321 620,321" class="w"/>
+<polyline points="604,325 616,325" class="w"/>
+<polyline points="608,329 612,329" class="w"/>
+<text x="626" y="298" class="t2" text-anchor="start">Cbp</text>
+<text x="626" y="311" class="t2" text-anchor="start">100n+10n</text>
+<polyline points="700,265 700,320" class="w"/>
+<g transform="rotate(90 700 350)"><path d="M670 350 L680 350 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 L730 350" class="w"/></g>
+<polyline points="713,324 713,376" class="w"/>
+<polyline points="716.5,324 716.5,376" class="w"/>
+<circle cx="700" cy="350" r="3" class="dt"/>
+<polyline points="700,350 580,350" class="w"/>
+<circle cx="580" cy="350" r="3" class="dt"/>
+<text x="708" y="314" class="t2" text-anchor="start">COM</text>
+<text x="688" y="341" class="t2" text-anchor="end">tap 12.5 ohm</text>
+<text x="688" y="394" class="t2" text-anchor="end">50 ohm end</text>
+<text x="730" y="340" class="t1" text-anchor="start">T1 FT37-31</text>
+<text x="730" y="354" class="t2" text-anchor="start">bifilar, 2 turns</text>
+<text x="730" y="368" class="t2" text-anchor="start">1:4 impedance</text>
+<circle cx="570" cy="440" r="26" class="w"/>
+<polyline points="530,440 560,440" class="w"/>
+<line x1="560" y1="426" x2="560" y2="454" class="w" style="stroke-width:3.5"/>
+<polyline points="560,433 580,418 580,410" class="w"/>
+<polyline points="560,447 580,462 580,470" class="w"/>
+<polygon points="575.5,458.6 566.2,456 570.4,450.4" class="af"/>
+<polyline points="580,350 580,410" class="w"/>
+<text x="540" y="408" class="t1" text-anchor="end">Q1</text>
+<text x="540" y="422" class="t2" text-anchor="end">2N2222A</text>
+<polyline points="580,470 580,500" class="w"/>
+<circle cx="580" cy="500" r="3" class="dt"/>
+<polyline points="580,500 580,515 580,525 573,530 587,540 573,550 587,560 580,565 580,575 580,590" class="w"/>
+<text x="570" y="548" class="t2" text-anchor="end">Re 1k</text>
+<polyline points="150,440 190,440" class="w"/>
+<polyline points="190,440 190,440 200,440 205,433 215,447 225,433 235,447 240,440 250,440 250,440" class="w"/>
+<text x="220" y="424" class="t2" text-anchor="middle">R1 47</text>
+<polyline points="250,440 292,440" class="w"/>
+<polyline points="292,440 300,440" class="w"/>
+<polyline points="300,428 300,452" class="w"/>
+<polyline points="308,428 308,452" class="w"/>
+<polyline points="308,440 316,440" class="w"/>
+<text x="304" y="424" class="t2" text-anchor="middle">C1 1n</text>
+<polyline points="316,440 530,440" class="w"/>
+<circle cx="480" cy="440" r="3" class="dt"/>
+<polyline points="480,440 480,455 480,465 473,470 487,480 473,490 487,500 480,505 480,515 480,530" class="w"/>
+<text x="492" y="490" class="t2" text-anchor="start">R2 220</text>
+<polyline points="480,530 480,536" class="w"/>
+<polyline points="470,536 490,536" class="w"/>
+<polyline points="474,540 486,540" class="w"/>
+<polyline points="478,544 482,544" class="w"/>
+<polyline points="580,500 650,500" class="w"/>
+<g transform="translate(1320 0) scale(-1 1)">
+<circle cx="660" cy="530" r="26" class="w"/>
+<polyline points="620,530 650,530" class="w"/>
+<line x1="650" y1="516" x2="650" y2="544" class="w" style="stroke-width:3.5"/>
+<polyline points="650,523 670,508 670,500" class="w"/>
+<polyline points="650,537 670,552 670,560" class="w"/>
+<polygon points="665.5,548.6 656.2,546 660.4,540.4" class="af"/>
+</g>
+<text x="676" y="478" class="t1" text-anchor="start">Q2</text>
+<text x="676" y="492" class="t2" text-anchor="start">2N2222A</text>
+<polyline points="650,560 650,590" class="w"/>
+<circle cx="650" cy="590" r="3" class="dt"/>
+<circle cx="580" cy="590" r="3" class="dt"/>
+<polyline points="580,590 700,590" class="w"/>
+<polyline points="620,590 620,596" class="w"/>
+<polyline points="610,596 630,596" class="w"/>
+<polyline points="614,600 626,600" class="w"/>
+<polyline points="618,604 622,604" class="w"/>
+<circle cx="620" cy="590" r="3" class="dt"/>
+<circle cx="700" cy="590" r="3" class="dt"/>
+<circle cx="700" cy="530" r="3" class="dt"/>
+<polyline points="700,530 700,530 700,540 693,545 707,555 693,565 707,575 700,580 700,590 700,590" class="w"/>
+<text x="712" y="566" class="t2" text-anchor="start">Rbe 10k</text>
+<polyline points="700,530 710,530 720,530 725,523 735,537 745,523 755,537 760,530 770,530 780,530" class="w"/>
+<text x="740" y="516" class="t2" text-anchor="middle">Rb 150</text>
+<polyline points="780,530 930,530 930,700 150,700" class="w"/>
+<polyline points="700,380 700,400 740,400" class="w"/>
+<polyline points="740,400 761,400" class="w"/>
+<polyline points="761,388 761,412" class="w"/>
+<polyline points="769,388 769,412" class="w"/>
+<polyline points="769,400 790,400" class="w"/>
+<text x="765" y="424" class="t2" text-anchor="middle">Cblk 100n</text>
+<polyline points="790,400 880,400" class="w"/>
+<polyline points="980,400 1080,400" class="w"/>
+<circle cx="850" cy="400" r="3" class="dt"/>
+<circle cx="870" cy="400" r="3" class="dt"/>
+<circle cx="990" cy="400" r="3" class="dt"/>
+<polyline points="850,400 850,426" class="w"/>
+<polyline points="838,426 862,426" class="w"/>
+<polyline points="838,434 862,434" class="w"/>
+<polyline points="850,434 850,460" class="w"/>
+<polyline points="850,460 850,466" class="w"/>
+<polyline points="840,466 860,466" class="w"/>
+<polyline points="844,470 856,470" class="w"/>
+<polyline points="848,474 852,474" class="w"/>
+<text x="864" y="444" class="t2" text-anchor="start">C2 470p</text>
+<path d="M880 400 L890 400 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 L980 400" class="w"/>
+<text x="930" y="428" class="t2" text-anchor="middle">L1 1u</text>
+<polyline points="870,400 870,350 920,350" class="w" style="stroke-dasharray:4 3"/>
+<polyline points="920,350 928,350" class="w"/>
+<polyline points="928,338 928,362" class="w"/>
+<polyline points="936,338 936,362" class="w"/>
+<polyline points="936,350 944,350" class="w"/>
+<polyline points="944,350 990,350 990,400" class="w" style="stroke-dasharray:4 3"/>
+<text x="932" y="336" class="t2" text-anchor="middle">C3 130p</text>
+<polyline points="990,400 990,426" class="w"/>
+<polyline points="978,426 1002,426" class="w"/>
+<polyline points="978,434 1002,434" class="w"/>
+<polyline points="990,434 990,460" class="w"/>
+<polyline points="990,460 990,466" class="w"/>
+<polyline points="980,466 1000,466" class="w"/>
+<polyline points="984,470 996,470" class="w"/>
+<polyline points="988,474 992,474" class="w"/>
+<text x="1002" y="440" class="t2" text-anchor="start">C4 470p</text>
+<polyline points="1080,400 1080,366" class="w"/>
+<polyline points="1066,340 1080,366 1094,340" class="w"/>
+<circle cx="1080" cy="400" r="3" class="dt"/>
+<text x="1096" y="396" class="t1" text-anchor="start">ANT</text>
+<text x="1096" y="410" class="t2" text-anchor="start">50 ohm</text>
+<polyline points="150,140 340,140" class="w"/>
+<text x="158" y="132" class="pw" text-anchor="start">+3.3 V</text>
+<polyline points="340,140 340,145 340,155 333,160 347,170 333,180 347,190 340,195 340,205 340,210" class="w"/>
+<text x="352" y="180" class="t2" text-anchor="start">Rc 10k</text>
+<circle cx="340" cy="210" r="3" class="dt"/>
+<polyline points="340,210 340,235" class="w"/>
+<g transform="translate(700 0) scale(-1 1)">
+<circle cx="350" cy="265" r="26" class="w"/>
+<polyline points="310,265 340,265" class="w"/>
+<line x1="340" y1="251" x2="340" y2="279" class="w" style="stroke-width:3.5"/>
+<polyline points="340,258 360,243 360,235" class="w"/>
+<polyline points="340,272 360,287 360,295" class="w"/>
+<polygon points="355.5,283.6 346.2,281 350.4,275.4" class="af"/>
+</g>
+<text x="392" y="310" class="t1" text-anchor="start">Q4</text>
+<text x="392" y="324" class="t2" text-anchor="start">BC549C</text>
+<polyline points="340,295 340,305" class="w"/>
+<polyline points="340,305 340,311" class="w"/>
+<polyline points="330,311 350,311" class="w"/>
+<polyline points="334,315 346,315" class="w"/>
+<polyline points="338,319 342,319" class="w"/>
+<polyline points="390,265 470,265" class="w"/>
+<circle cx="440" cy="265" r="3" class="dt"/>
+<polyline points="440,265 440,210" class="w"/>
+<polyline points="340,210 360,210 370,210 375,203 385,217 395,203 405,217 410,210 420,210 440,210" class="w"/>
+<text x="390" y="196" class="t2" text-anchor="middle">Rf 270k</text>
+<polyline points="560,265 526,265" class="w"/>
+<polyline points="470,265 494,265" class="w"/>
+<polyline points="494,253 494,277" class="w"/>
+<polyline points="502,253 502,277" class="w"/>
+<polyline points="502,265 526,265" class="w"/>
+<text x="498" y="250" class="t2" text-anchor="middle">C5 1u</text>
+<polyline points="340,210 150,210" class="w"/>
+<circle cx="270" cy="210" r="3" class="dt"/>
+<polygon points="190,210 199,206 199,214" class="af"/>
+<polyline points="270,210 270,236" class="w"/>
+<polyline points="258,236 282,236" class="w"/>
+<polyline points="258,244 282,244" class="w"/>
+<polyline points="270,244 270,270" class="w"/>
+<polyline points="270,270 270,276" class="w"/>
+<polyline points="260,276 280,276" class="w"/>
+<polyline points="264,280 276,280" class="w"/>
+<polyline points="268,284 272,284" class="w"/>
+<text x="236" y="304" class="t2" text-anchor="start">Clp 4.7n</text>
+<text x="830" y="70" class="tt" text-anchor="start">PA ALWAYS POWERED FROM USB 5 V</text>
+<text x="830" y="90" class="t2" text-anchor="start">Collector on the 12.5 ohm tap of T1</text>
+<text x="830" y="106" class="t2" text-anchor="start">RX: Re 1k degenerates Q1 (detector)</text>
+<text x="830" y="122" class="t2" text-anchor="start">TX: Q2 saturates, shorts Re (class-C PA)</text>
+<text x="830" y="138" class="t2" text-anchor="start">RL 1k = audio load; Ds carries TX current</text>
+<text x="830" y="154" class="t2" text-anchor="start">Cbp holds the COM end at RF ground</text>
+<text x="946" y="500" class="t2" text-anchor="start">Pi filter 470p/1u/470p</text>
+<text x="946" y="516" class="t2" text-anchor="start">+ C3 130p, notch 13.96 MHz</text>
+<text x="946" y="532" class="t2" text-anchor="start">2nd harm: -50 to -55 dB</text>
+<text x="946" y="548" class="t2" text-anchor="start">loss 0.1-0.3 dB, 3rd -23 dB</text>
+<text x="226" y="342" class="t2" text-anchor="start">Collector idles 0.7-0.8 V, gain x95</text>
+<text x="20" y="790" class="t2" text-anchor="start">Q2 saturates (Vce about 0.3-0.4 V at 0.3 A): Rb 150 gives about 17 mA of base current from GPIO5; Rbe 10k keeps the PA off while the ESP boots.</text>
+<text x="20" y="806" class="t2" text-anchor="start">Q4 collector-feedback bias; Rc x Clp = 3.4 kHz anti-alias pole; the collector swings only 0.1-3.3 V, so the ADC pin needs no clamps.</text>
+<text x="20" y="822" class="t2" text-anchor="start">Add a 100 nF close to the ESP32 board and keep all grounds on one star point. GPIO6 is spare (no hardware mute needed).</text>
+</svg>
+<div class="diagram-caption">Figure 2. The whole radio on one sheet. Q1 is the detector and PA, Q2 switches the PA on for transmit, and T1 is the 1:4 transformer that feeds the pi filter (with the C3 trap) and the antenna. The BC549C audio stage (top left) picks up the audio at node A and feeds the ADC.</div></div>
+
+<h3>One transistor, two jobs</h3>
+<p>Q1 gets the 7&nbsp;MHz LO from GPIO4 through R1 and C1. R2 gives the base a DC path so the stage biases itself towards class C. The collector is fed from the USB 5&nbsp;V through T1 all the time. There is no power switch; instead, I turn the PA on and off at the emitter.</p>
+<ul>
+  <li><strong>Receive:</strong> Q1&rsquo;s emitter goes to ground through R<sub>e</sub> (1&nbsp;k&Omega;). This keeps the current down to a few mA, so Q1 can&rsquo;t produce any real power and works only as a product detector. The antenna signal comes in through the filter and T1 and mixes with the LO, and the audio appears as a voltage across R<sub>L</sub> at node A.</li>
+  <li><strong>Transmit:</strong> GPIO5 turns on Q2, a second 2N2222A, through R<sub>b</sub> (150&nbsp;&Omega;). Q2 saturates and shorts R<sub>e</sub> to ground, so Q1 becomes a normal class-C amplifier. R<sub>be</sub> (10&nbsp;k&Omega;) keeps Q2 off while the ESP32 boots.</li>
+  <li><strong>R<sub>L</sub> and D<sub>s</sub>:</strong> in transmit the PA pulls 0.2&ndash;0.3&nbsp;A through node A, far too much for a 1&nbsp;k&Omega; resistor. The Schottky D<sub>s</sub> takes that current and drops only about 0.4&nbsp;V. In receive the current is tiny, so D<sub>s</sub> stays off and R<sub>L</sub> acts as the audio load. As a result, node A moves only about 0.2&nbsp;V between receive and transmit, and the audio stage settles quickly.</li>
+</ul>
+<p>About Q2: a bipolar switch turns on much faster than a MOSFET with a gate RC network, so expect some key clicks. I estimate the edge at about 0.1&nbsp;ms, but I haven&rsquo;t measured it. If it clicks, the fix is to ramp the drive from the firmware or to go back to a MOSFET. Q2 also drops about 0.3&ndash;0.4&nbsp;V, which costs perhaps 1&nbsp;dB of power.</p>
+<p>The LO drive is different for the two jobs. The ESP32-C3 pin has four drive strengths of about 5, 10, 20 and 40&nbsp;mA. In transmit I use the strongest, so Q1 is switched hard and gives full power. In receive I use the weakest. It still switches the mixer, but less LO current flows, so less of it leaks out of the antenna. Both levels are set with sliders under &#9881; on the phone (TX&nbsp;LO and RX&nbsp;LO). They are saved, and a change takes effect at once. The firmware sets the TX drive together with the TX frequency before Q2 turns on, and returns to the RX drive only after the PA is off.</p>
+
+<h3>The transformer T1</h3>
+<p>At 5&nbsp;V this PA wants a load of about 12&nbsp;&Omega;, so T1 steps the 50&nbsp;&Omega; antenna impedance down by a factor of four. It is a bifilar autotransformer on an FT37-31:</p>
+<ol>
+  <li>Wind <strong>two enamelled wires together</strong> (about 0.4&nbsp;mm), <strong>2 turns</strong> through the core.</li>
+  <li>Join the <strong>end of wire&nbsp;A to the start of wire&nbsp;B</strong>. That junction is the <strong>tap</strong>, and it goes to Q1&rsquo;s collector.</li>
+  <li>The <strong>start of wire&nbsp;A</strong> is the <strong>COM end</strong>. It goes to node A and the bypass capacitors, so it is RF ground.</li>
+  <li>The <strong>end of wire&nbsp;B</strong> is the 50&nbsp;&Omega; side and goes through C<sub>blk</sub> to the pi filter.</li>
+</ol>
+<p>I haven&rsquo;t checked the A<sub>L</sub> of the FT37-31, so measure it. I expect about 3&ndash;4&nbsp;&micro;H on the low side. The DC current is 0.25&nbsp;A, so keep an eye on the output and the core temperature. If the output is low or the core gets warm, try 3 turns or an FT37-43 core.</p>
+
+<h3>Output filter</h3>
+<p>The filter is a pi network, 470&nbsp;pF / 1&nbsp;&micro;H / 470&nbsp;pF, with C3 across L1 as a notch for the second harmonic. These figures are calculated for 50&nbsp;&Omega; at both ends with ideal parts:</p>
+<div class="table-wrap"><table>
+<tr><th>Filter</th><th>7.0&ndash;7.3 MHz</th><th>14.0&ndash;14.4 MHz</th><th>21.2 MHz</th><th>28.4 MHz</th></tr>
+<tr><td>Without C3</td><td>0 dB</td><td>&minus;9 to &minus;10 dB</td><td>&minus;21 dB</td><td>&minus;29 dB</td></tr>
+<tr><td><strong>With C3 = 130 pF</strong></td><td>&minus;0.1 to &minus;0.3 dB</td><td><strong>&minus;38 to &minus;58 dB</strong></td><td>&minus;23 dB</td><td>&minus;23 dB</td></tr>
+</table></div>
+<p>Without C3 the second harmonic is only about 9&nbsp;dB down, so C3 is not optional. 130&nbsp;pF puts the notch at 13.96&nbsp;MHz, just under the second harmonic of the four channels, and gives 50&ndash;55&nbsp;dB there. The notch is sharp, though. With 5&nbsp;% parts the second harmonic can end up anywhere between about &minus;33 and &minus;59&nbsp;dB, so tune the notch on a NanoVNA by squeezing or spreading the turns of L1. The third harmonic is only about 23&nbsp;dB down, and the filter does almost nothing about the divider spurs (see the notes at the end).</p>
+
+<h3>The receive audio stage</h3>
+<p>Q4 is a BC549C common-emitter stage. It provides the gain and sets the DC level for the ADC, and because its collector can&rsquo;t rise above 3.3&nbsp;V, it also protects the ADC pin. The bias comes from R<sub>f</sub>, which runs from the collector to the base, so the collector settles near 0.75&nbsp;V whatever the transistor&rsquo;s gain. R<sub>c</sub> and C<sub>lp</sub> make a 3.4&nbsp;kHz low-pass that works as the anti-alias filter. I run it from the ESP32&rsquo;s 3.3&nbsp;V rather than the 5&nbsp;V, because the 5&nbsp;V line carries the PA current pulses.</p>
+<div class="table-wrap"><table>
+<tr><th>BC549C h<sub>FE</sub></th><th>Collector idle</th><th>I<sub>c</sub></th><th>Voltage gain</th><th>Input resistance</th></tr>
+<tr><td>420 (min)</td><td>0.78 V</td><td>0.25 mA</td><td>&times;94 (39.4 dB)</td><td>2.7 k&Omega;</td></tr>
+<tr><td>520 (typical)</td><td>0.75 V</td><td>0.25 mA</td><td>&times;95 (39.5 dB)</td><td>2.7 k&Omega;</td></tr>
+<tr><td>800 (max)</td><td>0.71 V</td><td>0.26 mA</td><td>&times;96 (39.7 dB)</td><td>2.7 k&Omega;</td></tr>
+</table></div>
+<p>I picked the BC549C over a 2N3904 because its gain (h<sub>FE</sub>) is much higher and it is quieter at this current. The gain of a stage like this can&rsquo;t exceed the voltage across R<sub>c</sub> divided by 26&nbsp;mV, which is about &times;100 from a 3.3&nbsp;V rail, so this stage is already close to the maximum. Changing R<sub>c</sub> or R<sub>f</sub> moves the gain by less than half a dB, so I left them at 10&nbsp;k&Omega; and 270&nbsp;k&Omega;. Together with C5, the 2.7&nbsp;k&Omega; input resistance forms a 60&nbsp;Hz high-pass.</p>
+
+<h3>Gain and sensitivity</h3>
+<ul>
+  <li><strong>Detector (Q1):</strong> about +10&nbsp;dB, but that is a guess. It could be anywhere from 0 to 15&nbsp;dB.</li>
+  <li><strong>Audio stage (Q4):</strong> about +37&nbsp;dB after loading node A.</li>
+  <li><strong>ADC:</strong> I sample at 64&nbsp;kHz and average down to 16&nbsp;kHz, which takes about 6&nbsp;dB off the noise. The 2&nbsp;kHz filter and the 250&nbsp;Hz CW filter remove more.</li>
+  <li><strong>Digital gain:</strong> the AGC adds up to 67&nbsp;dB, or you set 0&ndash;70&nbsp;dB by hand.</li>
+</ul>
+<p>Digital gain is free, but it can&rsquo;t pull a signal out of the ADC&rsquo;s own noise. With about 47&nbsp;dB of analog gain I expect the ADC to set the limit, roughly &minus;100 to &minus;108&nbsp;dBm in a 2&nbsp;kHz bandwidth, and 10&ndash;15&nbsp;dB better with the CW filter. That is fine for medium and strong stations. If you want more sensitivity, the first thing to add is a second BC549C stage (the same five parts again, another 35&nbsp;dB) in front of the ADC.</p>
+
+<h3>Frequency: four fixed channels</h3>
+<p>The LO comes from the ESP32-C3&rsquo;s I2S clock divider: 160&nbsp;MHz divided by (N + b/a). The firmware writes the divider registers directly, so it can jump between transmit and receive in a few microseconds. The catch is that a fractional divider is not a clean clock. Its edges move in 6.25&nbsp;ns steps, and that puts spurs around the carrier at multiples of f/a. Tuning in small steps would need a large denominator <em>a</em>, which would put the spurs only about 27&nbsp;kHz from the carrier. Instead, I use four fixed channels with small denominators, which keeps the nearest spurs 0.8&ndash;1.8&nbsp;MHz away.</p>
+<div class="table-wrap"><table>
+<tr><th>Channel</th><th>TX frequency</th><th>Divider</th><th>Nearest spurs</th></tr>
+<tr><td>1</td><td>7.007&nbsp;299&nbsp;MHz</td><td>22 + 5/6</td><td>&plusmn;1.17 MHz</td></tr>
+<tr><td>2</td><td>7.017&nbsp;544&nbsp;MHz</td><td>22 + 4/5</td><td>&plusmn;1.40 MHz</td></tr>
+<tr><td>3</td><td>7.024&nbsp;390&nbsp;MHz</td><td>22 + 7/9</td><td>&plusmn;0.78 MHz</td></tr>
+<tr><td>4</td><td>7.032&nbsp;967&nbsp;MHz</td><td>22 + 3/4</td><td>&plusmn;1.76 MHz (QRP calling area)</td></tr>
+</table></div>
+<p>All four are in the CW part of 40m, and you can change them in the <code>CHANNELS[]</code> table at the top of the sketch. Like a Pixie, the receive LO sits one tone below the transmit frequency (700&nbsp;Hz by default), so a station on your channel is heard as a beat note, and you answer exactly on its frequency. The ESP32 crystal is probably off by 70&ndash;140&nbsp;Hz at 7&nbsp;MHz, but transmit and receive move together, so the tone doesn&rsquo;t change and there is nothing to calibrate.</p>
+<p>The receive LO is the divider with the smallest denominator whose beat tone lands within 25&nbsp;Hz of the tone you set. With the default of 700&nbsp;Hz, this gives the tones below. The CW filter and the sidetone use the exact tone, so zero-beating is exact:</p>
+<div class="table-wrap"><table>
+<tr><th>Channel</th><th>RX LO divider</th><th>Beat tone</th><th>RX LO spurs every</th></tr>
+<tr><td>1</td><td>22 + 61/73</td><td>701 Hz</td><td>96 kHz</td></tr>
+<tr><td>2</td><td>22 + 69/86</td><td>716 Hz</td><td>82 kHz</td></tr>
+<tr><td>3</td><td>22 + 39/50</td><td>685 Hz</td><td>141 kHz</td></tr>
+<tr><td>4</td><td>22 + 82/109</td><td>709 Hz</td><td>65 kHz</td></tr>
+</table></div>
+<p>These denominators are much bigger than the transmit ones, so the receive LO has spurs every 65&ndash;141&nbsp;kHz. In receive, they can mix with a strong station that far away and produce a weak spurious response. On transmit this doesn&rsquo;t matter, because the transmit LO is always one of the clean channel dividers.</p>
+
+<h3>What the firmware does with the audio</h3>
+<p>Everything is fixed point, because the C3 has no FPU. The chain is:</p>
+<ol>
+  <li><strong>ADC:</strong> GPIO3, 12-bit, continuous DMA at 64&nbsp;kHz with 6&nbsp;dB attenuation (about 0.15&ndash;1.75&nbsp;V). Four samples are averaged to 16&nbsp;kHz. Readings near either end raise the ADC CLIP warning on the page. If the DMA ever stops for a full second (a WiFi restart can cause this), the firmware restarts it.</li>
+  <li><strong>DC removal and a median filter:</strong> a slow DC tracker, which runs fast for 40&nbsp;ms after each un-mute, and a three-sample median filter that removes single-sample ADC glitches.</li>
+  <li><strong>Noise blanker:</strong> it looks 3&nbsp;ms ahead and blanks only short, isolated bursts up to about 2.5&nbsp;ms, with short fades. A CW tone is one long event, so it is never chopped.</li>
+  <li><strong>Filters:</strong> 200&nbsp;Hz high-pass and a 6th-order 2&nbsp;kHz low-pass at 16&nbsp;kHz, then down to 8&nbsp;kHz.</li>
+  <li><strong>CW filter:</strong> 6 poles, 250&nbsp;Hz wide, flat on top, centred on the exact beat tone. It always runs, and switching it on or off is an 8&nbsp;ms cross-fade, so there is no click.</li>
+  <li><strong>AGC:</strong> instant attack, 300&nbsp;ms hang so the noise doesn&rsquo;t pump between dots and dashes, then about 0.26&nbsp;s decay, up to +67&nbsp;dB. With AGC off you set 0&ndash;70&nbsp;dB by hand.</li>
+  <li><strong>Limiter and soft mute:</strong> the mute closes in about 3&nbsp;ms on key-down and opens in about 6&nbsp;ms.</li>
+</ol>
+<p>The audio goes to the phone over a WebSocket at 8&nbsp;kHz, in 20&nbsp;ms frames of 160 samples. If the phone is slow, the oldest frame is dropped, so the radio never waits for it. The page keeps about 100&nbsp;ms in a buffer, lets it grow to 400&nbsp;ms when WiFi conditions are poor, fills lost frames with silence, and changes the playback speed by up to 0.8&nbsp;% to follow the ESP32 clock. The total delay is about 0.15&ndash;0.2&nbsp;s, which is why the sidetone is made in the phone the moment you touch the key.</p>
+
+<h3>Keying</h3>
+<p>The key button sends <code>K1</code> every 300&nbsp;ms while you hold it and <code>K0</code> when you let go. If the ESP32 hears nothing for 1.2&nbsp;s, it drops the key in case the phone has dropped out. After 30&nbsp;s of key-down the transmitter cuts off, and it stays off until you let go of the key. Transmit is blocked outside 7.000&ndash;7.200&nbsp;MHz. A straight key from GPIO7 to ground works as well (2&nbsp;ms debounce), and the board LED on GPIO8 lights up during transmit.</p>
+<p>The radio task checks the key every millisecond, and immediately whenever a key message arrives from the phone. On key-down the receiver mutes, the LO goes to the transmit frequency and drive, and 100&nbsp;&micro;s later Q2 turns the PA on. On key-up Q2 turns off, the carrier stays on for 4&nbsp;ms, then the LO goes back to the receive frequency and drive. The receiver opens again after 12&nbsp;ms plus the 6&nbsp;ms fade. That is short enough to hear between elements at normal speeds (a dot is 60&nbsp;ms at 20&nbsp;WPM).</p>
+
+<h2>Parts list</h2>
+<div class="table-wrap"><table>
+<tr><th>Ref</th><th>Value / part</th><th>Notes</th></tr>
+<tr><td>Q1</td><td>2N2222A / PN2222A</td><td>Detector and PA. Any fast NPN (f<sub>T</sub> over 200 MHz) will do.</td></tr>
+<tr><td>Q2</td><td>2N2222A</td><td>PA switch: collector on Q1&rsquo;s emitter, emitter to ground. Needs about 17&nbsp;mA of base current and drops 0.3&ndash;0.4&nbsp;V at 0.3&nbsp;A.</td></tr>
+<tr><td>R1, C1</td><td>47&nbsp;&Omega;, 1&nbsp;nF</td><td>LO coupling to the base. Try 22&ndash;68&nbsp;&Omega; for the best drive.</td></tr>
+<tr><td>R2</td><td>220&nbsp;&Omega;</td><td>Base DC return.</td></tr>
+<tr><td>R<sub>e</sub></td><td>1&nbsp;k&Omega;</td><td>Receive emitter resistor. A higher value means less carrier leakage in receive; a lower value gives more detector gain (470&nbsp;&Omega;&ndash;2.2&nbsp;k&Omega;).</td></tr>
+<tr><td>R<sub>b</sub>, R<sub>be</sub></td><td>150&nbsp;&Omega;, 10&nbsp;k&Omega;</td><td>Q2 base resistor (about 17&nbsp;mA from GPIO5) and pull-down for boot.</td></tr>
+<tr><td>T1</td><td>FT37-31, 2 turns bifilar</td><td>1:4 autotransformer, see above.</td></tr>
+<tr><td>R<sub>L</sub>, D<sub>s</sub></td><td>1&nbsp;k&Omega;, 1N5819</td><td>Audio load and the Schottky that carries the PA current. Try R<sub>L</sub> from 470&nbsp;&Omega; to 2.2&nbsp;k&Omega;.</td></tr>
+<tr><td>C<sub>bp</sub></td><td>100&nbsp;nF + 10&nbsp;nF</td><td>RF bypass at node A, right at the COM end of T1.</td></tr>
+<tr><td>C<sub>bulk</sub></td><td>470&nbsp;&micro;F, 10&nbsp;V</td><td>On the 5&nbsp;V line next to R<sub>L</sub>/D<sub>s</sub>.</td></tr>
+<tr><td>C<sub>blk</sub></td><td>100&nbsp;nF</td><td>DC block between T1 and the filter.</td></tr>
+<tr><td>C2, C4, L1</td><td>470&nbsp;pF, 470&nbsp;pF, 1&nbsp;&micro;H</td><td>Pi filter. C2 and C4 C0G/NP0. L1 is about 18 turns on a T37-6; trim it on a NanoVNA.</td></tr>
+<tr><td>C3</td><td>130&nbsp;pF C0G (2&nbsp;%)</td><td>Across L1, second-harmonic notch at 13.96&nbsp;MHz.</td></tr>
+<tr><td>Q4</td><td>BC549C (or BC550C)</td><td>The only audio part with gain.</td></tr>
+<tr><td>R<sub>c</sub>, R<sub>f</sub></td><td>10&nbsp;k&Omega;, 270&nbsp;k&Omega;</td><td>Collector load and collector-feedback bias.</td></tr>
+<tr><td>C5, C<sub>lp</sub></td><td>1&nbsp;&micro;F, 4.7&nbsp;nF</td><td>Input coupling and anti-alias capacitor.</td></tr>
+</table></div>
+<p>That is about 24 parts for the whole radio. Power it from a USB supply and cable that can deliver at least 1&nbsp;A. The ESP32 with WiFi takes 100&ndash;250&nbsp;mA on its own and the PA adds 0.2&ndash;0.3&nbsp;A.</p>
+
+<h2>Using it</h2>
+<ol>
+  <li>Join the WiFi network <strong>GAO_40m_QRP_Pixie</strong> (password <code>admin123</code>) and open <strong>http://192.168.4.1/</strong> in Chrome or Safari. Android may warn that there is no internet; stay connected anyway.</li>
+  <li>Tap <strong>START RECEIVER</strong>, turn the volume up and pick a channel (CH&nbsp;1&ndash;4). You can&rsquo;t change the channel while transmitting.</li>
+  <li>Switch <strong>AGC</strong>, <strong>CW FILTER</strong> and <strong>BLANKER</strong> as you like. Under &#9881; you can set the manual gain, the tone pitch, and the TX&nbsp;LO and RX&nbsp;LO drive levels.</li>
+  <li>Hold the big <strong>CW KEY</strong> button to transmit (the space bar works on a computer). A straight key on GPIO7 works too.</li>
+</ol>
+<h3>Bring-up</h3>
+<ol>
+  <li><strong>Check the LO first</strong>, before connecting the transistors: there should be a 7&nbsp;MHz square wave on GPIO4. Use a 50&nbsp;&Omega; dummy load and a power meter, and do not connect an antenna yet.</li>
+  <li><strong>Receive current:</strong> with the key up, the PA branch should draw only a few mA and R<sub>L</sub> should have well under 0.3&nbsp;V across it. If not, raise R<sub>e</sub>.</li>
+  <li><strong>Audio stage:</strong> Q4&rsquo;s collector should sit around 0.7&ndash;0.8&nbsp;V, and the idle noise on the page should be a few ADC counts, not zero and not clipping.</li>
+  <li><strong>Transmit:</strong> with the dummy load connected, press the key briefly. Check the power, the supply current (0.2&ndash;0.3&nbsp;A) and how warm T1 and Q1 get. Adjust R1 and the turns of T1 for the best output, then look at the harmonics and listen for key clicks.</li>
+  <li><strong>LO drive:</strong> starting with TX&nbsp;LO at 40&nbsp;mA, step it down to 20&nbsp;mA. If the power hardly drops but the harmonics do, keep 20&nbsp;mA. Then, while listening to a weak signal, start with RX&nbsp;LO at 5&nbsp;mA and raise it by one step only if the signal or the band noise gets louder. Use a second receiver to check how much carrier leaks out at each RX setting.</li>
+</ol>
+
+<h2>Things to watch</h2>
+<div class="callout-box danger"><div class="callout-title">Transmitter purity</div>
+<p>The divider spurs are still there, 0.8&ndash;1.8&nbsp;MHz either side of the carrier, and the pi filter removes less than 4&nbsp;dB of them. Before this goes anywhere near an antenna, check the output, including the harmonics, with a spectrum analyser or a good receiver, and only transmit within your licence. The real fixes are a crystal or Si5351 oscillator, or a 7&nbsp;MHz band-pass filter before the antenna.</p></div>
+<div class="callout-box danger"><div class="callout-title">A little carrier leaks out in receive</div>
+<p>The PA is always powered, so the LO is always on Q1&rsquo;s base. With R<sub>e</sub> = 1&nbsp;k&Omega; I estimate about 10&nbsp;&micro;W (&minus;20&nbsp;dBm) reaching the antenna, 700&nbsp;Hz below your frequency, the whole time you are listening. Keep RX&nbsp;LO at the lowest setting that still gives full receive strength. Raising R<sub>e</sub> to 2.2&nbsp;k&Omega; also helps, at some cost in detector gain. Check it with a second receiver.</p></div>
+<div class="callout-box warning"><div class="callout-title">USB supply</div>
+<ul>
+  <li>The PA current steps of 0.2&ndash;0.3&nbsp;A at every key-down show up on the USB 5&nbsp;V line. Keep the bulk capacitor close to R<sub>L</sub>/D<sub>s</sub> and use a short, thick cable and a 1&nbsp;A or better supply. A weak port will droop and reset the ESP32 in the middle of a dash.</li>
+  <li>Only the PA runs from the 5&nbsp;V. The audio stage and ADC use the board&rsquo;s 3.3&nbsp;V.</li>
+</ul></div>
+<div class="callout-box warning"><div class="callout-title">Receiver</div>
+<ul>
+  <li><strong>The ADC sets the sensitivity.</strong> If the band noise doesn&rsquo;t rise when you connect the antenna, the receiver is limited by the ADC, and the fix is the second audio stage.</li>
+  <li><strong>No band-pass in front of the detector.</strong> Strong broadcast stations just above 7.2&nbsp;MHz can break through. A 7.0&ndash;7.2&nbsp;MHz band-pass at the antenna is the next thing to try.</li>
+  <li><strong>The detector gain is a guess.</strong> Measure it with a signal generator and adjust R<sub>e</sub>, R<sub>L</sub> and R1.</li>
+  <li><strong>Strong signals can overload the BC549C stage.</strong> There is no analog AGC, and the digital AGC can&rsquo;t help with that. If the page shows ADC CLIP, put 1&ndash;2.2&nbsp;k&Omega; in series in front of C5 or reduce the antenna signal.</li>
+  <li><strong>The ADC is noisy while WiFi transmits.</strong> Keep the audio wiring short, use a solid ground and decouple the 3.3&nbsp;V rail.</li>
+  <li><strong>You hear both sides of the LO,</strong> like any direct-conversion receiver. The CW filter cuts noise, not the image.</li>
+</ul></div>
+<div class="callout-box warning"><div class="callout-title">Phone and WiFi</div>
+<ul>
+  <li>The page is plain HTTP and uses a ScriptProcessor for audio. ScriptProcessor is deprecated, but it still works on Android and iOS.</li>
+  <li>On an iPhone turn off the silent switch, or you won&rsquo;t hear anything. Keep the screen on while operating.</li>
+  <li>Only one phone should key the radio at a time. The firmware accepts two connections.</li>
+</ul></div>
+
+<h2>Protocol (for your own tools)</h2>
+<p>The WebSocket lives at <code>ws://192.168.4.1/ws</code>. <strong>Browser to radio</strong> (text): <code>K1</code>/<code>K0</code> key (K1 repeated every 300&nbsp;ms while held; released automatically after 1.2&nbsp;s without it), <code>H&lt;n&gt;</code> channel 0&ndash;3, <code>O&lt;Hz&gt;</code> wanted tone, <code>A0/A1</code> AGC, <code>G&lt;dB&gt;</code> manual digital gain, <code>N0/N1</code> CW filter, <code>B0/B1</code> blanker, <code>D0</code>&ndash;<code>D3</code> TX LO drive, <code>R0</code>&ndash;<code>R3</code> RX LO drive (5/10/20/40&nbsp;mA), <code>S</code> status request, <code>P</code> heartbeat (every second; a client silent for 6&nbsp;s is closed). <strong>Radio to browser:</strong> a JSON status once a second and on every change (including the channel list with exact frequencies, the receive LO, the exact beat tone and the two drive levels), and binary audio frames: byte 0 = 1, byte 1 = sequence number, byte 2 = flags (bit 0 muted, bit 1 TX), byte 3 = 0, then 160 little-endian 16-bit samples at 8&nbsp;kHz.</p>
+
+<h2>Building the firmware</h2>
+<ol>
+  <li>Install the ESP32 board package and select <strong>Nologo ESP32C3 Super Mini</strong> with <em>USB CDC On Boot</em> enabled. No extra libraries are needed. I build it with Arduino-ESP32 core 4.0.0. It uses about 83&nbsp;% of the flash and 12&nbsp;% of the RAM. With arduino-cli, the board FQBN is <code>esp32:esp32:nologo_esp32c3_super_mini:CDCOnBoot=cdc</code>.</li>
+  <li>Open <code>GAO_40m_QRP_Wifi_Pixie.ino</code> and, if you like, change the constants at the top: SSID, password, band limits, the <code>CHANNELS[]</code> table, the default LO drive levels, hang times, <code>CW_BW_HZ</code>, AGC hang and WiFi power.</li>
+  <li>Upload the sketch. The serial monitor (115200 baud) prints one line with the network name and address when the radio is ready.</li>
+</ol>
+<p>Download: <a href="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie.ino">GAO_40m_QRP_Wifi_Pixie.ino</a> &middot; <a href="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_UI.png">UI screenshot</a></p>
+
+<h2>Complete Arduino code</h2>
+<div class="code"><button type="button" aria-label="Copy code">COPY</button><pre><code>/*
+ ============================================================================
+  GAO 40m QRP WiFi Pixie  -  ESP32-C3 Super Mini            VU3GAO  (c) 2026
+ ============================================================================
+  One-transistor 40m CW transceiver (&quot;Pixie&quot; style).  The whole user interface
+  is a phone web page served by the ESP32-C3 itself.
+
+  The firmware is built from independent engines with small interfaces, so the
+  analog front end or the DSP can be changed without touching the rest:
+
+    HARDWARE PROFILE  pins, band limits, ADC input range        (section 1)
+    LO ENGINE         7 MHz LO / carrier from the I2S clock       (section 4)
+                      divider: loCompute(), loApply(), loSetDrive()
+                      TX uses 4 fixed CHANNELS whose divider 22 + b/a
+                      has a tiny denominator (clean carrier, spurs
+                      &gt;= 780 kHz away); the RX LO is the smallest-
+                      denominator divider giving the wanted beat tone
+    RX DSP ENGINE     rxDesign(), rxReset(), rxSample()           (section 5)
+                      16 kHz in -&gt; 8 kHz audio out:
+                      DC removal -&gt; de-spike -&gt; noise blanker (look-ahead)
+                      -&gt; 200 Hz HP -&gt; 2 kHz LP (6th order) -&gt; decimate
+                      -&gt; CW filter (6-pole, 250 Hz, cross-faded) -&gt; AGC
+                      (hang) / manual gain -&gt; limiter -&gt; soft mute gate
+    ADC INPUT         continuous DMA, 64 kHz averaged to 16 kHz   (section 6)
+    STREAM ENGINE     streamPush() -&gt; queue -&gt; netTask -&gt; WebSocket (sect. 7)
+    CONTROL / QSK     keying, break-in, dead-man, TX timeout      (section 8)
+    WEB / UI          page, WebSocket commands, status            (section 9)
+
+  Board : ESP32-C3 Super Mini, Arduino-ESP32 core 3.x / 4.x
+          Tools &gt; Board &quot;Nologo ESP32C3 Super Mini&quot;, USB CDC On Boot: Enabled
+  WiFi  : SSID &quot;GAO_40m_QRP_Pixie&quot;, password &quot;admin123&quot;,  http://192.168.4.1/
+  Frequency accuracy follows the ESP32-C3 crystal (typ. +-10..20 ppm, i.e.
+  +-70..140 Hz at 7 MHz); TX and RX move together, so the tone stays exact.
+
+  Licence: transmit only within your amateur licence, with the output low-pass
+  filter in place.  Experimental firmware - no warranty.
+ ============================================================================
+*/
+
+#include &lt;WiFi.h&gt;
+#include &lt;DNSServer.h&gt;
+#include &lt;Preferences.h&gt;
+#include &lt;esp_http_server.h&gt;
+#include &lt;esp_wifi.h&gt;
+#include &lt;lwip/sockets.h&gt;
+#include &lt;math.h&gt;
+#include &quot;driver/gpio.h&quot;
+#include &quot;soc/system_struct.h&quot;
+#include &quot;soc/i2s_struct.h&quot;
+#include &quot;soc/gpio_sig_map.h&quot;
+#include &quot;esp_rom_gpio.h&quot;
+#include &quot;esp_adc/adc_continuous.h&quot;
+
+// =========================================================== 1. HARDWARE ====
+#define AP_SSID            &quot;GAO_40m_QRP_Pixie&quot;
+#define AP_PASS            &quot;admin123&quot;           // &gt;= 8 characters
+#define AP_CHANNEL         1
+#define WIFI_TXPOWER       WIFI_POWER_15dBm     // lower it if the board browns out
+
+#define PIN_LO             4                    // LO / carrier (I2S MCLK) -&gt; PA/mixer base network
+#define PIN_TXEN           5                    // high = PA on (emitter switch / PA supply)
+#define PIN_KEY            7                    // optional straight key to GND
+#define PIN_LED            8                    // on-board LED, active low = TX
+#define ADC_CH             ADC_CHANNEL_3        // GPIO3 = audio input
+#define ADC_ATTEN          ADC_ATTEN_DB_6       // ~0.15 .. 1.75 V input window
+#define ADC_CLIP_LO        24                   // ADC codes treated as clipping
+#define ADC_CLIP_HI        4071
+
+#define TX_MIN_HZ          7000000UL            // transmit allowed only inside this (safety check)
+#define TX_MAX_HZ          7200000UL
+#define LO_SRC_HZ          160000000.0          // I2S clock source (PLL_F160M)
+// TX channels: MCLK = 160 MHz / (N + b/a).  Small denominators = clean carrier.
+struct Channel { uint8_t n, b, a; };
+static const Channel CHANNELS[] = {
+  {22, 5, 6},                                   // 7.007 299 MHz   spurs every 1.17 MHz
+  {22, 4, 5},                                   // 7.017 544 MHz   spurs every 1.40 MHz
+  {22, 7, 9},                                   // 7.024 390 MHz   spurs every 0.78 MHz
+  {22, 3, 4},                                   // 7.032 967 MHz   spurs every 1.76 MHz (QRP calling area)
+};
+#define NUM_CH             (int)(sizeof(CHANNELS) / sizeof(CHANNELS[0]))
+#define DEFAULT_CH         3
+#define DEFAULT_OFFSET_HZ  700                  // wanted RX tone = sidetone pitch
+// LO pin drive strength, ESP32-C3 pad levels 0..3 (about 5 / 10 / 20 / 40 mA).
+// TX: strong drive for full PA output.  RX: weakest drive that still switches the
+// mixer, so less LO leaks to the antenna.  Both are set in the web settings.
+#define DEFAULT_TX_DRIVE   3
+#define DEFAULT_RX_DRIVE   0
+#define TONE_TOL_HZ        25                   // RX LO: smallest denominator within this of the wanted tone
+#define LO_A_MAX           256                  // max fractional denominator for the RX LO search
+
+// ============================================================ 2. TIMING =====
+#define RX_HANG_MS         12                   // key up -&gt; receiver audio back
+#define RETUNE_HANG_MS     25                   // receiver muted while the LO is retuned
+#define TX_TAIL_MS         4                    // carrier kept on a little after the PA switch turns off
+#define TX_LEAD_US         100                  // LO on the TX frequency before the PA is enabled
+#define KEY_WATCHDOG_MS    1200                 // web key released if K1 is not refreshed (phone lost)
+#define TX_TIMEOUT_MS      30000UL              // maximum continuous key-down
+#define CLIENT_STALE_MS    6000                 // WebSocket closed if the phone is silent this long
+#define MAX_CLIENTS        2
+
+// ========================================================== 3. RX AUDIO ====
+#define ADC_OS             4                    // ADC oversampling
+#define ADC_FS             (DSP_FS * ADC_OS)    // 64 kHz (C3 limit 83 kHz)
+#define DSP_FS             16000                // front-end DSP rate
+#define AUDIO_FS           8000                 // streamed rate
+#define FRAME_SAMPLES      160                  // 20 ms per WebSocket frame
+#define HPF_HZ             200.0f
+#define LPF_HZ             2000.0f
+#define CW_BW_HZ           250.0f               // CW filter bandwidth (-3 dB), 6 poles, flat top
+#define AGC_TARGET         7000                 // output peak level (of 32767)
+#define AGC_HANG_SAMPLES   (AUDIO_FS * 3 / 10)  // 300 ms hang: no noise pumping between elements
+#define AGC_MAXGAIN_FLOOR  768                  // max AGC gain limit (Q8 signal units, ~3 ADC LSB)
+
+// ---- types (above all functions: Arduino auto-prototypes need them) --------
+struct LoCfg { uint16_t n, a, b; double hz; };
+struct Bq { int32_t b0, b1, b2, a1, a2, x1, x2, y1, y2; };
+struct WsClient { int fd; uint32_t lastRx; };
+struct AudioFrame { uint8_t b[4 + FRAME_SAMPLES * 2]; };
+
+// ================================================= SETTINGS &amp; SHARED STATE ==
+struct Settings {
+  uint8_t  ch     = DEFAULT_CH;                 // TX channel index
+  int16_t  offset = DEFAULT_OFFSET_HZ;          // wanted RX tone
+  uint8_t  nar    = 0;                          // CW filter on
+  uint8_t  agc    = 1;
+  uint8_t  nb     = 1;                          // noise blanker on
+  int16_t  gdb    = 40;                         // manual digital gain (dB) when AGC is off
+  uint8_t  dtx    = DEFAULT_TX_DRIVE;           // LO drive level in TX (0..3)
+  uint8_t  drx    = DEFAULT_RX_DRIVE;           // LO drive level in RX (0..3)
+} S;
+
+static volatile bool     g_keyWeb = false, g_keyPhys = false, g_tx = false, g_txLock = false;
+static volatile bool     g_rxMute = true, g_retune = true, g_clip = false;
+static volatile uint8_t  g_ks = 0;              // key source: 0 none, 1 web, 2 straight key
+static volatile uint32_t g_keyStamp = 0, g_unmuteAt = 0;
+static volatile uint32_t g_dspSeq = 1;          // bump -&gt; DSP redesigns its filters
+static volatile int32_t  g_manG = 25600;        // manual gain, 256 = 0 dB
+static volatile bool     g_statusReq = true;    // net task sends a status frame
+static volatile int32_t  g_toneHz = DEFAULT_OFFSET_HZ;   // actual RX beat tone (TX - RX LO), Hz
+static volatile bool     g_prefsDirty = false;
+static uint32_t          g_prefsStamp = 0;
+
+static TaskHandle_t  hRadio = nullptr, hAudio = nullptr, hNet = nullptr;
+static QueueHandle_t g_aq = nullptr;            // audio frames: audio task -&gt; net task
+static Preferences   prefs;
+static DNSServer     dns;
+static httpd_handle_t g_httpd = nullptr;
+
+static void requestStatus() { g_statusReq = true; if (hNet) xTaskNotifyGive(hNet); }
+static LoCfg loRx = {22, 1, 0, 0}, loTx = {22, 1, 0, 0};
+static inline bool txAllowed() { return loTx.hz &gt;= TX_MIN_HZ &amp;&amp; loTx.hz &lt;= TX_MAX_HZ; }
+static void setManualGain(int db) {
+  if (db &lt; 0) db = 0;
+  if (db &gt; 70) db = 70;
+  S.gdb = db;
+  g_manG = (int32_t)(256.0f * powf(10.0f, db / 20.0f));
+}
+
+// ========================================================== 4. LO ENGINE ===
+// MCLK = 160 MHz / (N + b/a).  The I2S block is used ONLY as a clock divider:
+// no I2S driver, no DMA and no interrupt (the C3 has few interrupt lines and
+// the ADC DMA needs one).  The divider is rewritten in a few microseconds while
+// the clock keeps running, which is what makes the TX &lt;-&gt; RX jump instant.
+static inline double loHz(int n, int b, int a) { return LO_SRC_HZ / (n + (double)b / a); }
+
+// best divider for frequency f; with tolHz &gt; 0 the SMALLEST denominator within tolHz wins
+static void loCompute(double f, LoCfg &amp;c, double tolHz = 0) {
+  const double d = LO_SRC_HZ / f;
+  const int N = (int)d;
+  const double fr = d - N;
+  double best = 1e9;
+  c.n = N; c.a = 1; c.b = 0;
+  for (int a = 1; a &lt;= LO_A_MAX; a++) {
+    int b = (int)(fr * a + 0.5), n = N;
+    if (b &gt;= a) { b -= a; n++; }
+    const double e = fabs((n + (double)b / a) - d);
+    if (e &lt; best - 1e-12) {                     // smallest denominator wins ties (fewest spurs)
+      best = e; c.n = n; c.a = a; c.b = b;
+      if (e &lt; 1e-6) break;
+      if (tolHz &gt; 0 &amp;&amp; fabs(loHz(n, b, a) - f) &lt;= tolHz) break;
+    }
+  }
+  if (c.b == 0) c.a = 1;
+  c.hz = loHz(c.n, c.b, c.a);
+}
+
+static inline void loApply(const LoCfg &amp;c) {
+  uint32_t x = 0, y = 0, z = 0, yn1 = 0;
+  if (c.a &amp;&amp; c.b) {
+    yn1 = (c.b * 2 &gt; c.a);
+    z = yn1 ? (c.a - c.b) : c.b;
+    x = c.a / z - 1;
+    y = c.a % z;
+  }
+  I2S0.tx_clkm_conf.tx_clkm_div_num = 2;        // &quot;small divider first&quot; sequence (as in ESP-IDF i2s_ll)
+  I2S0.tx_clkm_div_conf.tx_clkm_div_yn1 = 0;
+  I2S0.tx_clkm_div_conf.tx_clkm_div_y = 1;
+  I2S0.tx_clkm_div_conf.tx_clkm_div_z = 0;
+  I2S0.tx_clkm_div_conf.tx_clkm_div_x = 0;
+  I2S0.tx_clkm_div_conf.tx_clkm_div_yn1 = yn1;
+  I2S0.tx_clkm_div_conf.tx_clkm_div_z = z;
+  I2S0.tx_clkm_div_conf.tx_clkm_div_y = y;
+  I2S0.tx_clkm_div_conf.tx_clkm_div_x = x;
+  I2S0.tx_clkm_conf.tx_clkm_div_num = c.n;
+}
+
+static volatile int8_t g_driveNow = -1;        // drive level currently on the pin
+static inline void loSetDrive(bool tx) {        // TX / RX drive levels from the settings
+  const uint8_t lv = (tx ? S.dtx : S.drx) &amp; 3;
+  if (g_driveNow == (int8_t)lv) return;
+  gpio_set_drive_capability((gpio_num_t)PIN_LO, (gpio_drive_cap_t)lv);
+  g_driveNow = lv;
+}
+
+static void loInit() {
+  SYSTEM.perip_clk_en0.reg_i2s0_clk_en = 1;
+  SYSTEM.perip_rst_en0.reg_i2s0_rst = 1;
+  SYSTEM.perip_rst_en0.reg_i2s0_rst = 0;
+  I2S0.tx_clkm_conf.clk_en = 1;
+  I2S0.tx_clkm_conf.tx_clk_sel = 2;             // PLL_F160M
+  I2S0.rx_clkm_conf.mclk_sel = 0;               // MCLK follows the TX divider
+  loApply(loRx);
+  I2S0.tx_clkm_conf.tx_clk_active = 1;
+  gpio_reset_pin((gpio_num_t)PIN_LO);
+  gpio_set_direction((gpio_num_t)PIN_LO, GPIO_MODE_OUTPUT);
+  esp_rom_gpio_connect_out_signal(PIN_LO, I2S_MCLK_OUT_IDX, false, false);
+  loSetDrive(false);
+}
+
+static void loRetune() {                        // TX = fixed channel; RX LO one tone below it
+  const Channel &amp;c = CHANNELS[S.ch];
+  loTx.n = c.n; loTx.b = c.b; loTx.a = c.a; loTx.hz = loHz(c.n, c.b, c.a);
+  loCompute(loTx.hz - S.offset, loRx, TONE_TOL_HZ);
+  const int32_t tone = (int32_t)lrint(loTx.hz - loRx.hz);
+  if (tone != g_toneHz) { g_toneHz = tone; g_dspSeq = g_dspSeq + 1; }   // CW filter follows the real tone
+}
+
+// ======================================================= 5. RX DSP ENGINE ===
+// Fixed point (the C3 has no FPU).  Signal values are ADC counts x 256 (Q8);
+// biquad coefficients are Q28 with a 64-bit accumulator.
+static inline int32_t bqRun(Bq &amp;q, int32_t x) {
+  const int64_t acc = (int64_t)q.b0 * x + (int64_t)q.b1 * q.x1 + (int64_t)q.b2 * q.x2
+                    - (int64_t)q.a1 * q.y1 - (int64_t)q.a2 * q.y2;
+  const int32_t y = (int32_t)(acc &gt;&gt; 28);
+  q.x2 = q.x1; q.x1 = x; q.y2 = q.y1; q.y1 = y;
+  return y;
+}
+static inline void bqClear(Bq &amp;q) { q.x1 = q.x2 = q.y1 = q.y2 = 0; }
+enum { BQ_LP, BQ_HP, BQ_BP };
+static void bqDesign(Bq &amp;q, int type, float fc, float Q, float fs, float gain = 1.0f) {
+  const float w0 = 2.0f * (float)M_PI * fc / fs, cw = cosf(w0), al = sinf(w0) / (2.0f * Q);
+  float b0, b1, b2;
+  if (type == BQ_LP)      { b0 = (1 - cw) / 2; b1 = 1 - cw;    b2 = b0; }
+  else if (type == BQ_HP) { b0 = (1 + cw) / 2; b1 = -(1 + cw); b2 = b0; }
+  else                    { b0 = al;           b1 = 0;         b2 = -al; }   // 0 dB at fc
+  const float k = 268435456.0f / (1 + al);
+  q.b0 = lrintf(b0 * gain * k); q.b1 = lrintf(b1 * gain * k); q.b2 = lrintf(b2 * gain * k);
+  q.a1 = lrintf(-2 * cw * k);   q.a2 = lrintf((1 - al) * k);
+}
+static float bqMag(const Bq &amp;q, float f, float fs) {    // |H| at f (design time only)
+  const float w = 2.0f * (float)M_PI * f / fs, c1 = cosf(w), s1 = sinf(w), c2 = cosf(2 * w), s2 = sinf(2 * w);
+  const float K = 1.0f / 268435456.0f;
+  const float nr = (q.b0 + q.b1 * c1 + q.b2 * c2) * K, ni = -(q.b1 * s1 + q.b2 * s2) * K;
+  const float dr = 1.0f + (q.a1 * c1 + q.a2 * c2) * K, di = -(q.a1 * s1 + q.a2 * s2) * K;
+  return sqrtf((nr * nr + ni * ni) / (dr * dr + di * di));
+}
+
+// ---- noise blanker: look-ahead, blanks only isolated bursts &lt;= ~1 ms --------
+// A peak-hold detector (1.5 ms, longer than half a cycle of any CW tone) turns a
+// tone into one continuous event, so real signals are never chopped.  An event
+// is blanked only if it is short AND the input really went quiet afterwards.
+// The decision is made 3 ms ahead of the output through a delay line, so the
+// whole impulse is removed (with 4 / 8 sample fades), not just its tail.
+#define NB_HOLD   24                            // 1.5 ms peak hold
+#define NB_MAXI   40                            // longest held event treated as an impulse (2.5 ms)
+#define NB_DELAY  48                            // 3 ms look-ahead (always applied: no latency jump)
+#define NB_PAD    3
+#define NB_FLOOR  (10 &lt;&lt; 8)                     // 10 LSB
+#define NB_K      4                             // threshold = 4 x average magnitude + floor
+struct Nb { int32_t dl[NB_DELAY]; int dp; int32_t h; int hc; int32_t env; int run; int32_t bpk; int32_t g;
+            uint32_t n, rs, bFrom, bTo; bool armed; };
+static Nb nb;
+static void nbReset() { memset(&amp;nb, 0, sizeof(nb)); nb.g = 256; }
+static inline int32_t nbProcess(int32_t x, bool enable) {
+  const int32_t ax = x &lt; 0 ? -x : x;
+  if (ax &gt;= nb.h) { nb.h = ax; nb.hc = NB_HOLD; } else if (nb.hc &gt; 0) nb.hc--; else nb.h = ax;
+  const int32_t thr = nb.env * NB_K + NB_FLOOR;
+  const uint32_t i = nb.n++;
+  if (nb.h &gt; thr) {
+    if (nb.run == 0) { nb.rs = i; nb.bpk = 0; }
+    nb.run++;
+    if (ax &gt; nb.bpk) nb.bpk = ax;
+    nb.env += ((ax &gt; thr ? thr : ax) - nb.env) &gt;&gt; 7;     // winsorised: a real signal still raises the reference
+    if (nb.run &gt; NB_MAXI) nb.env += (ax - nb.env) &gt;&gt; 5;  // long event = signal: follow it faster
+  } else {
+    if (enable &amp;&amp; nb.run &gt; 0 &amp;&amp; nb.run &lt;= NB_MAXI &amp;&amp; nb.h * 3 &lt; nb.bpk) {
+      nb.bFrom = nb.rs - NB_PAD - 4; nb.bTo = i - NB_HOLD + NB_PAD + 4; nb.armed = true;
+    }
+    nb.run = 0;
+    nb.env += (ax - nb.env) &gt;&gt; 7;                         // ~8 ms reference
+  }
+  const uint32_t j = i - NB_DELAY;                        // index of the sample leaving the delay line
+  const int32_t y = nb.dl[nb.dp];
+  nb.dl[nb.dp] = x;
+  if (++nb.dp == NB_DELAY) nb.dp = 0;
+  if (nb.armed &amp;&amp; (int32_t)(j - nb.bFrom) &gt;= 0 &amp;&amp; (int32_t)(nb.bTo - j) &gt;= 0) { nb.g -= 64; if (nb.g &lt; 0) nb.g = 0; }
+  else {
+    if (nb.armed &amp;&amp; (int32_t)(j - nb.bTo) &gt; 0) nb.armed = false;
+    nb.g += 32; if (nb.g &gt; 256) nb.g = 256;
+  }
+  return (int32_t)(((int64_t)y * nb.g) &gt;&gt; 8);
+}
+
+// ---- receive chain state ----
+static Bq rxHp, rxLp[3], rxCw[3];
+static int32_t rxDc = 2048 &lt;&lt; 8, rxMed1 = 0, rxMed2 = 0, rxAgcEnv = 0, rxGate = 0, rxCwMix = 0;
+static int rxDcFast = 0, rxPhase = 0, rxAgcHang = 0;
+static uint32_t rxSeq = 0;
+
+static void rxDesign() {                        // call when the RX tone changes
+  static const float q6[3] = {0.5176f, 0.7071f, 1.9319f};      // 6th-order Butterworth LP
+  bqDesign(rxHp, BQ_HP, HPF_HZ, 0.7071f, DSP_FS);
+  for (int i = 0; i &lt; 3; i++) bqDesign(rxLp[i], BQ_LP, LPF_HZ, q6[i], DSP_FS);
+  // CW filter: stagger-tuned Butterworth triple (6 poles), flat top, BW = CW_BW_HZ
+  const float f0 = (float)g_toneHz, d = CW_BW_HZ * 0.4330127f, bo = CW_BW_HZ * 0.5f;
+  bqDesign(rxCw[0], BQ_BP, f0 - d, (f0 - d) / bo, AUDIO_FS);
+  bqDesign(rxCw[1], BQ_BP, f0, f0 / CW_BW_HZ, AUDIO_FS);
+  bqDesign(rxCw[2], BQ_BP, f0 + d, (f0 + d) / bo, AUDIO_FS);
+  const float g = bqMag(rxCw[0], f0, AUDIO_FS) * bqMag(rxCw[1], f0, AUDIO_FS) * bqMag(rxCw[2], f0, AUDIO_FS);
+  const float gs = powf(1.0f / g, 1.0f / 3.0f);               // 0 dB at the tone, spread over the 3 sections
+  bqDesign(rxCw[0], BQ_BP, f0 - d, (f0 - d) / bo, AUDIO_FS, gs);
+  bqDesign(rxCw[1], BQ_BP, f0, f0 / CW_BW_HZ, AUDIO_FS, gs);
+  bqDesign(rxCw[2], BQ_BP, f0 + d, (f0 + d) / bo, AUDIO_FS, gs);
+  for (int i = 0; i &lt; 3; i++) bqClear(rxCw[i]);
+  rxSeq = g_dspSeq;
+}
+
+static void rxReset(int32_t rawQ8) {            // while muted: hold everything quiet and centred
+  rxDc = rawQ8; rxDcFast = DSP_FS / 25;         // 40 ms of fast DC tracking after un-mute
+  rxMed1 = rxMed2 = 0;
+  nbReset();
+}
+
+static inline int32_t med3(int32_t a, int32_t b, int32_t c) {
+  if (a &gt; b) { const int32_t t = a; a = b; b = t; }
+  if (b &gt; c) b = c;
+  return a &gt; b ? a : b;
+}
+
+static void streamPush(int16_t s, bool muted);
+
+// one 16 kHz input sample (ADC counts x 256)
+static void rxSample(int32_t rawQ8) {
+  const bool muted = g_rxMute;
+  int32_t x;
+  if (muted) { rxReset(rawQ8); x = 0; }
+  else {
+    x = rawQ8 - rxDc;
+    rxDc += x &gt;&gt; (rxDcFast &gt; 0 ? 4 : 12);
+    if (rxDcFast &gt; 0) rxDcFast--;
+  }
+  const int32_t m = med3(rxMed2, rxMed1, x);    // removes single-sample ADC spikes
+  rxMed2 = rxMed1; rxMed1 = x;
+  int32_t y = nbProcess(m, S.nb &amp;&amp; !muted);
+  y = bqRun(rxHp, y);
+  y = bqRun(rxLp[0], y); y = bqRun(rxLp[1], y); y = bqRun(rxLp[2], y);
+  if ((rxPhase ^= 1)) return;                   // 16 kHz -&gt; 8 kHz
+
+  // CW filter always runs; on/off is an 8 ms cross-fade (no click, no reset)
+  int32_t n = bqRun(rxCw[0], y); n = bqRun(rxCw[1], n); n = bqRun(rxCw[2], n);
+  const int32_t tgt = S.nar ? 256 : 0;
+  if (rxCwMix &lt; tgt) { rxCwMix += 4; if (rxCwMix &gt; tgt) rxCwMix = tgt; }
+  else if (rxCwMix &gt; tgt) { rxCwMix -= 4; if (rxCwMix &lt; tgt) rxCwMix = tgt; }
+  y = (int32_t)(((int64_t)y * (256 - rxCwMix) + (int64_t)n * rxCwMix) &gt;&gt; 8);
+
+  // AGC: instant attack, 300 ms hang, then ~0.26 s decay; frozen while muted
+  int32_t G;
+  if (S.agc) {
+    if (!muted) {
+      const int32_t a = (y &lt; 0 ? -y : y) &lt;&lt; 8;
+      if (a &gt; rxAgcEnv) { rxAgcEnv = a; rxAgcHang = AGC_HANG_SAMPLES; }
+      else if (a &gt; (rxAgcEnv &gt;&gt; 1)) rxAgcHang = AGC_HANG_SAMPLES;
+      else if (rxAgcHang &gt; 0) rxAgcHang--;
+      else rxAgcEnv -= rxAgcEnv &gt;&gt; 11;
+    }
+    int32_t e = rxAgcEnv &gt;&gt; 8;
+    if (e &lt; AGC_MAXGAIN_FLOOR) e = AGC_MAXGAIN_FLOOR;
+    G = (int32_t)(((int64_t)AGC_TARGET &lt;&lt; 16) / e);
+  } else G = g_manG;
+  int32_t o = (int32_t)(((int64_t)y * G) &gt;&gt; 16);
+  if (o &gt; 30000) o = 30000; else if (o &lt; -30000) o = -30000;
+
+  // soft gate (squared ramp): ~3 ms down on key-down, ~6 ms up after the hang time
+  const int32_t gt = muted ? 0 : 32768;
+  if (rxGate &lt; gt) { rxGate += 32768 / 48; if (rxGate &gt; gt) rxGate = gt; }
+  else if (rxGate &gt; gt) { rxGate -= 32768 / 24; if (rxGate &lt; gt) rxGate = gt; }
+  o = (int32_t)(((int64_t)o * (((int64_t)rxGate * rxGate) &gt;&gt; 15)) &gt;&gt; 15);
+  streamPush((int16_t)o, muted || rxGate &lt; 32768);
+}
+
+// ========================================================= 6. ADC INPUT ====
+static adc_continuous_handle_t hAdc = nullptr;
+
+static bool IRAM_ATTR adcDone(adc_continuous_handle_t, const adc_continuous_evt_data_t *, void *) {
+  BaseType_t woke = pdFALSE;
+  if (hAudio) vTaskNotifyGiveFromISR(hAudio, &amp;woke);
+  return woke == pdTRUE;
+}
+
+static bool adcStart() {
+  adc_continuous_handle_cfg_t hc = {};
+  hc.max_store_buf_size = 8192;                 // 32 ms of slack
+  hc.conv_frame_size = 512;                     // 128 samples = 2 ms per callback
+  if (adc_continuous_new_handle(&amp;hc, &amp;hAdc) != ESP_OK) return false;
+  adc_digi_pattern_config_t pat = {};
+  pat.atten = ADC_ATTEN; pat.channel = ADC_CH; pat.unit = ADC_UNIT_1; pat.bit_width = ADC_BITWIDTH_12;
+  adc_continuous_config_t dc = {};
+  dc.pattern_num = 1; dc.adc_pattern = &amp;pat; dc.sample_freq_hz = ADC_FS; dc.conv_mode = ADC_CONV_SINGLE_UNIT_1;
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored &quot;-Wdeprecated-declarations&quot;
+  dc.format = ADC_DIGI_OUTPUT_FORMAT_TYPE2;     // needed on IDF 5.x, ignored on IDF 6
+#pragma GCC diagnostic pop
+  adc_continuous_evt_cbs_t cbs = {};
+  cbs.on_conv_done = adcDone;
+  if (adc_continuous_config(hAdc, &amp;dc) != ESP_OK || adc_continuous_register_event_callbacks(hAdc, &amp;cbs, NULL) != ESP_OK ||
+      adc_continuous_start(hAdc) != ESP_OK) {
+    adc_continuous_deinit(hAdc); hAdc = nullptr;
+    return false;
+  }
+  return true;
+}
+
+static void audioTask(void *) {
+  static uint8_t buf[512];
+  uint32_t acc = 0, silentMs = 0;
+  int n = 0;
+  rxDesign();
+  for (;;) {
+    const bool got = ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(50)) &gt; 0;
+    if (rxSeq != g_dspSeq) rxDesign();
+    uint32_t len = 0;
+    bool any = false;
+    while (hAdc &amp;&amp; adc_continuous_read(hAdc, buf, sizeof(buf), &amp;len, 0) == ESP_OK) {
+      any = true;
+      for (uint32_t i = 0; i + sizeof(adc_digi_output_data_t) &lt;= len; i += sizeof(adc_digi_output_data_t)) {
+        const uint32_t s = ((adc_digi_output_data_t *)&amp;buf[i])-&gt;type2.data;
+        if (s &lt; ADC_CLIP_LO || s &gt; ADC_CLIP_HI) g_clip = true;
+        acc += s;
+        if (++n == ADC_OS) { rxSample((int32_t)(acc * (256 / ADC_OS))); acc = 0; n = 0; }
+      }
+    }
+    // keep-alive: if the DMA ever stops (e.g. a WiFi PHY re-init), restart it
+    silentMs = (any || got) ? 0 : silentMs + 50;
+    if (silentMs &gt;= 1000) {
+      silentMs = 0;
+      if (hAdc) { adc_continuous_stop(hAdc); adc_continuous_deinit(hAdc); hAdc = nullptr; }
+      if (!adcStart()) Serial.println(&quot;ADC restart failed&quot;);
+    }
+  }
+}
+
+// ===================================================== 7. STREAM ENGINE ====
+static WsClient g_cl[MAX_CLIENTS];
+static SemaphoreHandle_t g_clMx;
+static int16_t  frameBuf[FRAME_SAMPLES];
+static int      frameFill = 0;
+static uint8_t  frameSeq = 0;
+static AudioFrame txFrame;
+
+static int clCount() { int n = 0; for (auto &amp;c : g_cl) if (c.fd &gt;= 0) n++; return n; }
+
+static void streamPush(int16_t s, bool muted) {  // called by the DSP at 8 kHz
+  frameBuf[frameFill++] = s;
+  if (frameFill &lt; FRAME_SAMPLES) return;
+  frameFill = 0;
+  txFrame.b[0] = 1;                             // frame type: audio
+  txFrame.b[1] = frameSeq++;                    // sequence number (gap detection on the phone)
+  txFrame.b[2] = (muted ? 1 : 0) | (g_tx ? 2 : 0);
+  txFrame.b[3] = 0;
+  if (clCount() == 0) return;
+  memcpy(txFrame.b + 4, frameBuf, sizeof(frameBuf));
+  if (xQueueSend(g_aq, &amp;txFrame, 0) != pdTRUE) {          // slow phone: drop the OLDEST frame, never block
+    AudioFrame junk;
+    xQueueReceive(g_aq, &amp;junk, 0);
+    xQueueSend(g_aq, &amp;txFrame, 0);
+  }
+}
+
+static bool wsSendTo(int fd, httpd_ws_type_t type, const uint8_t *p, size_t n) {
+  httpd_ws_frame_t f = {};
+  f.final = true; f.type = type; f.payload = (uint8_t *)p; f.len = n;
+  return httpd_ws_send_data(g_httpd, fd, &amp;f) == ESP_OK;   // official, thread-safe (runs in the server task)
+}
+
+static int buildStatus(char *b, size_t sz) {
+  const int n = snprintf(b, sz,
+    &quot;{\&quot;ch\&quot;:%d,\&quot;f\&quot;:%.0f,\&quot;lo\&quot;:%.0f,\&quot;tn\&quot;:%ld,\&quot;tx\&quot;:%d,\&quot;ks\&quot;:%d,\&quot;off\&quot;:%d,\&quot;nar\&quot;:%d,\&quot;agc\&quot;:%d,\&quot;nb\&quot;:%d,\&quot;gdb\&quot;:%d,\&quot;dtx\&quot;:%d,\&quot;drx\&quot;:%d,\&quot;txok\&quot;:%d,\&quot;clip\&quot;:%d,\&quot;chs\&quot;:[&quot;,
+    (int)S.ch, loTx.hz, loRx.hz, (long)g_toneHz, g_tx ? 1 : 0, (int)g_ks, S.offset, S.nar, S.agc, S.nb,
+    S.gdb, (int)S.dtx, (int)S.drx, txAllowed() ? 1 : 0, g_clip ? 1 : 0);
+  g_clip = false;
+  int k = n;
+  for (int i = 0; i &lt; NUM_CH &amp;&amp; k &lt; (int)sz - 40; i++) {
+    const Channel &amp;c = CHANNELS[i];
+    k += snprintf(b + k, sz - k, &quot;%s[%.0f,\&quot;%d+%d/%d\&quot;]&quot;, i ? &quot;,&quot; : &quot;&quot;, loHz(c.n, c.b, c.a), c.n, c.b, c.a);
+  }
+  k += snprintf(b + k, sz - k, &quot;]}&quot;);
+  return k;
+}
+
+static void clRemove(int fd);
+static void netTask(void *) {                   // the ONLY task that writes to the sockets
+  static AudioFrame fr;
+  static char sb[480];
+  for (;;) {
+    const bool have = xQueueReceive(g_aq, &amp;fr, pdMS_TO_TICKS(20)) == pdTRUE;
+    ulTaskNotifyTake(pdTRUE, 0);
+    const uint32_t now = millis();
+    int fds[MAX_CLIENTS], nf = 0, stale[MAX_CLIENTS], ns = 0;
+    xSemaphoreTake(g_clMx, portMAX_DELAY);      // snapshot, never hold the lock while sending
+    for (auto &amp;c : g_cl) {
+      if (c.fd &lt; 0) continue;
+      if ((int32_t)(now - c.lastRx) &gt; CLIENT_STALE_MS) stale[ns++] = c.fd; else fds[nf++] = c.fd;
+    }
+    xSemaphoreGive(g_clMx);
+    if (g_statusReq &amp;&amp; nf) {
+      g_statusReq = false;
+      const int n = buildStatus(sb, sizeof(sb));
+      for (int i = 0; i &lt; nf; i++) if (!wsSendTo(fds[i], HTTPD_WS_TYPE_TEXT, (const uint8_t *)sb, n)) g_statusReq = true;
+    }
+    if (have) for (int i = 0; i &lt; nf; i++) wsSendTo(fds[i], HTTPD_WS_TYPE_BINARY, fr.b, sizeof(fr.b));
+    for (int i = 0; i &lt; ns; i++) { httpd_sess_trigger_close(g_httpd, stale[i]); clRemove(stale[i]); }
+  }
+}
+
+// ================================================== 8. CONTROL / QSK =======
+static void txStart() {
+  g_rxMute = true;                              // receiver gate closes first
+  loSetDrive(true);
+  loApply(loTx);                                // carrier on the TX frequency, PA still off
+  delayMicroseconds(TX_LEAD_US);
+  digitalWrite(PIN_TXEN, HIGH);                 // PA on (Q2 saturates through Rb, hard keyed)
+  digitalWrite(PIN_LED, LOW);
+  g_tx = true;
+  g_ks = g_keyPhys ? 2 : 1;
+  requestStatus();
+}
+
+static void txStop() {
+  digitalWrite(PIN_TXEN, LOW);                  // PA off (Q2 turns off)
+  vTaskDelay(pdMS_TO_TICKS(TX_TAIL_MS));        // keep the carrier clean meanwhile (other tasks keep running)
+  loApply(loRx);
+  loSetDrive(false);
+  digitalWrite(PIN_LED, HIGH);
+  g_tx = false;
+  g_ks = 0;
+  g_unmuteAt = millis() + RX_HANG_MS;
+  requestStatus();
+}
+
+static void radioTask(void *) {
+  uint32_t txStartMs = 0;
+  int keyRaw = 0;
+  loRetune(); loApply(loRx);
+  g_retune = false;
+  g_unmuteAt = millis() + 100;
+  for (;;) {
+    ulTaskNotifyTake(pdTRUE, 1);                // instant on a web key event, else every 1 ms
+    const uint32_t now = millis();
+    const int rd = digitalRead(PIN_KEY) == LOW;  // straight key, 2-sample (~2 ms) debounce
+    if (rd == keyRaw) g_keyPhys = rd; else keyRaw = rd;
+    if (g_keyWeb &amp;&amp; (now - g_keyStamp) &gt; KEY_WATCHDOG_MS) g_keyWeb = false;   // phone vanished
+    const bool anyKey = g_keyWeb || g_keyPhys;
+    if (!anyKey) g_txLock = false;
+
+    if (g_retune &amp;&amp; !g_tx) {
+      g_retune = false;
+      g_rxMute = true;
+      loRetune(); loApply(loRx);
+      g_unmuteAt = millis() + RETUNE_HANG_MS;
+      requestStatus();
+    }
+    const bool want = anyKey &amp;&amp; txAllowed() &amp;&amp; !g_txLock;
+    if (want &amp;&amp; !g_tx) { txStart(); txStartMs = millis(); }
+    else if (g_tx &amp;&amp; (!want || (now - txStartMs) &gt; TX_TIMEOUT_MS)) {
+      if ((now - txStartMs) &gt; TX_TIMEOUT_MS) g_txLock = true;                 // key must be released first
+      txStop();
+    }
+    if (!g_tx &amp;&amp; g_rxMute &amp;&amp; !want &amp;&amp; !g_retune &amp;&amp; (int32_t)(now - g_unmuteAt) &gt;= 0) g_rxMute = false;
+    loSetDrive(g_tx);                           // a drive change from the settings takes effect at once
+  }
+}
+
+// ======================================================= 9. WEB / UI =======
+static void clAdd(int fd) {
+  int evict = -1;
+  xSemaphoreTake(g_clMx, portMAX_DELAY);
+  WsClient *slot = nullptr;
+  for (auto &amp;c : g_cl) if (c.fd == fd) slot = &amp;c;
+  if (!slot) for (auto &amp;c : g_cl) if (c.fd &lt; 0) { slot = &amp;c; break; }
+  if (!slot) {                                  // full: replace the least recently heard client
+    slot = &amp;g_cl[0];
+    for (auto &amp;c : g_cl) if ((int32_t)(c.lastRx - slot-&gt;lastRx) &lt; 0) slot = &amp;c;
+    evict = slot-&gt;fd;
+  }
+  slot-&gt;fd = fd; slot-&gt;lastRx = millis();
+  const int one = 1;
+  setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &amp;one, sizeof(one));   // small frames go out immediately
+  xSemaphoreGive(g_clMx);
+  if (evict &gt;= 0) httpd_sess_trigger_close(g_httpd, evict);
+  requestStatus();
+}
+static void clRemove(int fd) {
+  xSemaphoreTake(g_clMx, portMAX_DELAY);
+  for (auto &amp;c : g_cl) if (c.fd == fd) c.fd = -1;
+  xSemaphoreGive(g_clMx);
+  if (clCount() == 0) g_keyWeb = false;         // nobody left to hold the key
+}
+static void clSeen(int fd) {                    // IDF 6 does not call the handler at the end of the
+  bool known = false;                           // handshake, so clients register on their first frame
+  for (auto &amp;c : g_cl) if (c.fd == fd) { c.lastRx = millis(); known = true; }
+  if (!known) clAdd(fd);
+}
+
+// commands (WebSocket text):  K1/K0 key (K1 repeated while held = dead-man)
+//   H&lt;n&gt; TX channel (0..3)   O&lt;Hz&gt; wanted RX tone   A0/A1 AGC   G&lt;dB&gt; manual gain
+//   N0/N1 CW filter   B0/B1 noise blanker   D&lt;0..3&gt; TX LO drive   R&lt;0..3&gt; RX LO drive
+//   S status   P heartbeat
+static void handleCmd(const char *s) {
+  const long v = atol(s + 1);
+  switch (s[0]) {
+    case &#x27;K&#x27;:
+      if (s[1] == &#x27;1&#x27;) { g_keyStamp = millis(); g_keyWeb = true; } else g_keyWeb = false;
+      if (hRadio) xTaskNotifyGive(hRadio);
+      return;
+    case &#x27;P&#x27;: return;
+    case &#x27;S&#x27;: requestStatus(); return;
+    case &#x27;H&#x27;: if (v &gt;= 0 &amp;&amp; v &lt; NUM_CH) { S.ch = (uint8_t)v; g_retune = true; } break;
+    case &#x27;O&#x27;: if (v &gt;= 300 &amp;&amp; v &lt;= 1200) { S.offset = v; g_retune = true; } break;
+    case &#x27;A&#x27;: S.agc = s[1] == &#x27;1&#x27;; break;
+    case &#x27;G&#x27;: setManualGain((int)v); break;
+    case &#x27;N&#x27;: S.nar = s[1] == &#x27;1&#x27;; break;
+    case &#x27;B&#x27;: S.nb  = s[1] == &#x27;1&#x27;; break;
+    case &#x27;D&#x27;: if (v &gt;= 0 &amp;&amp; v &lt;= 3) S.dtx = (uint8_t)v; else return; break;
+    case &#x27;R&#x27;: if (v &gt;= 0 &amp;&amp; v &lt;= 3) S.drx = (uint8_t)v; else return; break;
+    default: return;
+  }
+  g_prefsDirty = true; g_prefsStamp = millis();
+  if (hRadio) xTaskNotifyGive(hRadio);
+  requestStatus();
+}
+
+extern const char PAGE[] PROGMEM;
+// plain HTTP connections (page, captive-portal probes) are closed after the reply,
+// so they can never crowd out the WebSocket
+static esp_err_t closeAfter(httpd_req_t *req, esp_err_t r) {
+  httpd_sess_trigger_close(req-&gt;handle, httpd_req_to_sockfd(req));
+  return r;
+}
+static esp_err_t pageHandler(httpd_req_t *req) {
+  httpd_resp_set_type(req, &quot;text/html; charset=utf-8&quot;);
+  httpd_resp_set_hdr(req, &quot;Cache-Control&quot;, &quot;no-store&quot;);
+  return closeAfter(req, httpd_resp_send(req, PAGE, HTTPD_RESP_USE_STRLEN));
+}
+static esp_err_t emptyHandler(httpd_req_t *req) {
+  httpd_resp_set_status(req, &quot;204 No Content&quot;);
+  return closeAfter(req, httpd_resp_send(req, NULL, 0));
+}
+static esp_err_t wsHandler(httpd_req_t *req) {
+  const int fd = httpd_req_to_sockfd(req);
+  if (req-&gt;method == HTTP_GET) { clAdd(fd); return ESP_OK; }   // older IDF: end of handshake
+  httpd_ws_frame_t f = {};
+  esp_err_t r = httpd_ws_recv_frame(req, &amp;f, 0);
+  if (r != ESP_OK) return r;
+  clSeen(fd);
+  uint8_t buf[32];
+  if (f.len == 0) return ESP_OK;
+  if (f.len &gt;= sizeof(buf)) {                   // not one of ours: read and discard
+    size_t left = f.len;
+    while (left) { const size_t k = left &gt; sizeof(buf) ? sizeof(buf) : left; f.payload = buf; if (httpd_ws_recv_frame(req, &amp;f, k) != ESP_OK) break; left -= k; }
+    return ESP_OK;
+  }
+  f.payload = buf;
+  r = httpd_ws_recv_frame(req, &amp;f, f.len);
+  if (r != ESP_OK) return r;
+  buf[f.len] = 0;
+  if (f.type == HTTPD_WS_TYPE_TEXT) handleCmd((const char *)buf);
+  return ESP_OK;
+}
+// Connectivity checks: answer exactly what each OS expects from a working network,
+// so the phone does NOT show a &quot;Sign in to network&quot; captive-portal sheet.
+// (Android may still report &quot;no internet&quot; because there is no HTTPS - that is fine.)
+static esp_err_t notFound(httpd_req_t *req, httpd_err_code_t) {
+  const char *u = req-&gt;uri;
+  const char *body = nullptr, *type = &quot;text/plain&quot;;
+  if (strstr(u, &quot;generate_204&quot;) || strstr(u, &quot;gen_204&quot;)) {                 // Android / Chrome
+    httpd_resp_set_status(req, &quot;204 No Content&quot;);
+    return closeAfter(req, httpd_resp_send(req, NULL, 0));
+  }
+  if (strstr(u, &quot;hotspot-detect&quot;) || strstr(u, &quot;library/test/success&quot;)) {  // iOS / macOS
+    body = &quot;&lt;HTML&gt;&lt;HEAD&gt;&lt;TITLE&gt;Success&lt;/TITLE&gt;&lt;/HEAD&gt;&lt;BODY&gt;Success&lt;/BODY&gt;&lt;/HTML&gt;&quot;; type = &quot;text/html&quot;;
+  } else if (strstr(u, &quot;connecttest.txt&quot;)) body = &quot;Microsoft Connect Test&quot;;  // Windows
+  else if (strstr(u, &quot;ncsi.txt&quot;))         body = &quot;Microsoft NCSI&quot;;
+  else if (strstr(u, &quot;success.txt&quot;))      body = &quot;success\n&quot;;                // Firefox
+  else if (strstr(u, &quot;canonical.html&quot;)) {
+    body = &quot;&lt;meta http-equiv=\&quot;refresh\&quot; content=\&quot;0;url=https://support.mozilla.org/kb/captive-portal\&quot;/&gt;&quot;; type = &quot;text/html&quot;;
+  }
+  if (body) {
+    httpd_resp_set_type(req, type);
+    return closeAfter(req, httpd_resp_send(req, body, HTTPD_RESP_USE_STRLEN));
+  }
+  httpd_resp_set_status(req, &quot;302 Found&quot;);                                // any other address -&gt; the UI
+  httpd_resp_set_hdr(req, &quot;Location&quot;, &quot;http://192.168.4.1/&quot;);
+  return closeAfter(req, httpd_resp_send(req, &quot;&quot;, 0));
+}
+static void onClose(httpd_handle_t, int fd) { clRemove(fd); close(fd); }
+
+static void webStart() {
+  httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
+  cfg.stack_size = 6144;
+  cfg.max_uri_handlers = 4;
+  cfg.max_open_sockets = 9;                     // lwIP has 16; httpd keeps 3 for itself
+  cfg.lru_purge_enable = false;                 // probe traffic must never close the WebSocket
+  cfg.recv_wait_timeout = 3;
+  cfg.send_wait_timeout = 1;
+  cfg.close_fn = onClose;
+  if (httpd_start(&amp;g_httpd, &amp;cfg) != ESP_OK) { Serial.println(&quot;HTTP server failed&quot;); return; }
+  httpd_uri_t u = {};
+  u.method = HTTP_GET;
+  u.uri = &quot;/&quot;;            u.handler = pageHandler;  httpd_register_uri_handler(g_httpd, &amp;u);
+  u.uri = &quot;/favicon.ico&quot;; u.handler = emptyHandler; httpd_register_uri_handler(g_httpd, &amp;u);
+  httpd_uri_t ws = {}; ws.uri = &quot;/ws&quot;; ws.method = HTTP_GET; ws.handler = wsHandler; ws.is_websocket = true;
+  httpd_register_uri_handler(g_httpd, &amp;ws);
+  httpd_register_err_handler(g_httpd, HTTPD_404_NOT_FOUND, notFound);
+}
+
+// =================================================== SETTINGS STORAGE ======
+static void prefsLoad() {
+  prefs.begin(&quot;pixie&quot;, false);                  // read-write: creates the namespace on first boot
+  S.ch     = prefs.getUChar(&quot;ch&quot;, DEFAULT_CH);
+  S.offset = prefs.getShort(&quot;off&quot;, DEFAULT_OFFSET_HZ);
+  S.nar    = prefs.getUChar(&quot;nar&quot;, 0);
+  S.agc    = prefs.getUChar(&quot;agc&quot;, 1);
+  S.nb     = prefs.getUChar(&quot;nb&quot;, 1);
+  S.gdb    = prefs.getShort(&quot;gdb&quot;, 40);
+  S.dtx    = prefs.getUChar(&quot;dtx&quot;, DEFAULT_TX_DRIVE);
+  S.drx    = prefs.getUChar(&quot;drx&quot;, DEFAULT_RX_DRIVE);
+  prefs.end();
+  if (S.dtx &gt; 3) S.dtx = DEFAULT_TX_DRIVE;
+  if (S.drx &gt; 3) S.drx = DEFAULT_RX_DRIVE;
+  if (S.ch &gt;= NUM_CH) S.ch = DEFAULT_CH;
+  if (S.offset &lt; 300 || S.offset &gt; 1200) S.offset = DEFAULT_OFFSET_HZ;
+  setManualGain(S.gdb);
+}
+static void prefsSave() {
+  prefs.begin(&quot;pixie&quot;, false);
+  prefs.putUChar(&quot;ch&quot;, S.ch); prefs.putShort(&quot;off&quot;, S.offset);
+  prefs.putUChar(&quot;nar&quot;, S.nar); prefs.putUChar(&quot;agc&quot;, S.agc); prefs.putUChar(&quot;nb&quot;, S.nb); prefs.putShort(&quot;gdb&quot;, S.gdb);
+  prefs.putUChar(&quot;dtx&quot;, S.dtx); prefs.putUChar(&quot;drx&quot;, S.drx);
+  prefs.end();
+}
+
+// ======================================================= SETUP / LOOP ======
+void setup() {
+  pinMode(PIN_TXEN, OUTPUT); digitalWrite(PIN_TXEN, LOW);      // PA off first
+  pinMode(PIN_LED, OUTPUT);  digitalWrite(PIN_LED, HIGH);
+  pinMode(PIN_KEY, INPUT_PULLUP);
+  Serial.begin(115200);
+  prefsLoad();
+  g_clMx = xSemaphoreCreateMutex();
+  for (auto &amp;c : g_cl) { c.fd = -1; c.lastRx = 0; }
+  g_aq = xQueueCreate(8, sizeof(AudioFrame));   // 160 ms between the DSP and the network
+  loInit();
+
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL, 0, MAX_CLIENTS + 1);
+  WiFi.setSleep(false);
+  WiFi.setTxPower(WIFI_TXPOWER);
+  esp_wifi_set_ps(WIFI_PS_NONE);
+  dns.start(53, &quot;*&quot;, WiFi.softAPIP());          // every name -&gt; the radio (so any typed address opens the UI)
+  webStart();
+  if (!adcStart()) Serial.println(&quot;ADC start failed&quot;);         // after WiFi: the PHY start-up resets the SAR ADC
+
+  xTaskCreate(netTask,   &quot;net&quot;,   4096, NULL, 6,  &amp;hNet);
+  xTaskCreate(audioTask, &quot;audio&quot;, 6144, NULL, 8,  &amp;hAudio);
+  xTaskCreate(radioTask, &quot;radio&quot;, 4096, NULL, 10, &amp;hRadio);
+  Serial.printf(&quot;GAO 40m QRP WiFi Pixie ready: \&quot;%s\&quot;  http://%s/\n&quot;, AP_SSID, WiFi.softAPIP().toString().c_str());
+}
+
+void loop() {
+  static uint32_t t1 = 0;
+  dns.processNextRequest();
+  const uint32_t now = millis();
+  if (now - t1 &gt;= 1000) { t1 = now; requestStatus(); }            // 1 Hz status (TX state, clip flag)
+  if (g_prefsDirty &amp;&amp; (now - g_prefsStamp) &gt; 4000) { g_prefsDirty = false; prefsSave(); }
+  delay(5);
+}
+
+// ============================================================ WEB PAGE =====
+const char PAGE[] PROGMEM = R&quot;PAGE(&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#0a1628&quot;&gt;
+&lt;title&gt;VU3GAO 40m_QRP_Wifi_Pixie&lt;/title&gt;
+&lt;style&gt;
+:root{--bg1:#0a1628;--bg2:#12284a;--panel:#12284a;--panel2:#16345f;--line:#244a7c;--blue:#1e88e5;--blue2:#42a5f5;--blue3:#1565c0;--lite:#90caf9;--text:#e6f0ff;--muted:#8fa8cc;--green:#8fd68f;--red:#e0604a;--vh:1vh}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{height:calc(var(--vh)*100);display:flex;flex-direction:column;overflow:hidden;color:var(--text);font-family:Georgia,&quot;Palatino Linotype&quot;,serif;
+ background:radial-gradient(1200px 600px at 50% -10%,#173a6b 0%,transparent 100%) no-repeat fixed,var(--bg1);
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,#rd{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+.rail{flex:0 0 auto;background:linear-gradient(180deg,#173a6b,#0f2444);border-bottom:2px solid var(--blue2);padding-top:env(safe-area-inset-top)}
+.rail .in{display:flex;align-items:center;gap:8px;height:42px;max-width:560px;margin:0 auto;padding:0 10px}
+.brand{flex:1;min-width:0;font-weight:700;color:var(--lite);letter-spacing:.02em;font-size:clamp(12px,3.7vw,15px);line-height:1.1;white-space:nowrap;overflow:hidden}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em;font-weight:400}
+.badge{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:4px 10px;border-radius:999px;background:#0a1628;border:1px solid var(--line);color:var(--muted)}
+.badge.rx{color:#0a1628;background:linear-gradient(180deg,#bfeebf,var(--green));border-color:var(--green)}
+.badge.tx{color:#fff;background:linear-gradient(180deg,#f0806a,var(--red));border-color:var(--red);box-shadow:0 0 12px var(--red)}
+.gear{width:36px;height:30px;border-radius:8px;border:1px solid var(--blue2);background:#12284a;color:var(--lite);font-size:16px;line-height:1;padding:0}
+main{flex:1 1 auto;min-height:0;width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:7px 10px calc(6px + env(safe-area-inset-bottom))}
+.panel{flex:0 0 auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:10px;padding:6px 8px 8px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.disp{position:relative;margin:2px 0 8px;padding:6px 14px 8px;border-radius:9px;text-align:center;
+ background:radial-gradient(120% 140% at 50% 0%,#0d1f3b,#07101f 70%);box-shadow:inset 0 2px 14px rgba(0,0,0,.95),inset 0 0 0 1px #1b3a66,0 0 0 1px #0a1628,0 0 0 2px var(--blue2)}
+.disp:after{content:&quot;&quot;;position:absolute;inset:0;border-radius:9px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 40%)}
+.dtop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font:600 10.5px ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase}
+.dtop .tx{color:var(--red)}
+.dnum{display:flex;justify-content:center;align-items:baseline;gap:.35em;line-height:1}
+#rd{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-variant-numeric:tabular-nums;font-weight:700;color:var(--lite);
+ font-size:min(15vw,calc(var(--vh)*8.2),64px);letter-spacing:.06em;text-shadow:0 0 6px rgba(66,165,245,.6),0 0 22px rgba(66,165,245,.4);padding:2px 0 0}
+.du{font:700 min(4.4vw,calc(var(--vh)*2.4),19px) ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--lite);opacity:.8}
+.row{display:grid;gap:6px}
+.r6{grid-template-columns:repeat(6,1fr)}.r4{grid-template-columns:repeat(4,1fr)}.r3{grid-template-columns:repeat(3,1fr)}
+button.b{border:1px solid var(--blue2);background:linear-gradient(180deg,var(--blue),var(--blue3));color:#fff;border-radius:8px;height:min(36px,calc(var(--vh)*5.2));min-height:30px;padding:0;font-size:13px;letter-spacing:.03em;touch-action:manipulation}
+button.b:active{filter:brightness(1.3)}
+button.ch{height:min(54px,calc(var(--vh)*7.5));min-height:44px;line-height:1.2}
+button.ch small{display:block;font-size:9.5px;letter-spacing:.16em;opacity:.7}
+button.ch b{display:block;font-size:16px;letter-spacing:.03em}
+button.b.sel{background:var(--lite);color:#0a1628;font-weight:700;box-shadow:0 0 0 3px rgba(144,202,249,.35)}
+.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font:11px ui-monospace,Consolas,monospace;margin:0 0 4px}
+.lab b{color:var(--text);font-weight:400}
+.meter{height:10px;border-radius:5px;background:#0a1628;border:1px solid var(--line);overflow:hidden;margin-bottom:7px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue2),var(--lite),var(--red))}
+.sl{display:flex;align-items:center;gap:8px;margin-top:7px;color:var(--muted);font:11px ui-monospace,Consolas,monospace}
+.sl span:first-child{width:44px}.sl span:last-child{width:46px;text-align:right;color:var(--text)}
+.sl input{flex:1}
+input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
+#key{flex:1 1 auto;min-height:90px;width:100%;border-radius:18px;border:3px solid var(--blue2);cursor:pointer;
+ background:radial-gradient(circle at 50% 30%,#2a78c8,#143a6e 70%);color:var(--text);font-weight:700;font-size:clamp(24px,8vw,42px);letter-spacing:.2em;
+ box-shadow:0 6px 0 #0d3b73,0 12px 24px rgba(0,0,0,.6);touch-action:none;-webkit-appearance:none;margin-bottom:6px}
+#key small{display:block;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-top:6px;font-weight:400}
+#key.on{transform:translateY(5px);box-shadow:0 1px 0 #0d3b73,0 0 36px rgba(224,96,74,.75);background:radial-gradient(circle at 50% 30%,#a8402e,#5c1d12 75%);color:#fff;border-color:#f0806a}
+#key.off{opacity:.45}
+.foot{flex:0 0 auto;color:var(--muted);font:10.5px ui-monospace,Consolas,monospace;text-align:center;line-height:1.45}
+.foot b{color:var(--red)}
+.ov{position:fixed;inset:0;z-index:9;background:rgba(10,22,40,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.ov h1{margin:0;color:var(--lite);font-size:clamp(18px,6vw,26px);letter-spacing:.03em}
+.ov p{margin:0;color:var(--muted);max-width:330px;font-size:14px;line-height:1.5}
+#go{font-size:19px;letter-spacing:.14em;padding:16px 32px;border-radius:14px;border:2px solid var(--lite);color:#0a1628;font-weight:700;background:linear-gradient(180deg,var(--lite),var(--blue2));box-shadow:0 6px 0 #1565c0}
+#sheet{display:none;justify-content:flex-end;padding:0}
+#sheet .box{width:100%;max-width:560px;background:linear-gradient(180deg,var(--panel2),var(--panel));border-top:2px solid var(--blue2);border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));text-align:left}
+#sheet h2{margin:0 0 6px;color:var(--lite);font:700 14px ui-monospace,Consolas,monospace;letter-spacing:.12em}
+#close{margin-top:14px;width:100%}
+@media (max-height:500px){body{height:auto;min-height:100%;overflow:auto}#key{flex:none;height:160px}}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;div class=&quot;ov&quot; id=&quot;ov&quot;&gt;&lt;h1&gt;VU3GAO 40m_QRP_Wifi_Pixie&lt;/h1&gt;&lt;p&gt;Tap to start the receiver audio. Keep this page open and the screen on. On iPhone switch the silent switch off.&lt;/p&gt;&lt;button id=&quot;go&quot;&gt;START RECEIVER&lt;/button&gt;&lt;/div&gt;
+&lt;div class=&quot;ov&quot; id=&quot;sheet&quot;&gt;&lt;div class=&quot;box&quot;&gt;&lt;h2&gt;SETTINGS&lt;/h2&gt;
+ &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;GAIN&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;gdb&quot; min=&quot;0&quot; max=&quot;70&quot; step=&quot;1&quot; value=&quot;40&quot; aria-label=&quot;Manual digital gain&quot;&gt;&lt;span id=&quot;gv&quot;&gt;40 dB&lt;/span&gt;&lt;/div&gt;
+ &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;TONE&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;off&quot; min=&quot;400&quot; max=&quot;1000&quot; step=&quot;10&quot; value=&quot;700&quot; aria-label=&quot;RX tone and sidetone&quot;&gt;&lt;span id=&quot;ov1&quot;&gt;700 Hz&lt;/span&gt;&lt;/div&gt;
+ &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;TX LO&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;dtx&quot; min=&quot;0&quot; max=&quot;3&quot; step=&quot;1&quot; value=&quot;3&quot; aria-label=&quot;Transmit LO drive level&quot;&gt;&lt;span id=&quot;dtv&quot;&gt;40 mA&lt;/span&gt;&lt;/div&gt;
+ &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;RX LO&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;drx&quot; min=&quot;0&quot; max=&quot;3&quot; step=&quot;1&quot; value=&quot;0&quot; aria-label=&quot;Receive LO drive level&quot;&gt;&lt;span id=&quot;drv&quot;&gt;5 mA&lt;/span&gt;&lt;/div&gt;
+ &lt;p style=&quot;margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace&quot;&gt;LO drive: TX LO at full gives the most power; turn it down one step if the output gets dirty. RX LO as low as possible keeps the LO from leaking out of the antenna; raise it only if the receiver goes weak.&lt;/p&gt;
+ &lt;p style=&quot;margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace&quot;&gt;The four channels use dividers with tiny denominators, so the carrier is clean. The receiver LO is chosen so the beat tone lands within 25&amp;nbsp;Hz of the tone set here; the sidetone and CW filter use the exact tone.&lt;/p&gt;
+  &lt;button class=&quot;b&quot; id=&quot;close&quot;&gt;CLOSE&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;rail&quot;&gt;&lt;div class=&quot;in&quot;&gt;&lt;div class=&quot;brand&quot;&gt;VU3GAO 40m_QRP_Wifi_Pixie&lt;small&gt;WIFI CW TRANSCEIVER&lt;/small&gt;&lt;/div&gt;&lt;span class=&quot;badge&quot; id=&quot;bd&quot;&gt;OFFLINE&lt;/span&gt;&lt;button class=&quot;gear&quot; id=&quot;set&quot; aria-label=&quot;Settings&quot;&gt;&amp;#9881;&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;main&gt;
+  &lt;div class=&quot;panel&quot;&gt;
+  &lt;div class=&quot;disp&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;
+   &lt;div class=&quot;dtop&quot;&gt;&lt;span id=&quot;dch&quot;&gt;CHANNEL 4&lt;/span&gt;&lt;span id=&quot;tn&quot;&gt;CW &amp;middot; 709 Hz&lt;/span&gt;&lt;/div&gt;
+   &lt;div class=&quot;dnum&quot;&gt;&lt;span id=&quot;rd&quot;&gt;7.032&lt;/span&gt;&lt;span class=&quot;du&quot;&gt;MHz&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;row r4&quot; id=&quot;chs&quot; role=&quot;group&quot; aria-label=&quot;TX channel&quot;&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;panel&quot;&gt;
+  &lt;div class=&quot;lab&quot;&gt;&lt;span&gt;AUDIO&lt;/span&gt;&lt;b id=&quot;lat&quot;&gt;-&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;meter&quot;&gt;&lt;i id=&quot;mt&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+  &lt;div class=&quot;row r3&quot;&gt;&lt;button class=&quot;b&quot; id=&quot;bA&quot;&gt;AGC&lt;/button&gt;&lt;button class=&quot;b&quot; id=&quot;bN&quot;&gt;CW FILTER&lt;/button&gt;&lt;button class=&quot;b&quot; id=&quot;bB&quot;&gt;BLANKER&lt;/button&gt;&lt;/div&gt;
+  &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;VOL&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;vol&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;80&quot; aria-label=&quot;Volume&quot;&gt;&lt;span id=&quot;vv&quot;&gt;80%&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;sl&quot; id=&quot;mg&quot; style=&quot;display:none&quot;&gt;&lt;span&gt;GAIN&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;gdb2&quot; min=&quot;0&quot; max=&quot;70&quot; step=&quot;1&quot; value=&quot;40&quot; aria-label=&quot;Manual digital gain&quot;&gt;&lt;span id=&quot;gv2&quot;&gt;40 dB&lt;/span&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;button id=&quot;key&quot; class=&quot;off&quot; aria-label=&quot;CW key&quot;&gt;CW KEY&lt;small&gt;PRESS &amp;amp; HOLD&lt;/small&gt;&lt;/button&gt;
+ &lt;div class=&quot;foot&quot; id=&quot;ft&quot;&gt;connecting&amp;hellip;&lt;/div&gt;
+&lt;/main&gt;
+&lt;script&gt;
+(function(){
+var $=function(i){return document.getElementById(i)};
+function setVh(){document.documentElement.style.setProperty(&#x27;--vh&#x27;,(window.innerHeight/100)+&#x27;px&#x27;)}
+setVh();window.addEventListener(&#x27;resize&#x27;,setVh);window.addEventListener(&#x27;orientationchange&#x27;,function(){setTimeout(setVh,250)});
+var st={ch:3,f:7032967,lo:0,tn:700,tx:0,ks:0,off:700,nar:0,agc:1,nb:1,gdb:40,dtx:3,drx:0,txok:1,clip:0,chs:[]},pendT={},chN=0;
+var ws=null,ctx=null,gOut=null,gRx=null,side=null,sg=null,vol=.8,keyDown=false,hb=null;
+// jitter buffer: 8 kHz ring, adaptive target (starts at 100 ms, grows after an underrun, relaxes slowly)
+var M=32767,ring=new Float32Array(M+1),wr=0,rp=0,playing=false,BASE=800,target=BASE,fillAvg=0,fade=1,lastSeq=-1,peak=0,lastFrameT=0,nextT=0,lastV=0,LEAD=.06;
+function fmt(f){return (f/1e6).toFixed(3)}               // MHz to 1 kHz, e.g. 7.024
+function buildCh(){if(st.chs.length===chN)return;chN=st.chs.length;var g=$(&#x27;chs&#x27;);g.innerHTML=&#x27;&#x27;;
+ st.chs.forEach(function(c,i){var b=document.createElement(&#x27;button&#x27;);b.className=&#x27;b ch&#x27;;b.id=&#x27;c&#x27;+i;
+  b.innerHTML=&#x27;&lt;small&gt;CH &#x27;+(i+1)+&#x27;&lt;/small&gt;&lt;b&gt;&#x27;+fmt(c[0])+&#x27;&lt;/b&gt;&#x27;;b.setAttribute(&#x27;aria-label&#x27;,&#x27;Channel &#x27;+(i+1)+&#x27;, &#x27;+fmt(c[0])+&#x27; megahertz&#x27;);
+  b.onclick=function(){if(st.tx)return;setLocal(&#x27;ch&#x27;,i);if(st.chs[i])setLocal(&#x27;f&#x27;,st.chs[i][0]);send(&#x27;H&#x27;+i)};g.appendChild(b)})}
+function online(){return ws&amp;&amp;ws.readyState===1}
+function draw(){buildCh();$(&#x27;rd&#x27;).textContent=fmt(st.f);$(&#x27;dch&#x27;).textContent=&#x27;CHANNEL &#x27;+(st.ch+1);
+ for(var i=0;i&lt;chN;i++)$(&#x27;c&#x27;+i).classList.toggle(&#x27;sel&#x27;,st.ch===i);
+ var tn=$(&#x27;tn&#x27;);tn.className=st.txok?&#x27;&#x27;:&#x27;tx&#x27;;tn.textContent=st.txok?&#x27;CW \u00b7 &#x27;+st.tn+&#x27; Hz&#x27;:&#x27;TX inhibited&#x27;;
+ $(&#x27;bA&#x27;).classList.toggle(&#x27;sel&#x27;,!!st.agc);$(&#x27;bN&#x27;).classList.toggle(&#x27;sel&#x27;,!!st.nar);$(&#x27;bB&#x27;).classList.toggle(&#x27;sel&#x27;,!!st.nb);
+ $(&#x27;mg&#x27;).style.display=st.agc?&#x27;none&#x27;:&#x27;flex&#x27;;
+ var b=$(&#x27;bd&#x27;),on=online();b.className=&#x27;badge &#x27;+(!on?&#x27;&#x27;:st.tx?&#x27;tx&#x27;:&#x27;rx&#x27;);b.textContent=!on?&#x27;OFFLINE&#x27;:st.tx?&#x27;TX&#x27;:&#x27;RX&#x27;;
+ $(&#x27;key&#x27;).classList.toggle(&#x27;off&#x27;,!on||!st.txok)}
+// ---------- commands ----------
+function send(m){if(online()){try{ws.send(m)}catch(e){}}}
+function setLocal(k,v){st[k]=v;pendT[k]=Date.now();draw()}
+function tog(k,c){var v=st[k]?0:1;setLocal(k,v);send(c+v)}
+$(&#x27;bA&#x27;).onclick=function(){tog(&#x27;agc&#x27;,&#x27;A&#x27;)};$(&#x27;bN&#x27;).onclick=function(){tog(&#x27;nar&#x27;,&#x27;N&#x27;)};$(&#x27;bB&#x27;).onclick=function(){tog(&#x27;nb&#x27;,&#x27;B&#x27;)};
+$(&#x27;vol&#x27;).oninput=function(){vol=this.value/100;$(&#x27;vv&#x27;).textContent=this.value+&#x27;%&#x27;};
+function gainUI(v){$(&#x27;gdb&#x27;).value=v;$(&#x27;gdb2&#x27;).value=v;$(&#x27;gv&#x27;).textContent=v+&#x27; dB&#x27;;$(&#x27;gv2&#x27;).textContent=v+&#x27; dB&#x27;}
+[&#x27;gdb&#x27;,&#x27;gdb2&#x27;].forEach(function(id){$(id).oninput=function(){gainUI(this.value)};$(id).onchange=function(){setLocal(&#x27;gdb&#x27;,+this.value);send(&#x27;G&#x27;+this.value)}});
+$(&#x27;off&#x27;).oninput=function(){$(&#x27;ov1&#x27;).textContent=this.value+&#x27; Hz&#x27;};$(&#x27;off&#x27;).onchange=function(){setLocal(&#x27;off&#x27;,+this.value);send(&#x27;O&#x27;+this.value)};
+var MA=[&#x27;5 mA&#x27;,&#x27;10 mA&#x27;,&#x27;20 mA&#x27;,&#x27;40 mA&#x27;];
+function drvUI(){if(!(pendT.dtx&amp;&amp;Date.now()-pendT.dtx&lt;1500)){$(&#x27;dtx&#x27;).value=st.dtx;$(&#x27;dtv&#x27;).textContent=MA[st.dtx&amp;3]}
+ if(!(pendT.drx&amp;&amp;Date.now()-pendT.drx&lt;1500)){$(&#x27;drx&#x27;).value=st.drx;$(&#x27;drv&#x27;).textContent=MA[st.drx&amp;3]}}
+$(&#x27;dtx&#x27;).oninput=function(){$(&#x27;dtv&#x27;).textContent=MA[this.value&amp;3]};$(&#x27;dtx&#x27;).onchange=function(){setLocal(&#x27;dtx&#x27;,+this.value);send(&#x27;D&#x27;+this.value)};
+$(&#x27;drx&#x27;).oninput=function(){$(&#x27;drv&#x27;).textContent=MA[this.value&amp;3]};$(&#x27;drx&#x27;).onchange=function(){setLocal(&#x27;drx&#x27;,+this.value);send(&#x27;R&#x27;+this.value)};
+$(&#x27;set&#x27;).onclick=function(){$(&#x27;sheet&#x27;).style.display=&#x27;flex&#x27;};$(&#x27;close&#x27;).onclick=function(){$(&#x27;sheet&#x27;).style.display=&#x27;none&#x27;};
+$(&#x27;sheet&#x27;).addEventListener(&#x27;click&#x27;,function(e){if(e.target===this)this.style.display=&#x27;none&#x27;});
+// ---------- status ----------
+function gotStatus(o){var now=Date.now();
+ for(var k in o){if(pendT[k]&amp;&amp;now-pendT[k]&lt;1500&amp;&amp;o[k]!==st[k])continue;st[k]=o[k]}
+ if(!(pendT.off&amp;&amp;now-pendT.off&lt;1500)){$(&#x27;off&#x27;).value=st.off;$(&#x27;ov1&#x27;).textContent=st.off+&#x27; Hz&#x27;}
+ if(side)side.frequency.value=st.tn;                 // sidetone = the exact received beat tone
+ if(!(pendT.gdb&amp;&amp;now-pendT.gdb&lt;1500))gainUI(st.gdb);
+ drvUI();
+ sideUpd();draw()}
+// ---------- websocket ----------
+function conn(){try{ws=new WebSocket(&#x27;ws://&#x27;+location.host+&#x27;/ws&#x27;)}catch(e){setTimeout(conn,1000);return}
+ ws.binaryType=&#x27;arraybuffer&#x27;;
+ ws.onopen=function(){lastSeq=-1;send(&#x27;S&#x27;);draw()};
+ ws.onclose=function(){keyOff(true);draw();setTimeout(conn,700)};ws.onerror=function(){try{ws.close()}catch(e){}};
+ ws.onmessage=function(e){if(typeof e.data===&#x27;string&#x27;){try{gotStatus(JSON.parse(e.data))}catch(x){}return}
+  var dv=new DataView(e.data);if(e.data.byteLength&lt;6||dv.getUint8(0)!==1)return;
+  var seq=dv.getUint8(1),i,j;lastFrameT=Date.now();
+  if(lastSeq&gt;=0){var m=(seq-lastSeq-1)&amp;255;if(m&gt;0&amp;&amp;m&lt;4)for(i=0;i&lt;m*160;i++)ring[(wr++)&amp;M]=0}   // lost frames -&gt; silence of the right length
+  lastSeq=seq;var n=(e.data.byteLength-4)&gt;&gt;1;for(j=0;j&lt;n;j++)ring[(wr++)&amp;M]=dv.getInt16(4+2*j,true)/32768;
+  if(wr-rp&gt;M-2000)rp=wr-target}}
+setInterval(function(){send(&#x27;P&#x27;)},1000);        // heartbeat
+// ---------- audio: jitter buffer + drift servo + cubic resampler, scheduled buffers ----------
+function render(out){var N=out.length,base=8000/ctx.sampleRate,fill=wr-rp,i=0,pk=0;
+ if(!playing){if(fill&gt;=target){playing=true;fade=0}else{for(;i&lt;N;i++){lastV*=.96;out[i]=lastV}return}}
+ fillAvg+=(fill-fillAvg)*.05;var c=(fillAvg-target)/target*.02;c=c&gt;.008?.008:c&lt;-.008?-.008:c;var step=base*(1+c);
+ if(fill&gt;target*4)rp=wr-target;
+ if(target&gt;BASE)target-=.2;
+ for(;i&lt;N;i++){if(wr-rp&lt;4){playing=false;target=Math.min(target*1.25,3200);break}
+  var k=Math.floor(rp),t=rp-k,y0=ring[(k-1)&amp;M],y1=ring[k&amp;M],y2=ring[(k+1)&amp;M],y3=ring[(k+2)&amp;M];
+  var v=(((-.5*y0+1.5*y1-1.5*y2+.5*y3)*t+(y0-2.5*y1+2*y2-.5*y3))*t+(-.5*y0+.5*y2))*t+y1;
+  if(fade&lt;1){fade+=1/480;if(fade&gt;1)fade=1;v*=fade}
+  v=Math.tanh(v*vol*2.2);out[i]=v;lastV=v;var a=v&lt;0?-v:v;if(a&gt;pk)pk=a;rp+=step}
+ for(;i&lt;N;i++){lastV*=.96;out[i]=lastV}
+ peak=Math.max(peak*.8,pk)}
+function sched(){if(!ctx||ctx.state!==&#x27;running&#x27;)return;var now=ctx.currentTime;
+ if(nextT&lt;now+.008)nextT=now+.03;
+ while(nextT&lt;now+LEAD){var n=Math.round(ctx.sampleRate*.01),buf=ctx.createBuffer(1,n,ctx.sampleRate);render(buf.getChannelData(0));
+  var s=ctx.createBufferSource();s.buffer=buf;s.connect(gRx);s.start(nextT);nextT+=n/ctx.sampleRate}}
+function latency(){return ctx?Math.max(0,wr-rp)/8000+Math.max(0,nextT-ctx.currentTime):0}
+function startAudio(){if(ctx){if(ctx.state!==&#x27;running&#x27;)ctx.resume();return}
+ var AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:&#x27;interactive&#x27;})}catch(e){ctx=new AC()}
+ gOut=ctx.createGain();gOut.connect(ctx.destination);gRx=ctx.createGain();gRx.connect(gOut);
+ var b=ctx.createBuffer(1,1,ctx.sampleRate),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0);   // unlocks iOS audio
+ side=ctx.createOscillator();side.type=&#x27;sine&#x27;;side.frequency.value=st.tn;sg=ctx.createGain();sg.gain.value=0;side.connect(sg);sg.connect(gOut);side.start();
+ if(ctx.state!==&#x27;running&#x27;)ctx.resume();setInterval(sched,8);
+ try{if(navigator.wakeLock)navigator.wakeLock.request(&#x27;screen&#x27;).catch(function(){})}catch(e){}}
+$(&#x27;go&#x27;).onclick=function(){startAudio();$(&#x27;ov&#x27;).style.display=&#x27;none&#x27;};
+document.addEventListener(&#x27;visibilitychange&#x27;,function(){if(document.hidden)keyOff();else if(ctx&amp;&amp;ctx.state!==&#x27;running&#x27;)ctx.resume()});
+document.addEventListener(&#x27;pointerdown&#x27;,function(){if(ctx&amp;&amp;ctx.state!==&#x27;running&#x27;)ctx.resume()},true);
+// ---------- key: local sidetone + receiver ducking (zero latency feel) ----------
+// On key-down the received audio still in the jitter buffer is silenced at once; on key-up it
+// comes back only when the audio recorded after the key-up reaches the speaker (buffer latency).
+function sideUpd(){if(!sg)return;var on=keyDown||st.ks===2,t=ctx.currentTime;sg.gain.cancelScheduledValues(t);sg.gain.setTargetAtTime(on?.28:0,t,.003)}
+function duck(on){if(!gRx)return;var t=ctx.currentTime;gRx.gain.cancelScheduledValues(t);
+ if(on)gRx.gain.setTargetAtTime(0,t,.002);else gRx.gain.setTargetAtTime(1,t+latency()+.015,.004)}
+function keyOn(){if(keyDown||!online()||!st.txok)return;keyDown=true;send(&#x27;K1&#x27;);hb=setInterval(function(){send(&#x27;K1&#x27;)},300);$(&#x27;key&#x27;).classList.add(&#x27;on&#x27;);duck(true);sideUpd();if(navigator.vibrate)navigator.vibrate(8)}
+function keyOff(force){if(!keyDown)return;keyDown=false;clearInterval(hb);if(!force)send(&#x27;K0&#x27;);$(&#x27;key&#x27;).classList.remove(&#x27;on&#x27;);sideUpd();duck(false)}
+var kb=$(&#x27;key&#x27;);kb.addEventListener(&#x27;pointerdown&#x27;,function(e){e.preventDefault();try{kb.setPointerCapture(e.pointerId)}catch(x){}keyOn()});
+[&#x27;pointerup&#x27;,&#x27;pointercancel&#x27;,&#x27;lostpointercapture&#x27;].forEach(function(n){kb.addEventListener(n,function(){keyOff()})});
+kb.addEventListener(&#x27;contextmenu&#x27;,function(e){e.preventDefault()});window.addEventListener(&#x27;blur&#x27;,function(){keyOff()});
+window.addEventListener(&#x27;keydown&#x27;,function(e){if(e.code===&#x27;Space&#x27;&amp;&amp;!e.repeat){e.preventDefault();keyOn()}});window.addEventListener(&#x27;keyup&#x27;,function(e){if(e.code===&#x27;Space&#x27;)keyOff()});
+// ---------- status line ----------
+setInterval(function(){var now=Date.now(),lab;
+ if(!ctx)lab=&#x27;tap START RECEIVER&#x27;;
+ else if(ctx.state!==&#x27;running&#x27;)lab=&#x27;tap the screen to enable sound&#x27;;
+ else if(!online())lab=&#x27;offline \u2013 reconnecting&#x27;;
+ else if(now-lastFrameT&gt;1500)lab=&#x27;no audio from the radio&#x27;;
+ else if(!playing)lab=&#x27;buffering\u2026&#x27;;
+ else lab=&#x27;live \u00b7 &#x27;+Math.round(latency()*1000)+&#x27; ms&#x27;;
+ $(&#x27;lat&#x27;).textContent=lab;$(&#x27;mt&#x27;).style.width=Math.min(100,peak*100)+&#x27;%&#x27;;
+ $(&#x27;ft&#x27;).innerHTML=(st.clip?&#x27;&lt;b&gt;ADC overload \u2013 signal too strong&lt;/b&gt;&lt;br&gt;&#x27;:&#x27;&#x27;)+&#x27;192.168.4.1 \u00b7 73 DE VU3GAO&#x27;;
+ draw()},500);
+draw();conn();
+})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;)PAGE&quot;;
+</code></pre></div>
+    </div>
+  </article>
+  <div class="pager"><a class="btn ghost" href="ubitx_n8me.html">&larr; uBITX V6 N8ME Firmware</a><a class="btn ghost" href="index.html#projects">Index</a></div>
+</main>
+<footer><div class="wrap">
+  <div class="mono">73 DE VU3GAO</div>
+  <div>Nitin William &middot; Amateur radio &amp; electronics experiments</div>
+  <a class="mail" href="mailto:nmwilliam@technologist.com">nmwilliam@technologist.com</a>
+</div></footer>
+<script>
+document.querySelectorAll('.code button').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = b.parentNode.querySelector('pre').innerText;
+    var done = function(){ b.textContent='COPIED'; setTimeout(function(){ b.textContent='COPY'; },1600); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(t).then(done); }
+    else { var r=document.createRange(); r.selectNodeContents(b.parentNode.querySelector('pre')); var s=getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); done(); }
+  });
+});
+</script>
+</body>
+</html>
