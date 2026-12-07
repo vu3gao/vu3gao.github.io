@@ -3,8 +3,82 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>30m QRSS Beacon (CircuitPython) - VU3GAO</title>
-<meta name="description" content="Minimalist 30m QRSS beacon on an ESP32-C3 Super Mini with CircuitPython and a WiFi control page, by VU3GAO.">
+<title>30m QRSS Beacon – ESP32-C3 CircuitPython User Manual | VU3GAO</title>
+<meta name="description" content="Minimalist 30m QRSS (very slow Morse) beacon on an ESP32-C3 Super Mini with CircuitPython and a WiFi control page. Full manual, 5-pole low-pass filter and code.">
+<!-- seo -->
+<meta name="keywords" content="QRSS beacon, 30m QRSS, QRSS transmitter, very slow Morse, ESP32-C3 beacon, CircuitPython beacon, 10.140 MHz, QRPP, spectrogram grabber, VU3GAO">
+<meta name="author" content="Nitin William (VU3GAO)">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://vu3gao.github.io/qrss.html">
+<meta property="og:site_name" content="VU3GAO">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="30m QRSS Beacon – ESP32-C3 CircuitPython User Manual | VU3GAO">
+<meta property="og:description" content="Minimalist 30m QRSS (very slow Morse) beacon on an ESP32-C3 Super Mini with CircuitPython and a WiFi control page. Full manual, 5-pole low-pass filter and code.">
+<meta property="og:url" content="https://vu3gao.github.io/qrss.html">
+<meta property="og:image" content="https://vu3gao.github.io/images/thumbs/qrss.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="30m QRSS Beacon – ESP32-C3 CircuitPython User Manual | VU3GAO">
+<meta name="twitter:description" content="Minimalist 30m QRSS (very slow Morse) beacon on an ESP32-C3 Super Mini with CircuitPython and a WiFi control page. Full manual, 5-pole low-pass filter and code.">
+<meta name="twitter:image" content="https://vu3gao.github.io/images/thumbs/qrss.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://vu3gao.github.io/qrss.html#article",
+   "headline": "30m QRSS Beacon – ESP32-C3 CircuitPython User Manual",
+   "description": "Minimalist 30m QRSS (very slow Morse) beacon on an ESP32-C3 Super Mini with CircuitPython and a WiFi control page. Full manual, 5-pole low-pass filter and code.",
+   "url": "https://vu3gao.github.io/qrss.html",
+   "mainEntityOfPage": "https://vu3gao.github.io/qrss.html",
+   "image": "https://vu3gao.github.io/images/thumbs/qrss.png",
+   "inLanguage": "en",
+   "author": {
+    "@type": "Person",
+    "name": "Nitin William",
+    "alternateName": "VU3GAO",
+    "url": "https://vu3gao.github.io/"
+   },
+   "publisher": {
+    "@type": "Person",
+    "name": "Nitin William",
+    "alternateName": "VU3GAO",
+    "url": "https://vu3gao.github.io/"
+   },
+   "keywords": "QRSS beacon, 30m QRSS, QRSS transmitter, very slow Morse, ESP32-C3 beacon, CircuitPython beacon, 10.140 MHz, QRPP, spectrogram grabber, VU3GAO",
+   "dateModified": "2026-12-03",
+   "isPartOf": {
+    "@id": "https://vu3gao.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://vu3gao.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Projects",
+     "item": "https://vu3gao.github.io/#projects"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "30m QRSS Beacon – ESP32-C3 CircuitPython User Manual",
+     "item": "https://vu3gao.github.io/qrss.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- /seo -->
 <meta name="theme-color" content="#120e0a">
 <style>
 :root{
@@ -483,6 +557,21 @@ while True:
   <div>Nitin William &middot; Amateur radio &amp; electronics experiments</div>
   <a class="mail" href="mailto:nmwilliam@technologist.com">nmwilliam@technologist.com</a>
 </div></footer>
+<!-- SITE-DISCLAIMER -->
+<style>
+.site-disclaimer{background:linear-gradient(180deg,#ffd23f,#f5b800); color:#2b1a05; border-top:4px solid #b8860b; padding:22px 0 26px; font-size:14px; line-height:1.6; text-align:left}
+.site-disclaimer .wrap{max-width:1000px; margin:0 auto; padding:0 20px}
+.site-disclaimer h2{margin:0 0 8px; font-size:16px; letter-spacing:.18em; text-transform:uppercase; color:#3a2200; border:0; padding:0}
+.site-disclaimer p{margin:0 0 8px; color:#2b1a05}
+.site-disclaimer strong{color:#1a0f00}
+@media print{.site-disclaimer{display:block !important; background:#fff; color:#000; border-top:2px solid #000}}
+</style>
+<aside class="site-disclaimer" role="note" aria-label="Disclaimer"><div class="wrap">
+<h2>&#9888; Disclaimer</h2>
+<p><strong>Licensing.</strong> The projects published on this site that generate, amplify or radiate radio-frequency energy require the operator to hold a valid Amateur Radio licence, issued by the competent authority of the relevant jurisdiction, before any on-air transmission is made. Transmission without such licence, or outside the privileges, frequencies, power limits and conditions of that licence, is unlawful.</p>
+<p><strong>Safety.</strong> Certain projects herein involve high voltages and, by their very nature, carry an inherent risk of electric shock, burns, fire and death. Builders and experimenters undertake such work entirely at their own risk and are expected to observe all appropriate safety precautions, including proper isolation, discharge of capacitors, insulation, grounding and competent supervision where necessary.</p>
+<p><strong>Limitation of liability.</strong> These projects are shared by the author in the spirit of mutual interest in the amateur radio hobby and are provided &ldquo;as is&rdquo;, without warranty of any kind, express or implied. To the fullest extent permitted by law, the author shall not be liable for any loss, damage, injury or accident arising from negligence, from breach of any law, statute or regulation of any nation, or from the misuse of any of the shared projects, designs, software or information. The user bears sole responsibility for compliance with all applicable laws and regulations.</p>
+</div></aside>
 <script>
 document.querySelectorAll('.code button').forEach(function(b){
   b.addEventListener('click', function(){
