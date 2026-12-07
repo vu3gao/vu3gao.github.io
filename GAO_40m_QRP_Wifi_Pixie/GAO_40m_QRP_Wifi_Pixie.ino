@@ -64,7 +64,7 @@
 #define PIN_TXEN           5                    // high = PA on (emitter switch / PA supply)
 #define PIN_KEY            7                    // optional straight key to GND
 #define PIN_LED            8                    // on-board LED, active low = TX
-#define ADC_CH             ADC_CHANNEL_3        // GPIO3 = audio input
+#define ADC_CH             ADC_CHANNEL_1        // GPIO1 = audio input (3 pins away from the GPIO4 LO; tie GPIO2/GPIO3 to GND as a guard)
 #define ADC_ATTEN          ADC_ATTEN_DB_6       // ~0.15 .. 1.75 V input window
 #define ADC_CLIP_LO        24                   // ADC codes treated as clipping
 #define ADC_CLIP_HI        4071
@@ -136,7 +136,8 @@ struct Settings {
 } S;
 
 static volatile bool     g_keyWeb = false, g_keyPhys = false, g_tx = false, g_txLock = false;
-static volatile bool     g_rxMute = true, g_retune = true, g_clip = false;
+static volatile bool     g_rxMute = true, g_retune = true;
+static volatile uint32_t g_clipN = 0, g_smpN = 0;   // ADC samples at a rail / all samples since the last status
 static volatile uint8_t  g_ks = 0;              // key source: 0 none, 1 web, 2 straight key
 static volatile uint32_t g_keyStamp = 0, g_unmuteAt = 0;
 static volatile uint32_t g_dspSeq = 1;          // bump -> DSP redesigns its filters
@@ -450,7 +451,8 @@ static void audioTask(void *) {
       any = true;
       for (uint32_t i = 0; i + sizeof(adc_digi_output_data_t) <= len; i += sizeof(adc_digi_output_data_t)) {
         const uint32_t s = ((adc_digi_output_data_t *)&buf[i])->type2.data;
-        if (s < ADC_CLIP_LO || s > ADC_CLIP_HI) g_clip = true;
+        g_smpN = g_smpN + 1;
+        if (s < ADC_CLIP_LO || s > ADC_CLIP_HI) g_clipN = g_clipN + 1;
         acc += s;
         if (++n == ADC_OS) { rxSample((int32_t)(acc * (256 / ADC_OS))); acc = 0; n = 0; }
       }
@@ -498,12 +500,20 @@ static bool wsSendTo(int fd, httpd_ws_type_t type, const uint8_t *p, size_t n) {
   return httpd_ws_send_data(g_httpd, fd, &f) == ESP_OK;   // official, thread-safe (runs in the server task)
 }
 
+// 0 = fine, 1 = overload (some samples hit a rail), 2 = input stuck at a rail (floating or
+// grounded pin, no audio stage): nearly every sample is at a rail, which is not an overload
+static int clipState() {
+  const uint32_t c = g_clipN, n = g_smpN;
+  g_clipN = 0; g_smpN = 0;
+  if (c == 0) return 0;
+  return (n > 0 && c * 10 > n * 9) ? 2 : 1;
+}
+
 static int buildStatus(char *b, size_t sz) {
   const int n = snprintf(b, sz,
     "{\"ch\":%d,\"f\":%.0f,\"lo\":%.0f,\"tn\":%ld,\"tx\":%d,\"ks\":%d,\"off\":%d,\"nar\":%d,\"agc\":%d,\"nb\":%d,\"gdb\":%d,\"dtx\":%d,\"drx\":%d,\"txok\":%d,\"clip\":%d,\"chs\":[",
     (int)S.ch, loTx.hz, loRx.hz, (long)g_toneHz, g_tx ? 1 : 0, (int)g_ks, S.offset, S.nar, S.agc, S.nb,
-    S.gdb, (int)S.dtx, (int)S.drx, txAllowed() ? 1 : 0, g_clip ? 1 : 0);
-  g_clip = false;
+    S.gdb, (int)S.dtx, (int)S.drx, txAllowed() ? 1 : 0, clipState());
   int k = n;
   for (int i = 0; i < NUM_CH && k < (int)sz - 40; i++) {
     const Channel &c = CHANNELS[i];
@@ -863,6 +873,7 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
 #key.off{opacity:.45}
 .foot{flex:0 0 auto;color:var(--muted);font:10.5px ui-monospace,Consolas,monospace;text-align:center;line-height:1.45}
 .foot b{color:var(--red)}
+.foot b.w{color:var(--amber)}
 .ov{position:fixed;inset:0;z-index:9;background:rgba(10,22,40,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 .ov h1{margin:0;color:var(--lite);font-size:clamp(18px,6vw,26px);letter-spacing:.03em}
 .ov p{margin:0;color:var(--muted);max-width:330px;font-size:14px;line-height:1.5}
@@ -1009,7 +1020,7 @@ setInterval(function(){var now=Date.now(),lab;
  else if(!playing)lab='buffering\u2026';
  else lab='live \u00b7 '+Math.round(latency()*1000)+' ms';
  $('lat').textContent=lab;$('mt').style.width=Math.min(100,peak*100)+'%';
- $('ft').innerHTML=(st.clip?'<b>ADC overload \u2013 signal too strong</b><br>':'')+'192.168.4.1 \u00b7 73 DE VU3GAO';
+ $('ft').innerHTML=(st.clip===2?'<b class="w">ADC input stuck at a rail \u2013 no audio signal connected</b><br>':st.clip?'<b>ADC overload \u2013 signal too strong</b><br>':'')+'192.168.4.1 \u00b7 73 DE VU3GAO';
  draw()},500);
 draw();conn();
 })();

@@ -323,7 +323,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <text x="376" y="300" class="bd-t2" text-anchor="middle">x95 (+39 dB)</text>
 <text x="376" y="315" class="bd-t2" text-anchor="middle">3.4 kHz anti-alias</text>
 <rect x="178" y="262" width="120" height="64" rx="7" class="bd-be"/>
-<text x="238" y="282" class="bd-te" text-anchor="middle">ADC  GPIO3</text>
+<text x="238" y="282" class="bd-te" text-anchor="middle">ADC  GPIO1</text>
 <text x="238" y="300" class="bd-t2" text-anchor="middle">12-bit DMA, 64 kHz</text>
 <text x="238" y="315" class="bd-t2" text-anchor="middle">6 dB atten.</text>
 <rect x="40" y="262" width="120" height="64" rx="7" class="bd-be"/>
@@ -422,7 +422,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <text x="85" y="516" class="t2" text-anchor="middle">I2S MCLK</text>
 <text x="142" y="84" class="t2" text-anchor="end">5V (USB-C)</text>
 <text x="142" y="144" class="t2" text-anchor="end">3V3</text>
-<text x="142" y="214" class="t2" text-anchor="end">GPIO3 ADC</text>
+<text x="142" y="214" class="t2" text-anchor="end">GPIO1 ADC</text>
 <text x="142" y="444" class="t2" text-anchor="end">GPIO4 LO</text>
 <text x="142" y="704" class="t2" text-anchor="end">GPIO5 TXEN</text>
 <polyline points="150,80 730,80" class="w"/>
@@ -708,7 +708,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <h3>What the firmware does with the audio</h3>
 <p>Everything is fixed point, because the C3 has no FPU. The chain is:</p>
 <ol>
-  <li><strong>ADC:</strong> GPIO3, 12-bit, continuous DMA at 64&nbsp;kHz with 6&nbsp;dB attenuation (about 0.15&ndash;1.75&nbsp;V). Four samples are averaged to 16&nbsp;kHz. Readings near either end raise the ADC CLIP warning on the page. If the DMA ever stops for a full second (a WiFi restart can cause this), the firmware restarts it.</li>
+  <li><strong>ADC:</strong> GPIO1 (kept three pins away from the GPIO4 LO; tie GPIO2 and GPIO3 to ground as a guard), 12-bit, continuous DMA at 64&nbsp;kHz with 6&nbsp;dB attenuation (about 0.15&ndash;1.75&nbsp;V). Four samples are averaged to 16&nbsp;kHz. Readings near either end raise the ADC CLIP warning on the page. If the DMA ever stops for a full second (a WiFi restart can cause this), the firmware restarts it.</li>
   <li><strong>DC removal and a median filter:</strong> a slow DC tracker, which runs fast for 40&nbsp;ms after each un-mute, and a three-sample median filter that removes single-sample ADC glitches.</li>
   <li><strong>Noise blanker:</strong> it looks 3&nbsp;ms ahead and blanks only short, isolated bursts up to about 2.5&nbsp;ms, with short fades. A CW tone is one long event, so it is never chopped.</li>
   <li><strong>Filters:</strong> 200&nbsp;Hz high-pass and a 6th-order 2&nbsp;kHz low-pass at 16&nbsp;kHz, then down to 8&nbsp;kHz.</li>
@@ -782,7 +782,7 @@ footer a.mail{display:inline-block; margin-top:8px}
   <li><strong>No band-pass in front of the detector.</strong> Strong broadcast stations just above 7.2&nbsp;MHz can break through. A 7.0&ndash;7.2&nbsp;MHz band-pass at the antenna is the next thing to try.</li>
   <li><strong>The detector gain is a guess.</strong> Measure it with a signal generator and adjust R<sub>e</sub>, R<sub>L</sub> and R1.</li>
   <li><strong>Strong signals can overload the BC549C stage.</strong> There is no analog AGC, and the digital AGC can&rsquo;t help with that. If the page shows ADC CLIP, put 1&ndash;2.2&nbsp;k&Omega; in series in front of C5 or reduce the antenna signal.</li>
-  <li><strong>The ADC is noisy while WiFi transmits.</strong> Keep the audio wiring short, use a solid ground and decouple the 3.3&nbsp;V rail.</li>
+  <li><strong>The ADC is noisy while WiFi transmits.</strong> Keep the audio wiring short and away from GPIO4 and the antenna, use a solid ground and decouple the 3.3&nbsp;V rail. If it still hums, add 1&nbsp;k&Omega; in series with GPIO1 and 10&nbsp;nF from GPIO1 to ground.</li>
   <li><strong>You hear both sides of the LO,</strong> like any direct-conversion receiver. The CW filter cuts noise, not the image.</li>
 </ul></div>
 <div class="callout-box warning"><div class="callout-title">Phone and WiFi</div>
@@ -870,7 +870,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 #define PIN_TXEN           5                    // high = PA on (emitter switch / PA supply)
 #define PIN_KEY            7                    // optional straight key to GND
 #define PIN_LED            8                    // on-board LED, active low = TX
-#define ADC_CH             ADC_CHANNEL_3        // GPIO3 = audio input
+#define ADC_CH             ADC_CHANNEL_1        // GPIO1 = audio input (3 pins away from the GPIO4 LO; tie GPIO2/GPIO3 to GND as a guard)
 #define ADC_ATTEN          ADC_ATTEN_DB_6       // ~0.15 .. 1.75 V input window
 #define ADC_CLIP_LO        24                   // ADC codes treated as clipping
 #define ADC_CLIP_HI        4071
