@@ -531,7 +531,7 @@ footer a.mail{display:inline-block; margin-top:8px}
               <td><strong>C_var</strong></td>
               <td>Main Tuning Capacitor</td>
               <td>15–160 pF air variable capacitor</td>
-              <td><strong>1 mm air gap</strong> (&approx;1000–1500 V breakdown); fit with an insulated shaft</td>
+              <td><strong>1 mm air gap</strong> (&approx;1000–1500 V breakdown); fit with an insulated shaft. An air-dielectric AM broadcast two-gang capacitor can substitute; see the AM broadcast gang option below.</td>
             </tr>
             <tr>
               <td><strong>C_pad</strong></td>
@@ -579,6 +579,35 @@ footer a.mail{display:inline-block; margin-top:8px}
         </div>
       </div>
 
+      <!-- AM-GANG-OPTION -->
+      <div class="callout-box warning">
+        <div class="callout-title">Option: Using an AM Broadcast Variable Capacitor for C_var</div>
+        <p>
+          An <strong>air-dielectric AM broadcast two-gang capacitor</strong> with <strong>two equal sections</strong> (for example 2 &times; 365 pF) can replace the 15-160 pF air variable. Older valve-radio gangs with wide plate spacing and ceramic insulation are the best candidates. <strong>Do not use</strong> solid-dielectric (plastic-film &ldquo;polyvaricon&rdquo;) types for transmitting; they are suitable for receive-only use at most.
+        </p>
+        <p><strong>How to wire it:</strong></p>
+        <ul>
+          <li>Connect the loop ends to the <strong>two stator terminals</strong> and tie the two rotor sections together, but <strong>leave the rotor connected to nothing else</strong> (floating). The two sections are then in series, so there is <strong>no rotor wiper in the RF current path</strong>, the voltage splits across the two sections (about 237 V<sub>peak</sub> each at 5 W), and the capacitance is halved (2 &times; 365 pF gives about 180 pF maximum).</li>
+          <li><strong>Keep the 68 pF padding capacitor (C_pad)</strong> in place across the stators, so the gang tunes near mid-range instead of at the end of its travel. C_pad still sees the full loop voltage and must remain a 1000 V part.</li>
+          <li>Check that both sections are closely matched with an LCR meter. The section with the smaller capacitance carries more of the voltage. Remove or leave open any trimmers on the gang.</li>
+          <li>Keep the gang dry and clean. Straighten any bent plates and remove dust and burrs before use.</li>
+        </ul>
+        <p><strong>Power limit depends on plate spacing.</strong> Measure the air gap between plates. As a cautious rule of thumb (about 500 V<sub>peak</sub> per mm of gap, dry air, clean plates), with the series connection above:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Plate spacing</th><th>Approx. safe transmit power</th></tr></thead>
+            <tbody>
+              <tr><td>0.25 mm</td><td>about 1.5 W</td></tr>
+              <tr><td>0.3 mm</td><td>about 2 W</td></tr>
+              <tr><td>0.5 mm</td><td>about 5 W</td></tr>
+              <tr><td>1 mm</td><td>20 W or more</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          These figures are calculated estimates, not measurements. If the spacing is unknown, or the gang is dusty or damaged, treat it as <strong>receive-only or very-low-power</strong> use. Arcing shows as crackling, a sudden detune or a burnt smell, and can damage the transmitter.
+        </p>
+      </div>
       <h2>6. Step-by-Step Construction Manual</h2>
       <h3>Step 1: Winding the 1:1 Guanella Current Balun</h3>
       <ol>
@@ -608,12 +637,18 @@ footer a.mail{display:inline-block; margin-top:8px}
         <li>Solder the output pair of the 1:1 balun directly to the chassis-mount <strong>SO-239</strong> coax connector on the rear of the enclosure.</li>
       </ol>
 
+      <div class="callout-box">
+        <div class="callout-title">Fit a Reduction Drive</div>
+        <p>
+          The loop&rsquo;s 2:1 SWR bandwidth is only about 40 kHz, which corresponds to roughly <strong>1 pF</strong> of capacitance change (about 1&deg; of knob rotation on a typical gang). The whole 20m band (350 kHz) spans only about 9&deg;. Use a <strong>6:1 to 10:1 reduction (vernier or planetary) drive</strong> with an insulated knob, whichever capacitor you choose.
+        </p>
+      </div>
       <h2>7. Station Setup &amp; Safe Alignment Procedure (uBitx V6 + MFJ-971)</h2>
       <p>
         Because the <strong>uBitx V6</strong> does not include an internal SWR bridge and its <strong>IRF510 final MOSFETs</strong> are sensitive to sustained high SWR during tuning, follow this exact sequence:
       </p>
       <ol>
-        <li><strong>Station Interconnects:</strong> Connect the uBitx V6 to the <strong>MFJ-971</strong> tuner using a short 0.5–1 m coaxial patch lead, and run 1.5–3 m of 50 &Omega; coax from the MFJ-971 to the loop enclosure. Wind 4–5 turns of the coax through a clip-on ferrite near the transceiver to prevent stray RF pickup on the mic or Raduino display.</li>
+        <li><strong>Station Interconnects:</strong> Connect the uBitx V6 to the <strong>MFJ-971</strong> tuner using a short 0.5–1 m coaxial patch lead, and run 1.5–3 m of 50 &Omega; coax from the MFJ-971 to the loop enclosure. Snap at least 5 snap-on ferrite cores onto the patch cable, close to the transceiver, to prevent stray RF pickup on the mic or Raduino display.</li>
         <li><strong>Bypass the Tuner First:</strong> Set the MFJ-971 to <strong>BYPASS</strong> and switch its meter to the <strong>6W QRP</strong> scale.</li>
         <li><strong>Peak Resonance by Ear (Receive Only):</strong> Tune the uBitx V6 to your target frequency (e.g., <strong>14.200 MHz USB</strong> or <strong>14.074 MHz FT8</strong>). Slowly turn the loop&rsquo;s insulated tuning knob until background band noise and incoming signals rise sharply.</li>
         <li><strong>Verify the SWR Dip at Low Duty Cycle:</strong> Switch the uBitx V6 to <strong>CW</strong> mode and transmit brief <strong>3–5 second key-down bursts</strong> while fine-tuning the loop&rsquo;s air variable capacitor for minimum reflected power on the MFJ-971 meter. Pause a few seconds between bursts to let the IRF510 heatsinks cool.
