@@ -11,10 +11,13 @@
     HARDWARE PROFILE  pins, band limits, ADC input range        (section 1)
     LO ENGINE         7 MHz LO / carrier from the I2S clock       (section 4)
                       divider: loCompute(), loApply(), loSetDrive()
-                      TX uses 4 fixed CHANNELS whose divider 22 + b/a
-                      has a tiny denominator (clean carrier, spurs
-                      >= 780 kHz away); the RX LO is the smallest-
-                      denominator divider giving the wanted beat tone
+                      TX uses 4 fixed CHANNELS = the classic 40 m crystal
+                      CW frequencies 7.023 / 7.030 / 7.055 / 7.114 MHz;
+                      each has the divider 22 + b/a (a <= 511) closest
+                      to it (error <= 2 Hz).  The RX LO is the divider
+                      closest to channel - 700 Hz, so a station on the
+                      channel is heard at 700 Hz (+-1..2 Hz; 7.030 MHz
+                      about 711 Hz, the nearest divider available).
     RX DSP ENGINE     rxDesign(), rxReset(), rxSample()           (section 5)
                       16 kHz in -> 8 kHz audio out:
                       DC removal -> de-spike -> noise blanker (look-ahead)
@@ -69,24 +72,27 @@
 #define TX_MIN_HZ          7000000UL            // transmit allowed only inside this (safety check)
 #define TX_MAX_HZ          7200000UL
 #define LO_SRC_HZ          160000000.0          // I2S clock source (PLL_F160M)
-// TX channels: MCLK = 160 MHz / (N + b/a).  Small denominators = clean carrier.
-struct Channel { uint8_t n, b, a; };
+// Channels = the classic 40 m crystal CW frequencies.  MCLK = 160 MHz / (N + b/a); the
+// divider (a <= 511, the 9-bit hardware limit) is the closest one to the channel
+// frequency, so TX is within 2 Hz of it.  The RX LO is computed from the NOMINAL channel
+// frequency minus the tone offset, so a station on the channel is heard at the set tone.
+struct Channel { uint8_t n; uint16_t b, a; uint32_t hz; };
 static const Channel CHANNELS[] = {
-  {22, 5, 6},                                   // 7.007 299 MHz   spurs every 1.17 MHz
-  {22, 4, 5},                                   // 7.017 544 MHz   spurs every 1.40 MHz
-  {22, 7, 9},                                   // 7.024 390 MHz   spurs every 0.78 MHz
-  {22, 3, 4},                                   // 7.032 967 MHz   spurs every 1.76 MHz (QRP calling area)
+  {22, 212, 271, 7023000},                      // 7.022 999 7 MHz (-0.3 Hz)  QRP CW calling frequency
+  {22, 376, 495, 7030000},                      // 7.030 001 8 MHz (+1.8 Hz)  QRP CW calling frequency
+  {22, 129, 190, 7055000},                      // 7.055 001 2 MHz (+1.2 Hz)  SKCC straight-key calling
+  {22, 188, 383, 7114000},                      // 7.114 000 5 MHz (+0.5 Hz)  beginner / Elmer CW
 };
 #define NUM_CH             (int)(sizeof(CHANNELS) / sizeof(CHANNELS[0]))
-#define DEFAULT_CH         3
+#define DEFAULT_CH         1                    // 7.030 MHz
 #define DEFAULT_OFFSET_HZ  700                  // wanted RX tone = sidetone pitch
 // LO pin drive strength, ESP32-C3 pad levels 0..3 (about 5 / 10 / 20 / 40 mA).
 // TX: strong drive for full PA output.  RX: weakest drive that still switches the
 // mixer, so less LO leaks to the antenna.  Both are set in the web settings.
 #define DEFAULT_TX_DRIVE   3
 #define DEFAULT_RX_DRIVE   0
-#define TONE_TOL_HZ        25                   // RX LO: smallest denominator within this of the wanted tone
-#define LO_A_MAX           256                  // max fractional denominator for the RX LO search
+#define TONE_TOL_HZ        1                    // RX LO: first divider within this of the wanted frequency (else the closest)
+#define LO_A_MAX           511                  // max fractional denominator for the RX LO search
 
 // ============================================================ 2. TIMING =====
 #define RX_HANG_MS         12                   // key up -> receiver audio back
@@ -227,12 +233,12 @@ static void loInit() {
   loSetDrive(false);
 }
 
-static void loRetune() {                        // TX = fixed channel; RX LO one tone below it
+static void loRetune() {                        // TX = channel carrier; RX LO = channel - tone offset
   const Channel &c = CHANNELS[S.ch];
   loTx.n = c.n; loTx.b = c.b; loTx.a = c.a; loTx.hz = loHz(c.n, c.b, c.a);
-  loCompute(loTx.hz - S.offset, loRx, TONE_TOL_HZ);
-  const int32_t tone = (int32_t)lrint(loTx.hz - loRx.hz);
-  if (tone != g_toneHz) { g_toneHz = tone; g_dspSeq = g_dspSeq + 1; }   // CW filter follows the real tone
+  loCompute((double)c.hz - S.offset, loRx, TONE_TOL_HZ);
+  const int32_t tone = (int32_t)lrint((double)c.hz - loRx.hz);   // pitch of a station exactly on the channel
+  if (tone != g_toneHz) { g_toneHz = tone; g_dspSeq = g_dspSeq + 1; }   // CW filter + sidetone follow it
 }
 
 // ======================================================= 5. RX DSP ENGINE ===
@@ -622,7 +628,7 @@ static void clSeen(int fd) {                    // IDF 6 does not call the handl
 }
 
 // commands (WebSocket text):  K1/K0 key (K1 repeated while held = dead-man)
-//   H<n> TX channel (0..3)   O<Hz> wanted RX tone   A0/A1 AGC   G<dB> manual gain
+//   H<n> TX channel (0..3: 7.023 / 7.030 / 7.055 / 7.114 MHz)   O<Hz> wanted RX tone   A0/A1 AGC   G<dB> manual gain
 //   N0/N1 CW filter   B0/B1 noise blanker   D<0..3> TX LO drive   R<0..3> RX LO drive
 //   S status   P heartbeat
 static void handleCmd(const char *s) {
@@ -802,7 +808,7 @@ const char PAGE[] PROGMEM = R"PAGE(<!DOCTYPE html>
 <meta name="theme-color" content="#0a1628">
 <title>VU3GAO 40m_QRP_Wifi_Pixie</title>
 <style>
-:root{--bg1:#0a1628;--bg2:#12284a;--panel:#12284a;--panel2:#16345f;--line:#244a7c;--blue:#1e88e5;--blue2:#42a5f5;--blue3:#1565c0;--lite:#90caf9;--text:#e6f0ff;--muted:#8fa8cc;--green:#8fd68f;--red:#e0604a;--vh:1vh}
+:root{--bg1:#0a1628;--bg2:#12284a;--panel:#12284a;--panel2:#16345f;--line:#244a7c;--blue:#1e88e5;--blue2:#42a5f5;--blue3:#1565c0;--lite:#90caf9;--text:#e6f0ff;--muted:#8fa8cc;--green:#8fd68f;--red:#e0604a;--amber:#ffc61a;--amber2:#ffe066;--amber3:#e0a800;--ink:#1b1400;--vh:1vh}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{height:calc(var(--vh)*100);display:flex;flex-direction:column;overflow:hidden;color:var(--text);font-family:Georgia,"Palatino Linotype",serif;
@@ -815,7 +821,7 @@ button,#rd{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
 .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em;font-weight:400}
 .badge{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:4px 10px;border-radius:999px;background:#0a1628;border:1px solid var(--line);color:var(--muted)}
 .badge.rx{color:#0a1628;background:linear-gradient(180deg,#bfeebf,var(--green));border-color:var(--green)}
-.badge.tx{color:#fff;background:linear-gradient(180deg,#f0806a,var(--red));border-color:var(--red);box-shadow:0 0 12px var(--red)}
+.badge.tx{color:var(--ink);background:linear-gradient(180deg,var(--amber2),var(--amber));border-color:var(--amber);box-shadow:0 0 12px var(--amber)}
 .gear{width:36px;height:30px;border-radius:8px;border:1px solid var(--blue2);background:#12284a;color:var(--lite);font-size:16px;line-height:1;padding:0}
 main{flex:1 1 auto;min-height:0;width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:7px 10px calc(6px + env(safe-area-inset-bottom))}
 .panel{flex:0 0 auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:10px;padding:6px 8px 8px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
@@ -824,6 +830,10 @@ main{flex:1 1 auto;min-height:0;width:100%;max-width:560px;margin:0 auto;display
 .disp:after{content:"";position:absolute;inset:0;border-radius:9px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 40%)}
 .dtop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font:600 10.5px ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase}
 .dtop .tx{color:var(--red)}
+.dtop .on{color:var(--amber)}
+.disp.txm{box-shadow:inset 0 2px 14px rgba(0,0,0,.95),inset 0 0 0 1px #6b5200,0 0 0 1px #0a1628,0 0 0 2px var(--amber)}
+.disp.txm #rd{color:var(--amber2);text-shadow:0 0 6px rgba(255,198,26,.65),0 0 22px rgba(255,198,26,.4)}
+.disp.txm .du{color:var(--amber2)}
 .dnum{display:flex;justify-content:center;align-items:baseline;gap:.35em;line-height:1}
 #rd{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-variant-numeric:tabular-nums;font-weight:700;color:var(--lite);
  font-size:min(15vw,calc(var(--vh)*8.2),64px);letter-spacing:.06em;text-shadow:0 0 6px rgba(66,165,245,.6),0 0 22px rgba(66,165,245,.4);padding:2px 0 0}
@@ -839,7 +849,7 @@ button.b.sel{background:var(--lite);color:#0a1628;font-weight:700;box-shadow:0 0
 .lab{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font:11px ui-monospace,Consolas,monospace;margin:0 0 4px}
 .lab b{color:var(--text);font-weight:400}
 .meter{height:10px;border-radius:5px;background:#0a1628;border:1px solid var(--line);overflow:hidden;margin-bottom:7px}
-.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue2),var(--lite),var(--red))}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue2),var(--lite),var(--amber))}
 .sl{display:flex;align-items:center;gap:8px;margin-top:7px;color:var(--muted);font:11px ui-monospace,Consolas,monospace}
 .sl span:first-child{width:44px}.sl span:last-child{width:46px;text-align:right;color:var(--text)}
 .sl input{flex:1}
@@ -848,7 +858,8 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
  background:radial-gradient(circle at 50% 30%,#2a78c8,#143a6e 70%);color:var(--text);font-weight:700;font-size:clamp(24px,8vw,42px);letter-spacing:.2em;
  box-shadow:0 6px 0 #0d3b73,0 12px 24px rgba(0,0,0,.6);touch-action:none;-webkit-appearance:none;margin-bottom:6px}
 #key small{display:block;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-top:6px;font-weight:400}
-#key.on{transform:translateY(5px);box-shadow:0 1px 0 #0d3b73,0 0 36px rgba(224,96,74,.75);background:radial-gradient(circle at 50% 30%,#a8402e,#5c1d12 75%);color:#fff;border-color:#f0806a}
+#key.on{transform:translateY(5px);box-shadow:0 1px 0 #7a5600,0 0 36px rgba(255,198,26,.7);background:radial-gradient(circle at 50% 30%,var(--amber2),var(--amber3) 72%,#9a6c00);color:var(--ink);border-color:var(--amber2)}
+#key.on small{color:#4a3600}
 #key.off{opacity:.45}
 .foot{flex:0 0 auto;color:var(--muted);font:10.5px ui-monospace,Consolas,monospace;text-align:center;line-height:1.45}
 .foot b{color:var(--red)}
@@ -869,14 +880,14 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
  <div class="sl"><span>TX LO</span><input type="range" id="dtx" min="0" max="3" step="1" value="3" aria-label="Transmit LO drive level"><span id="dtv">40 mA</span></div>
  <div class="sl"><span>RX LO</span><input type="range" id="drx" min="0" max="3" step="1" value="0" aria-label="Receive LO drive level"><span id="drv">5 mA</span></div>
  <p style="margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace">LO drive: TX LO at full gives the most power; turn it down one step if the output gets dirty. RX LO as low as possible keeps the LO from leaking out of the antenna; raise it only if the receiver goes weak.</p>
- <p style="margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace">The four channels use dividers with tiny denominators, so the carrier is clean. The receiver LO is chosen so the beat tone lands within 25&nbsp;Hz of the tone set here; the sidetone and CW filter use the exact tone.</p>
+ <p style="margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace">The four channels are the classic 40&nbsp;m crystal CW frequencies 7.023, 7.030, 7.055 and 7.114&nbsp;MHz. TX sits on the channel and the receiver LO is set one tone below it, so you hear stations on the channel frequency. The beat tone lands within a few Hz of the tone set here; the sidetone and CW filter use the exact tone.</p>
   <button class="b" id="close">CLOSE</button></div></div>
 <div class="rail"><div class="in"><div class="brand">VU3GAO 40m_QRP_Wifi_Pixie<small>WIFI CW TRANSCEIVER</small></div><span class="badge" id="bd">OFFLINE</span><button class="gear" id="set" aria-label="Settings">&#9881;</button></div></div>
 <main>
   <div class="panel">
   <div class="disp" role="status" aria-live="polite">
-   <div class="dtop"><span id="dch">CHANNEL 4</span><span id="tn">CW &middot; 709 Hz</span></div>
-   <div class="dnum"><span id="rd">7.032</span><span class="du">MHz</span></div>
+   <div class="dtop"><span id="dch">CH 2</span><span id="tn">CW &middot; 711 Hz</span></div>
+   <div class="dnum"><span id="rd">7.030</span><span class="du">MHz</span></div>
   </div>
   <div class="row r4" id="chs" role="group" aria-label="TX channel"></div>
  </div>
@@ -895,19 +906,20 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
 var $=function(i){return document.getElementById(i)};
 function setVh(){document.documentElement.style.setProperty('--vh',(window.innerHeight/100)+'px')}
 setVh();window.addEventListener('resize',setVh);window.addEventListener('orientationchange',function(){setTimeout(setVh,250)});
-var st={ch:3,f:7032967,lo:0,tn:700,tx:0,ks:0,off:700,nar:0,agc:1,nb:1,gdb:40,dtx:3,drx:0,txok:1,clip:0,chs:[]},pendT={},chN=0;
+var st={ch:1,f:7030002,lo:0,tn:700,tx:0,ks:0,off:700,nar:0,agc:1,nb:1,gdb:40,dtx:3,drx:0,txok:1,clip:0,chs:[]},pendT={},chN=0;
 var ws=null,ctx=null,gOut=null,gRx=null,side=null,sg=null,vol=.8,keyDown=false,hb=null;
 // jitter buffer: 8 kHz ring, adaptive target (starts at 100 ms, grows after an underrun, relaxes slowly)
 var M=32767,ring=new Float32Array(M+1),wr=0,rp=0,playing=false,BASE=800,target=BASE,fillAvg=0,fade=1,lastSeq=-1,peak=0,lastFrameT=0,nextT=0,lastV=0,LEAD=.06;
+var CHN=['QRP CALL','QRP CALL','SKCC','ELMER'];
 function fmt(f){return (f/1e6).toFixed(3)}               // MHz to 1 kHz, e.g. 7.024
 function buildCh(){if(st.chs.length===chN)return;chN=st.chs.length;var g=$('chs');g.innerHTML='';
  st.chs.forEach(function(c,i){var b=document.createElement('button');b.className='b ch';b.id='c'+i;
-  b.innerHTML='<small>CH '+(i+1)+'</small><b>'+fmt(c[0])+'</b>';b.setAttribute('aria-label','Channel '+(i+1)+', '+fmt(c[0])+' megahertz');
+  b.innerHTML='<small>'+(CHN[i]||'CH '+(i+1))+'</small><b>'+fmt(c[0])+'</b>';b.setAttribute('aria-label','Channel '+(i+1)+', '+fmt(c[0])+' megahertz');
   b.onclick=function(){if(st.tx)return;setLocal('ch',i);if(st.chs[i])setLocal('f',st.chs[i][0]);send('H'+i)};g.appendChild(b)})}
 function online(){return ws&&ws.readyState===1}
-function draw(){buildCh();$('rd').textContent=fmt(st.f);$('dch').textContent='CHANNEL '+(st.ch+1);
+function draw(){buildCh();$('rd').textContent=fmt(st.f);$('dch').textContent='CH '+(st.ch+1)+' \u00b7 '+(CHN[st.ch]||'');
  for(var i=0;i<chN;i++)$('c'+i).classList.toggle('sel',st.ch===i);
- var tn=$('tn');tn.className=st.txok?'':'tx';tn.textContent=st.txok?'CW \u00b7 '+st.tn+' Hz':'TX inhibited';
+ var tn=$('tn');tn.className=st.txok?(st.tx?'on':''):'tx';$('rd').parentNode.parentNode.classList.toggle('txm',!!st.tx&&!!st.txok);tn.textContent=st.txok?'CW \u00b7 '+st.tn+' Hz':'TX inhibited';
  $('bA').classList.toggle('sel',!!st.agc);$('bN').classList.toggle('sel',!!st.nar);$('bB').classList.toggle('sel',!!st.nb);
  $('mg').style.display=st.agc?'none':'flex';
  var b=$('bd'),on=online();b.className='badge '+(!on?'':st.tx?'tx':'rx');b.textContent=!on?'OFFLINE':st.tx?'TX':'RX';
