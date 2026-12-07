@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="USB-C powered one-transistor 40m QRP CW transceiver on an ESP32-C3 Super Mini: product detector and PA in one bipolar with a 1:4 bifilar output transformer, a single BC549C audio stage, software 2 kHz audio filtering and click removal, live audio streamed to a phone over WiFi with a big CW key and fast break-in.">
 <meta name="twitter:image" content="https://vu3gao.github.io/images/thumbs/qrppixie.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://vu3gao.github.io/qrppixie.html#article","headline":"40m QRP WiFi Pixie: One-Transistor CW Transceiver with ESP32-C3","description":"USB-C powered one-transistor 40m QRP CW transceiver on an ESP32-C3 Super Mini: product detector and PA in one bipolar with a 1:4 bifilar output transformer, a single BC549C audio stage, software 2 kHz audio filtering and click removal, live audio streamed to a phone over WiFi with a big CW key and fast break-in.","url":"https://vu3gao.github.io/qrppixie.html","mainEntityOfPage":"https://vu3gao.github.io/qrppixie.html","image":"https://vu3gao.github.io/images/thumbs/qrppixie.png","inLanguage":"en","author":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"publisher":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"dateModified":"2026-12-05","isPartOf":{"@id":"https://vu3gao.github.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://vu3gao.github.io/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://vu3gao.github.io/#projects"},{"@type":"ListItem","position":3,"name":"40m QRP WiFi Pixie","item":"https://vu3gao.github.io/qrppixie.html"}]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://vu3gao.github.io/qrppixie.html#article","headline":"40m QRP WiFi Pixie: One-Transistor CW Transceiver with ESP32-C3","description":"USB-C powered one-transistor 40m QRP CW transceiver on an ESP32-C3 Super Mini: product detector and PA in one bipolar with a 1:4 bifilar output transformer, a single BC549C audio stage, software 2 kHz audio filtering and click removal, live audio streamed to a phone over WiFi with a big CW key and fast break-in.","url":"https://vu3gao.github.io/qrppixie.html","mainEntityOfPage":"https://vu3gao.github.io/qrppixie.html","image":"https://vu3gao.github.io/images/thumbs/qrppixie.png","inLanguage":"en","author":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"publisher":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"dateModified":"2026-12-07","isPartOf":{"@id":"https://vu3gao.github.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://vu3gao.github.io/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://vu3gao.github.io/#projects"},{"@type":"ListItem","position":3,"name":"40m QRP WiFi Pixie","item":"https://vu3gao.github.io/qrppixie.html"}]}]}
 </script>
 <!-- /seo -->
 <meta name="theme-color" content="#120e0a">
@@ -213,7 +213,7 @@ footer a.mail{display:inline-block; margin-top:8px}
     <header class="article-hero">
       <div class="badge">ESP32-C3 &middot; Arduino Project</div>
       <h1>VU3GAO 40m_QRP_Wifi_Pixie</h1>
-      <div class="meta"><span><strong>Author:</strong> Nitin William</span><span><strong>Board:</strong> ESP32-C3 Super Mini</span><span><strong>Supply:</strong> USB-C, 5 V only</span><span><strong>Band:</strong> 40m CW, 4 fixed channels 7.007&ndash;7.033 MHz</span><span><strong>Firmware:</strong> Arduino-ESP32, single .ino</span><span><strong>Status:</strong> first cut</span></div>
+      <div class="meta"><span><strong>Author:</strong> Nitin William</span><span><strong>Board:</strong> ESP32-C3 Super Mini</span><span><strong>Supply:</strong> USB-C, 5 V only</span><span><strong>Band:</strong> 40m CW, 4 crystal channels 7.023, 7.030, 7.055, 7.114 MHz</span><span><strong>Firmware:</strong> Arduino-ESP32, single .ino</span><span><strong>Status:</strong> first cut</span></div>
     </header>
     <div class="content">
 
@@ -232,7 +232,7 @@ footer a.mail{display:inline-block; margin-top:8px}
   <div class="spec-card"><div class="label">Audio transistor</div><div class="value">1 &times; BC549C, 5 parts</div></div>
   <div class="spec-card"><div class="label">Output transformer</div><div class="value">T1, FT37-43, bifilar, 1:4</div></div>
   <div class="spec-card"><div class="label">Output filter inductor</div><div class="value">L1, 1&nbsp;&micro;H on a T37-2 (red) toroid</div></div>
-  <div class="spec-card"><div class="label">Channels (TX)</div><div class="value">7.007 299 / 7.017 544 / 7.024 390 / 7.032 967 MHz</div></div>
+  <div class="spec-card"><div class="label">Channels (TX)</div><div class="value">7.023 / 7.030 / 7.055 / 7.114 MHz (classic 40m crystal frequencies)</div></div>
   <div class="spec-card"><div class="label">TX power (expected)</div><div class="value">0.2&ndash;0.4 W at 5 V</div></div>
   <div class="spec-card"><div class="label">Analog RX gain</div><div class="value">about 47 dB (detector ~10, audio stage ~37)</div></div>
   <div class="spec-card"><div class="label">LO drive (TX / RX)</div><div class="value">40 mA / 5 mA, set from the phone</div></div>
@@ -664,7 +664,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <tr><td>Without C3</td><td>0 dB</td><td>&minus;9 to &minus;10 dB</td><td>&minus;21 dB</td><td>&minus;29 dB</td></tr>
 <tr><td><strong>With C3 = 130 pF</strong></td><td>&minus;0.1 to &minus;0.3 dB</td><td><strong>&minus;38 to &minus;58 dB</strong></td><td>&minus;23 dB</td><td>&minus;23 dB</td></tr>
 </table></div>
-<p>Without C3 the second harmonic is only about 9&nbsp;dB down, so C3 is not optional. 130&nbsp;pF puts the notch at 13.96&nbsp;MHz, just under the second harmonic of the four channels, and gives 50&ndash;55&nbsp;dB there. The notch is sharp, though. With 5&nbsp;% parts the second harmonic can end up anywhere between about &minus;33 and &minus;59&nbsp;dB, so tune the notch on a NanoVNA by squeezing or spreading the turns of L1. The third harmonic is only about 23&nbsp;dB down, and the filter does almost nothing about the divider spurs (see the notes at the end).</p>
+<p>Without C3 the second harmonic is only about 9&nbsp;dB down, so C3 is not optional. 130&nbsp;pF puts the notch at 13.96&nbsp;MHz, just under the second harmonics of the four channels (14.046 to 14.228&nbsp;MHz), and gives 50&ndash;55&nbsp;dB there. The notch is sharp, though. With 5&nbsp;% parts the second harmonic can end up anywhere between about &minus;33 and &minus;59&nbsp;dB, so tune the notch on a NanoVNA by squeezing or spreading the turns of L1. The third harmonic is only about 23&nbsp;dB down, and the filter does almost nothing about the divider spurs (see the notes at the end).</p>
 
 <h3>The receive audio stage</h3>
 <p>Q4 is a BC549C common-emitter stage. It provides the gain and sets the DC level for the ADC, and because its collector can&rsquo;t rise above 3.3&nbsp;V, it also protects the ADC pin. The bias comes from R<sub>f</sub>, which runs from the collector to the base, so the collector settles near 0.75&nbsp;V whatever the transistor&rsquo;s gain. R<sub>c</sub> and C<sub>lp</sub> make a 3.4&nbsp;kHz low-pass that works as the anti-alias filter. I run it from the ESP32&rsquo;s 3.3&nbsp;V rather than the 5&nbsp;V, because the 5&nbsp;V line carries the PA current pulses.</p>
@@ -685,25 +685,25 @@ footer a.mail{display:inline-block; margin-top:8px}
 </ul>
 <p>Digital gain is free, but it can&rsquo;t pull a signal out of the ADC&rsquo;s own noise. With about 47&nbsp;dB of analog gain I expect the ADC to set the limit, roughly &minus;100 to &minus;108&nbsp;dBm in a 2&nbsp;kHz bandwidth, and 10&ndash;15&nbsp;dB better with the CW filter. That is fine for medium and strong stations. If you want more sensitivity, the first thing to add is a second BC549C stage (the same five parts again, another 35&nbsp;dB) in front of the ADC.</p>
 
-<h3>Frequency: four fixed channels</h3>
-<p>The LO comes from the ESP32-C3&rsquo;s I2S clock divider: 160&nbsp;MHz divided by (N + b/a). The firmware writes the divider registers directly, so it can jump between transmit and receive in a few microseconds. The catch is that a fractional divider is not a clean clock. Its edges move in 6.25&nbsp;ns steps, and that puts spurs around the carrier at multiples of f/a. Tuning in small steps would need a large denominator <em>a</em>, which would put the spurs only about 27&nbsp;kHz from the carrier. Instead, I use four fixed channels with small denominators, which keeps the nearest spurs 0.8&ndash;1.8&nbsp;MHz away.</p>
+<h3>Frequency: four crystal channels</h3>
+<p>The LO comes from the ESP32-C3&rsquo;s I2S clock divider: 160&nbsp;MHz divided by (N + b/a). The firmware writes the divider registers directly, so it can jump between transmit and receive in a few microseconds. The catch is that a fractional divider is not a clean clock. Its edges move in 6.25&nbsp;ns steps, and that puts spurs around the carrier at multiples of f/a. The old Pixie and Rockmite rigs were crystal controlled, so I chose the four 40m crystal frequencies that were used most in CW. They are 7.023&nbsp;MHz and 7.030&nbsp;MHz (QRP calling frequencies), 7.055&nbsp;MHz (a straight-key calling frequency) and 7.114&nbsp;MHz (a beginner / Elmer CW frequency). For each one the firmware uses the divider, with a denominator up to 511 (the limit of the 9-bit registers), that lands closest to the frequency:</p>
 <div class="table-wrap"><table>
-<tr><th>Channel</th><th>TX frequency</th><th>Divider</th><th>Nearest spurs</th></tr>
-<tr><td>1</td><td>7.007&nbsp;299&nbsp;MHz</td><td>22 + 5/6</td><td>&plusmn;1.17 MHz</td></tr>
-<tr><td>2</td><td>7.017&nbsp;544&nbsp;MHz</td><td>22 + 4/5</td><td>&plusmn;1.40 MHz</td></tr>
-<tr><td>3</td><td>7.024&nbsp;390&nbsp;MHz</td><td>22 + 7/9</td><td>&plusmn;0.78 MHz</td></tr>
-<tr><td>4</td><td>7.032&nbsp;967&nbsp;MHz</td><td>22 + 3/4</td><td>&plusmn;1.76 MHz (QRP calling area)</td></tr>
+<tr><th>Channel</th><th>Frequency</th><th>Divider</th><th>Real TX frequency</th><th>Error</th><th>Spurs every</th></tr>
+<tr><td>1</td><td>7.023&nbsp;MHz</td><td>22 + 212/271</td><td>7.022&nbsp;999.7&nbsp;MHz</td><td>&minus;0.3 Hz</td><td>26 kHz</td></tr>
+<tr><td>2</td><td>7.030&nbsp;MHz</td><td>22 + 376/495</td><td>7.030&nbsp;001.8&nbsp;MHz</td><td>+1.8 Hz</td><td>14 kHz</td></tr>
+<tr><td>3</td><td>7.055&nbsp;MHz</td><td>22 + 129/190</td><td>7.055&nbsp;001.2&nbsp;MHz</td><td>+1.2 Hz</td><td>37 kHz</td></tr>
+<tr><td>4</td><td>7.114&nbsp;MHz</td><td>22 + 188/383</td><td>7.114&nbsp;000.5&nbsp;MHz</td><td>+0.5 Hz</td><td>19 kHz</td></tr>
 </table></div>
-<p>All four are in the CW part of 40m, and you can change them in the <code>CHANNELS[]</code> table at the top of the sketch. Like a Pixie, the receive LO sits one tone below the transmit frequency (700&nbsp;Hz by default), so a station on your channel is heard as a beat note, and you answer exactly on its frequency. The ESP32 crystal is probably off by 70&ndash;140&nbsp;Hz at 7&nbsp;MHz, but transmit and receive move together, so the tone doesn&rsquo;t change and there is nothing to calibrate.</p>
-<p>The receive LO is the divider with the smallest denominator whose beat tone lands within 25&nbsp;Hz of the tone you set. With the default of 700&nbsp;Hz, this gives the tones below. The CW filter and the sidetone use the exact tone, so zero-beating is exact:</p>
+<p>All four are in the CW part of 40m, and you can change them in the <code>CHANNELS[]</code> table at the top of the sketch (frequency in Hz plus its divider). Every channel is within 2&nbsp;Hz of its crystal frequency. That is far better than the ESP32 crystal itself, which is probably off by 70&ndash;140&nbsp;Hz at 7&nbsp;MHz, but transmit and receive move together, so there is nothing to calibrate. The price is that the spurs are now much closer to the carrier than with the old small denominators (about 14&ndash;37&nbsp;kHz instead of 0.8&ndash;1.8&nbsp;MHz).</p>
+<p>Like a Pixie, the receive LO sits one tone below the channel frequency (700&nbsp;Hz by default), so a station on the channel is heard as a beat note and you answer exactly on its frequency. The firmware computes the receive LO from the channel frequency minus the tone, not from the real transmit frequency, so the received pitch does not inherit the transmit error. The receive LO is the divider with the smallest denominator that lands within 1&nbsp;Hz of that frequency, or else the closest one. With the default of 700&nbsp;Hz this gives the tones below. The CW filter and the sidetone use the exact tone of a station on the channel:</p>
 <div class="table-wrap"><table>
-<tr><th>Channel</th><th>RX LO divider</th><th>Beat tone</th><th>RX LO spurs every</th></tr>
-<tr><td>1</td><td>22 + 61/73</td><td>701 Hz</td><td>96 kHz</td></tr>
-<tr><td>2</td><td>22 + 69/86</td><td>716 Hz</td><td>82 kHz</td></tr>
-<tr><td>3</td><td>22 + 39/50</td><td>685 Hz</td><td>141 kHz</td></tr>
-<tr><td>4</td><td>22 + 82/109</td><td>709 Hz</td><td>65 kHz</td></tr>
+<tr><th>Channel</th><th>RX LO divider</th><th>Tone of a station on the channel</th><th>RX LO spurs every</th></tr>
+<tr><td>1 &ndash; 7.023</td><td>22 + 193/246</td><td>698.5 Hz</td><td>28 kHz</td></tr>
+<tr><td>2 &ndash; 7.030</td><td>22 + 16/21</td><td>711 Hz</td><td>335 kHz</td></tr>
+<tr><td>3 &ndash; 7.055</td><td>22 + 250/367</td><td>699.2 Hz</td><td>19 kHz</td></tr>
+<tr><td>4 &ndash; 7.114</td><td>22 + 178/361</td><td>699.5 Hz</td><td>20 kHz</td></tr>
 </table></div>
-<p>These denominators are much bigger than the transmit ones, so the receive LO has spurs every 65&ndash;141&nbsp;kHz. In receive, they can mix with a strong station that far away and produce a weak spurious response. On transmit this doesn&rsquo;t matter, because the transmit LO is always one of the clean channel dividers.</p>
+<p>Channel 2 is the odd one out: no divider is closer than 11&nbsp;Hz to 7.030&nbsp;MHz minus 700&nbsp;Hz, so the tone is 711&nbsp;Hz there. Move the <strong>TONE</strong> setting a little if you want it nearer, because the firmware searches again for each tone. The receive LO has spurs every 19&ndash;335&nbsp;kHz. In receive, they can mix with a strong station that far away and produce a weak spurious response. On transmit this doesn&rsquo;t matter as long as the transmit spurs are filtered (see the notes at the end).</p>
 
 <h3>What the firmware does with the audio</h3>
 <p>Everything is fixed point, because the C3 has no FPU. The chain is:</p>
@@ -762,7 +762,13 @@ footer a.mail{display:inline-block; margin-top:8px}
 
 <h2>Things to watch</h2>
 <div class="callout-box danger"><div class="callout-title">Transmitter purity</div>
-<p>The divider spurs are still there, 0.8&ndash;1.8&nbsp;MHz either side of the carrier, and the pi filter removes less than 4&nbsp;dB of them. Before this goes anywhere near an antenna, check the output, including the harmonics, with a spectrum analyser or a good receiver, and only transmit within your licence. The real fixes are a crystal or Si5351 oscillator, or a 7&nbsp;MHz band-pass filter before the antenna.</p></div>
+<p>The divider spurs are still there, and with the crystal-frequency channels they are close to the carrier (every 14&ndash;37&nbsp;kHz), so the pi filter removes almost none of them. Before this goes anywhere near an antenna, check the output, including the harmonics, with a spectrum analyser or a good receiver, and only transmit within your licence. The real fixes are a crystal or Si5351 oscillator, or a 7&nbsp;MHz band-pass filter before the antenna.</p></div>
+<div class="callout-box warning"><div class="callout-title">Design review (7 December 2026)</div>
+<p><strong>Harmonics.</strong> The pi filter leaves the third harmonic only about 23&nbsp;dB down. That is not enough for an antenna. Add a second low-pass section (a 5-element 7.3&nbsp;MHz filter) and tune the C3 notch to about 14.1&nbsp;MHz, since the second harmonics now span 14.046&ndash;14.228&nbsp;MHz.</p>
+<p><strong>Close-in spurs.</strong> The four crystal-frequency dividers have big denominators, so spurs sit 14&ndash;37&nbsp;kHz either side of the carrier, inside the CW band. No filter can remove them. Measure them with a second receiver or an analyser before you go on the air; if they are strong, use a smaller denominator (a few hundred Hz off the channel) or a Si5351.</p>
+<p><strong>LO pin current.</strong> TX&nbsp;LO at 40&nbsp;mA is the maximum the ESP32-C3 pad allows. If the power barely changes at 20&nbsp;mA, stay at 20&nbsp;mA.</p>
+<p><strong>Audio bandwidth.</strong> The 100&nbsp;nF RF bypass at node A forms a low-pass of about 1.5&nbsp;kHz with R<sub>L</sub> (1&nbsp;k&Omega;). It costs about 1&nbsp;dB at 700&nbsp;Hz and is needed to hold the PA return at 7&nbsp;MHz, so I left it.</p>
+<p><strong>Keying.</strong> The PA is keyed hard in one step, so listen for clicks on a second receiver. Not checked on the bench: the transmit power, the real spur levels and the key-click shape.</p></div>
 <div class="callout-box danger"><div class="callout-title">A little carrier leaks out in receive</div>
 <p>The PA is always powered, so the LO is always on Q1&rsquo;s base. With R<sub>e</sub> = 1&nbsp;k&Omega; I estimate about 10&nbsp;&micro;W (&minus;20&nbsp;dBm) reaching the antenna, 700&nbsp;Hz below your frequency, the whole time you are listening. Keep RX&nbsp;LO at the lowest setting that still gives full receive strength. Raising R<sub>e</sub> to 2.2&nbsp;k&Omega; also helps, at some cost in detector gain. Check it with a second receiver.</p></div>
 <div class="callout-box warning"><div class="callout-title">USB supply</div>
@@ -811,10 +817,13 @@ footer a.mail{display:inline-block; margin-top:8px}
     HARDWARE PROFILE  pins, band limits, ADC input range        (section 1)
     LO ENGINE         7 MHz LO / carrier from the I2S clock       (section 4)
                       divider: loCompute(), loApply(), loSetDrive()
-                      TX uses 4 fixed CHANNELS whose divider 22 + b/a
-                      has a tiny denominator (clean carrier, spurs
-                      &gt;= 780 kHz away); the RX LO is the smallest-
-                      denominator divider giving the wanted beat tone
+                      TX uses 4 fixed CHANNELS = the classic 40 m crystal
+                      CW frequencies 7.023 / 7.030 / 7.055 / 7.114 MHz;
+                      each has the divider 22 + b/a (a &lt;= 511) closest
+                      to it (error &lt;= 2 Hz).  The RX LO is the divider
+                      closest to channel - 700 Hz, so a station on the
+                      channel is heard at 700 Hz (+-1..2 Hz; 7.030 MHz
+                      about 711 Hz, the nearest divider available).
     RX DSP ENGINE     rxDesign(), rxReset(), rxSample()           (section 5)
                       16 kHz in -&gt; 8 kHz audio out:
                       DC removal -&gt; de-spike -&gt; noise blanker (look-ahead)
@@ -869,24 +878,27 @@ footer a.mail{display:inline-block; margin-top:8px}
 #define TX_MIN_HZ          7000000UL            // transmit allowed only inside this (safety check)
 #define TX_MAX_HZ          7200000UL
 #define LO_SRC_HZ          160000000.0          // I2S clock source (PLL_F160M)
-// TX channels: MCLK = 160 MHz / (N + b/a).  Small denominators = clean carrier.
-struct Channel { uint8_t n, b, a; };
+// Channels = the classic 40 m crystal CW frequencies.  MCLK = 160 MHz / (N + b/a); the
+// divider (a &lt;= 511, the 9-bit hardware limit) is the closest one to the channel
+// frequency, so TX is within 2 Hz of it.  The RX LO is computed from the NOMINAL channel
+// frequency minus the tone offset, so a station on the channel is heard at the set tone.
+struct Channel { uint8_t n; uint16_t b, a; uint32_t hz; };
 static const Channel CHANNELS[] = {
-  {22, 5, 6},                                   // 7.007 299 MHz   spurs every 1.17 MHz
-  {22, 4, 5},                                   // 7.017 544 MHz   spurs every 1.40 MHz
-  {22, 7, 9},                                   // 7.024 390 MHz   spurs every 0.78 MHz
-  {22, 3, 4},                                   // 7.032 967 MHz   spurs every 1.76 MHz (QRP calling area)
+  {22, 212, 271, 7023000},                      // 7.022 999 7 MHz (-0.3 Hz)  QRP CW calling frequency
+  {22, 376, 495, 7030000},                      // 7.030 001 8 MHz (+1.8 Hz)  QRP CW calling frequency
+  {22, 129, 190, 7055000},                      // 7.055 001 2 MHz (+1.2 Hz)  SKCC straight-key calling
+  {22, 188, 383, 7114000},                      // 7.114 000 5 MHz (+0.5 Hz)  beginner / Elmer CW
 };
 #define NUM_CH             (int)(sizeof(CHANNELS) / sizeof(CHANNELS[0]))
-#define DEFAULT_CH         3
+#define DEFAULT_CH         1                    // 7.030 MHz
 #define DEFAULT_OFFSET_HZ  700                  // wanted RX tone = sidetone pitch
 // LO pin drive strength, ESP32-C3 pad levels 0..3 (about 5 / 10 / 20 / 40 mA).
 // TX: strong drive for full PA output.  RX: weakest drive that still switches the
 // mixer, so less LO leaks to the antenna.  Both are set in the web settings.
 #define DEFAULT_TX_DRIVE   3
 #define DEFAULT_RX_DRIVE   0
-#define TONE_TOL_HZ        25                   // RX LO: smallest denominator within this of the wanted tone
-#define LO_A_MAX           256                  // max fractional denominator for the RX LO search
+#define TONE_TOL_HZ        1                    // RX LO: first divider within this of the wanted frequency (else the closest)
+#define LO_A_MAX           511                  // max fractional denominator for the RX LO search
 
 // ============================================================ 2. TIMING =====
 #define RX_HANG_MS         12                   // key up -&gt; receiver audio back
@@ -930,7 +942,8 @@ struct Settings {
 } S;
 
 static volatile bool     g_keyWeb = false, g_keyPhys = false, g_tx = false, g_txLock = false;
-static volatile bool     g_rxMute = true, g_retune = true, g_clip = false;
+static volatile bool     g_rxMute = true, g_retune = true;
+static volatile uint32_t g_clipN = 0, g_smpN = 0;   // ADC samples at a rail / all samples since the last status
 static volatile uint8_t  g_ks = 0;              // key source: 0 none, 1 web, 2 straight key
 static volatile uint32_t g_keyStamp = 0, g_unmuteAt = 0;
 static volatile uint32_t g_dspSeq = 1;          // bump -&gt; DSP redesigns its filters
@@ -1027,12 +1040,12 @@ static void loInit() {
   loSetDrive(false);
 }
 
-static void loRetune() {                        // TX = fixed channel; RX LO one tone below it
+static void loRetune() {                        // TX = channel carrier; RX LO = channel - tone offset
   const Channel &amp;c = CHANNELS[S.ch];
   loTx.n = c.n; loTx.b = c.b; loTx.a = c.a; loTx.hz = loHz(c.n, c.b, c.a);
-  loCompute(loTx.hz - S.offset, loRx, TONE_TOL_HZ);
-  const int32_t tone = (int32_t)lrint(loTx.hz - loRx.hz);
-  if (tone != g_toneHz) { g_toneHz = tone; g_dspSeq = g_dspSeq + 1; }   // CW filter follows the real tone
+  loCompute((double)c.hz - S.offset, loRx, TONE_TOL_HZ);
+  const int32_t tone = (int32_t)lrint((double)c.hz - loRx.hz);   // pitch of a station exactly on the channel
+  if (tone != g_toneHz) { g_toneHz = tone; g_dspSeq = g_dspSeq + 1; }   // CW filter + sidetone follow it
 }
 
 // ======================================================= 5. RX DSP ENGINE ===
@@ -1244,7 +1257,8 @@ static void audioTask(void *) {
       any = true;
       for (uint32_t i = 0; i + sizeof(adc_digi_output_data_t) &lt;= len; i += sizeof(adc_digi_output_data_t)) {
         const uint32_t s = ((adc_digi_output_data_t *)&amp;buf[i])-&gt;type2.data;
-        if (s &lt; ADC_CLIP_LO || s &gt; ADC_CLIP_HI) g_clip = true;
+        g_smpN = g_smpN + 1;
+        if (s &lt; ADC_CLIP_LO || s &gt; ADC_CLIP_HI) g_clipN = g_clipN + 1;
         acc += s;
         if (++n == ADC_OS) { rxSample((int32_t)(acc * (256 / ADC_OS))); acc = 0; n = 0; }
       }
@@ -1292,12 +1306,20 @@ static bool wsSendTo(int fd, httpd_ws_type_t type, const uint8_t *p, size_t n) {
   return httpd_ws_send_data(g_httpd, fd, &amp;f) == ESP_OK;   // official, thread-safe (runs in the server task)
 }
 
+// 0 = fine, 1 = overload (some samples hit a rail), 2 = input stuck at a rail (floating or
+// grounded pin, no audio stage): nearly every sample is at a rail, which is not an overload
+static int clipState() {
+  const uint32_t c = g_clipN, n = g_smpN;
+  g_clipN = 0; g_smpN = 0;
+  if (c == 0) return 0;
+  return (n &gt; 0 &amp;&amp; c * 10 &gt; n * 9) ? 2 : 1;
+}
+
 static int buildStatus(char *b, size_t sz) {
   const int n = snprintf(b, sz,
     &quot;{\&quot;ch\&quot;:%d,\&quot;f\&quot;:%.0f,\&quot;lo\&quot;:%.0f,\&quot;tn\&quot;:%ld,\&quot;tx\&quot;:%d,\&quot;ks\&quot;:%d,\&quot;off\&quot;:%d,\&quot;nar\&quot;:%d,\&quot;agc\&quot;:%d,\&quot;nb\&quot;:%d,\&quot;gdb\&quot;:%d,\&quot;dtx\&quot;:%d,\&quot;drx\&quot;:%d,\&quot;txok\&quot;:%d,\&quot;clip\&quot;:%d,\&quot;chs\&quot;:[&quot;,
     (int)S.ch, loTx.hz, loRx.hz, (long)g_toneHz, g_tx ? 1 : 0, (int)g_ks, S.offset, S.nar, S.agc, S.nb,
-    S.gdb, (int)S.dtx, (int)S.drx, txAllowed() ? 1 : 0, g_clip ? 1 : 0);
-  g_clip = false;
+    S.gdb, (int)S.dtx, (int)S.drx, txAllowed() ? 1 : 0, clipState());
   int k = n;
   for (int i = 0; i &lt; NUM_CH &amp;&amp; k &lt; (int)sz - 40; i++) {
     const Channel &amp;c = CHANNELS[i];
@@ -1422,7 +1444,7 @@ static void clSeen(int fd) {                    // IDF 6 does not call the handl
 }
 
 // commands (WebSocket text):  K1/K0 key (K1 repeated while held = dead-man)
-//   H&lt;n&gt; TX channel (0..3)   O&lt;Hz&gt; wanted RX tone   A0/A1 AGC   G&lt;dB&gt; manual gain
+//   H&lt;n&gt; TX channel (0..3: 7.023 / 7.030 / 7.055 / 7.114 MHz)   O&lt;Hz&gt; wanted RX tone   A0/A1 AGC   G&lt;dB&gt; manual gain
 //   N0/N1 CW filter   B0/B1 noise blanker   D&lt;0..3&gt; TX LO drive   R&lt;0..3&gt; RX LO drive
 //   S status   P heartbeat
 static void handleCmd(const char *s) {
@@ -1602,7 +1624,7 @@ const char PAGE[] PROGMEM = R&quot;PAGE(&lt;!DOCTYPE html&gt;
 &lt;meta name=&quot;theme-color&quot; content=&quot;#0a1628&quot;&gt;
 &lt;title&gt;VU3GAO 40m_QRP_Wifi_Pixie&lt;/title&gt;
 &lt;style&gt;
-:root{--bg1:#0a1628;--bg2:#12284a;--panel:#12284a;--panel2:#16345f;--line:#244a7c;--blue:#1e88e5;--blue2:#42a5f5;--blue3:#1565c0;--lite:#90caf9;--text:#e6f0ff;--muted:#8fa8cc;--green:#8fd68f;--red:#e0604a;--vh:1vh}
+:root{--bg1:#0a1628;--bg2:#12284a;--panel:#12284a;--panel2:#16345f;--line:#244a7c;--blue:#1e88e5;--blue2:#42a5f5;--blue3:#1565c0;--lite:#90caf9;--text:#e6f0ff;--muted:#8fa8cc;--green:#8fd68f;--red:#e0604a;--amber:#ffc61a;--amber2:#ffe066;--amber3:#e0a800;--ink:#1b1400;--vh:1vh}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{height:calc(var(--vh)*100);display:flex;flex-direction:column;overflow:hidden;color:var(--text);font-family:Georgia,&quot;Palatino Linotype&quot;,serif;
@@ -1615,7 +1637,7 @@ button,#rd{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
 .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em;font-weight:400}
 .badge{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:4px 10px;border-radius:999px;background:#0a1628;border:1px solid var(--line);color:var(--muted)}
 .badge.rx{color:#0a1628;background:linear-gradient(180deg,#bfeebf,var(--green));border-color:var(--green)}
-.badge.tx{color:#fff;background:linear-gradient(180deg,#f0806a,var(--red));border-color:var(--red);box-shadow:0 0 12px var(--red)}
+.badge.tx{color:var(--ink);background:linear-gradient(180deg,var(--amber2),var(--amber));border-color:var(--amber);box-shadow:0 0 12px var(--amber)}
 .gear{width:36px;height:30px;border-radius:8px;border:1px solid var(--blue2);background:#12284a;color:var(--lite);font-size:16px;line-height:1;padding:0}
 main{flex:1 1 auto;min-height:0;width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:7px 10px calc(6px + env(safe-area-inset-bottom))}
 .panel{flex:0 0 auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:10px;padding:6px 8px 8px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
@@ -1624,6 +1646,10 @@ main{flex:1 1 auto;min-height:0;width:100%;max-width:560px;margin:0 auto;display
 .disp:after{content:&quot;&quot;;position:absolute;inset:0;border-radius:9px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 40%)}
 .dtop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font:600 10.5px ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase}
 .dtop .tx{color:var(--red)}
+.dtop .on{color:var(--amber)}
+.disp.txm{box-shadow:inset 0 2px 14px rgba(0,0,0,.95),inset 0 0 0 1px #6b5200,0 0 0 1px #0a1628,0 0 0 2px var(--amber)}
+.disp.txm #rd{color:var(--amber2);text-shadow:0 0 6px rgba(255,198,26,.65),0 0 22px rgba(255,198,26,.4)}
+.disp.txm .du{color:var(--amber2)}
 .dnum{display:flex;justify-content:center;align-items:baseline;gap:.35em;line-height:1}
 #rd{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-variant-numeric:tabular-nums;font-weight:700;color:var(--lite);
  font-size:min(15vw,calc(var(--vh)*8.2),64px);letter-spacing:.06em;text-shadow:0 0 6px rgba(66,165,245,.6),0 0 22px rgba(66,165,245,.4);padding:2px 0 0}
@@ -1639,7 +1665,7 @@ button.b.sel{background:var(--lite);color:#0a1628;font-weight:700;box-shadow:0 0
 .lab{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font:11px ui-monospace,Consolas,monospace;margin:0 0 4px}
 .lab b{color:var(--text);font-weight:400}
 .meter{height:10px;border-radius:5px;background:#0a1628;border:1px solid var(--line);overflow:hidden;margin-bottom:7px}
-.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue2),var(--lite),var(--red))}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue2),var(--lite),var(--amber))}
 .sl{display:flex;align-items:center;gap:8px;margin-top:7px;color:var(--muted);font:11px ui-monospace,Consolas,monospace}
 .sl span:first-child{width:44px}.sl span:last-child{width:46px;text-align:right;color:var(--text)}
 .sl input{flex:1}
@@ -1648,10 +1674,12 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
  background:radial-gradient(circle at 50% 30%,#2a78c8,#143a6e 70%);color:var(--text);font-weight:700;font-size:clamp(24px,8vw,42px);letter-spacing:.2em;
  box-shadow:0 6px 0 #0d3b73,0 12px 24px rgba(0,0,0,.6);touch-action:none;-webkit-appearance:none;margin-bottom:6px}
 #key small{display:block;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-top:6px;font-weight:400}
-#key.on{transform:translateY(5px);box-shadow:0 1px 0 #0d3b73,0 0 36px rgba(224,96,74,.75);background:radial-gradient(circle at 50% 30%,#a8402e,#5c1d12 75%);color:#fff;border-color:#f0806a}
+#key.on{transform:translateY(5px);box-shadow:0 1px 0 #7a5600,0 0 36px rgba(255,198,26,.7);background:radial-gradient(circle at 50% 30%,var(--amber2),var(--amber3) 72%,#9a6c00);color:var(--ink);border-color:var(--amber2)}
+#key.on small{color:#4a3600}
 #key.off{opacity:.45}
 .foot{flex:0 0 auto;color:var(--muted);font:10.5px ui-monospace,Consolas,monospace;text-align:center;line-height:1.45}
 .foot b{color:var(--red)}
+.foot b.w{color:var(--amber)}
 .ov{position:fixed;inset:0;z-index:9;background:rgba(10,22,40,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 .ov h1{margin:0;color:var(--lite);font-size:clamp(18px,6vw,26px);letter-spacing:.03em}
 .ov p{margin:0;color:var(--muted);max-width:330px;font-size:14px;line-height:1.5}
@@ -1669,14 +1697,14 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
  &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;TX LO&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;dtx&quot; min=&quot;0&quot; max=&quot;3&quot; step=&quot;1&quot; value=&quot;3&quot; aria-label=&quot;Transmit LO drive level&quot;&gt;&lt;span id=&quot;dtv&quot;&gt;40 mA&lt;/span&gt;&lt;/div&gt;
  &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;RX LO&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;drx&quot; min=&quot;0&quot; max=&quot;3&quot; step=&quot;1&quot; value=&quot;0&quot; aria-label=&quot;Receive LO drive level&quot;&gt;&lt;span id=&quot;drv&quot;&gt;5 mA&lt;/span&gt;&lt;/div&gt;
  &lt;p style=&quot;margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace&quot;&gt;LO drive: TX LO at full gives the most power; turn it down one step if the output gets dirty. RX LO as low as possible keeps the LO from leaking out of the antenna; raise it only if the receiver goes weak.&lt;/p&gt;
- &lt;p style=&quot;margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace&quot;&gt;The four channels use dividers with tiny denominators, so the carrier is clean. The receiver LO is chosen so the beat tone lands within 25&amp;nbsp;Hz of the tone set here; the sidetone and CW filter use the exact tone.&lt;/p&gt;
+ &lt;p style=&quot;margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace&quot;&gt;The four channels are the classic 40&amp;nbsp;m crystal CW frequencies 7.023, 7.030, 7.055 and 7.114&amp;nbsp;MHz. TX sits on the channel and the receiver LO is set one tone below it, so you hear stations on the channel frequency. The beat tone lands within a few Hz of the tone set here; the sidetone and CW filter use the exact tone.&lt;/p&gt;
   &lt;button class=&quot;b&quot; id=&quot;close&quot;&gt;CLOSE&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;rail&quot;&gt;&lt;div class=&quot;in&quot;&gt;&lt;div class=&quot;brand&quot;&gt;VU3GAO 40m_QRP_Wifi_Pixie&lt;small&gt;WIFI CW TRANSCEIVER&lt;/small&gt;&lt;/div&gt;&lt;span class=&quot;badge&quot; id=&quot;bd&quot;&gt;OFFLINE&lt;/span&gt;&lt;button class=&quot;gear&quot; id=&quot;set&quot; aria-label=&quot;Settings&quot;&gt;&amp;#9881;&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;main&gt;
   &lt;div class=&quot;panel&quot;&gt;
   &lt;div class=&quot;disp&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;
-   &lt;div class=&quot;dtop&quot;&gt;&lt;span id=&quot;dch&quot;&gt;CHANNEL 4&lt;/span&gt;&lt;span id=&quot;tn&quot;&gt;CW &amp;middot; 709 Hz&lt;/span&gt;&lt;/div&gt;
-   &lt;div class=&quot;dnum&quot;&gt;&lt;span id=&quot;rd&quot;&gt;7.032&lt;/span&gt;&lt;span class=&quot;du&quot;&gt;MHz&lt;/span&gt;&lt;/div&gt;
+   &lt;div class=&quot;dtop&quot;&gt;&lt;span id=&quot;dch&quot;&gt;CH 2&lt;/span&gt;&lt;span id=&quot;tn&quot;&gt;CW &amp;middot; 711 Hz&lt;/span&gt;&lt;/div&gt;
+   &lt;div class=&quot;dnum&quot;&gt;&lt;span id=&quot;rd&quot;&gt;7.030&lt;/span&gt;&lt;span class=&quot;du&quot;&gt;MHz&lt;/span&gt;&lt;/div&gt;
   &lt;/div&gt;
   &lt;div class=&quot;row r4&quot; id=&quot;chs&quot; role=&quot;group&quot; aria-label=&quot;TX channel&quot;&gt;&lt;/div&gt;
  &lt;/div&gt;
@@ -1695,19 +1723,20 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
 var $=function(i){return document.getElementById(i)};
 function setVh(){document.documentElement.style.setProperty(&#x27;--vh&#x27;,(window.innerHeight/100)+&#x27;px&#x27;)}
 setVh();window.addEventListener(&#x27;resize&#x27;,setVh);window.addEventListener(&#x27;orientationchange&#x27;,function(){setTimeout(setVh,250)});
-var st={ch:3,f:7032967,lo:0,tn:700,tx:0,ks:0,off:700,nar:0,agc:1,nb:1,gdb:40,dtx:3,drx:0,txok:1,clip:0,chs:[]},pendT={},chN=0;
+var st={ch:1,f:7030002,lo:0,tn:700,tx:0,ks:0,off:700,nar:0,agc:1,nb:1,gdb:40,dtx:3,drx:0,txok:1,clip:0,chs:[]},pendT={},chN=0;
 var ws=null,ctx=null,gOut=null,gRx=null,side=null,sg=null,vol=.8,keyDown=false,hb=null;
 // jitter buffer: 8 kHz ring, adaptive target (starts at 100 ms, grows after an underrun, relaxes slowly)
 var M=32767,ring=new Float32Array(M+1),wr=0,rp=0,playing=false,BASE=800,target=BASE,fillAvg=0,fade=1,lastSeq=-1,peak=0,lastFrameT=0,nextT=0,lastV=0,LEAD=.06;
+var CHN=[&#x27;QRP CALL&#x27;,&#x27;QRP CALL&#x27;,&#x27;SKCC&#x27;,&#x27;ELMER&#x27;];
 function fmt(f){return (f/1e6).toFixed(3)}               // MHz to 1 kHz, e.g. 7.024
 function buildCh(){if(st.chs.length===chN)return;chN=st.chs.length;var g=$(&#x27;chs&#x27;);g.innerHTML=&#x27;&#x27;;
  st.chs.forEach(function(c,i){var b=document.createElement(&#x27;button&#x27;);b.className=&#x27;b ch&#x27;;b.id=&#x27;c&#x27;+i;
-  b.innerHTML=&#x27;&lt;small&gt;CH &#x27;+(i+1)+&#x27;&lt;/small&gt;&lt;b&gt;&#x27;+fmt(c[0])+&#x27;&lt;/b&gt;&#x27;;b.setAttribute(&#x27;aria-label&#x27;,&#x27;Channel &#x27;+(i+1)+&#x27;, &#x27;+fmt(c[0])+&#x27; megahertz&#x27;);
+  b.innerHTML=&#x27;&lt;small&gt;&#x27;+(CHN[i]||&#x27;CH &#x27;+(i+1))+&#x27;&lt;/small&gt;&lt;b&gt;&#x27;+fmt(c[0])+&#x27;&lt;/b&gt;&#x27;;b.setAttribute(&#x27;aria-label&#x27;,&#x27;Channel &#x27;+(i+1)+&#x27;, &#x27;+fmt(c[0])+&#x27; megahertz&#x27;);
   b.onclick=function(){if(st.tx)return;setLocal(&#x27;ch&#x27;,i);if(st.chs[i])setLocal(&#x27;f&#x27;,st.chs[i][0]);send(&#x27;H&#x27;+i)};g.appendChild(b)})}
 function online(){return ws&amp;&amp;ws.readyState===1}
-function draw(){buildCh();$(&#x27;rd&#x27;).textContent=fmt(st.f);$(&#x27;dch&#x27;).textContent=&#x27;CHANNEL &#x27;+(st.ch+1);
+function draw(){buildCh();$(&#x27;rd&#x27;).textContent=fmt(st.f);$(&#x27;dch&#x27;).textContent=&#x27;CH &#x27;+(st.ch+1)+&#x27; \u00b7 &#x27;+(CHN[st.ch]||&#x27;&#x27;);
  for(var i=0;i&lt;chN;i++)$(&#x27;c&#x27;+i).classList.toggle(&#x27;sel&#x27;,st.ch===i);
- var tn=$(&#x27;tn&#x27;);tn.className=st.txok?&#x27;&#x27;:&#x27;tx&#x27;;tn.textContent=st.txok?&#x27;CW \u00b7 &#x27;+st.tn+&#x27; Hz&#x27;:&#x27;TX inhibited&#x27;;
+ var tn=$(&#x27;tn&#x27;);tn.className=st.txok?(st.tx?&#x27;on&#x27;:&#x27;&#x27;):&#x27;tx&#x27;;$(&#x27;rd&#x27;).parentNode.parentNode.classList.toggle(&#x27;txm&#x27;,!!st.tx&amp;&amp;!!st.txok);tn.textContent=st.txok?&#x27;CW \u00b7 &#x27;+st.tn+&#x27; Hz&#x27;:&#x27;TX inhibited&#x27;;
  $(&#x27;bA&#x27;).classList.toggle(&#x27;sel&#x27;,!!st.agc);$(&#x27;bN&#x27;).classList.toggle(&#x27;sel&#x27;,!!st.nar);$(&#x27;bB&#x27;).classList.toggle(&#x27;sel&#x27;,!!st.nb);
  $(&#x27;mg&#x27;).style.display=st.agc?&#x27;none&#x27;:&#x27;flex&#x27;;
  var b=$(&#x27;bd&#x27;),on=online();b.className=&#x27;badge &#x27;+(!on?&#x27;&#x27;:st.tx?&#x27;tx&#x27;:&#x27;rx&#x27;);b.textContent=!on?&#x27;OFFLINE&#x27;:st.tx?&#x27;TX&#x27;:&#x27;RX&#x27;;
@@ -1797,7 +1826,7 @@ setInterval(function(){var now=Date.now(),lab;
  else if(!playing)lab=&#x27;buffering\u2026&#x27;;
  else lab=&#x27;live \u00b7 &#x27;+Math.round(latency()*1000)+&#x27; ms&#x27;;
  $(&#x27;lat&#x27;).textContent=lab;$(&#x27;mt&#x27;).style.width=Math.min(100,peak*100)+&#x27;%&#x27;;
- $(&#x27;ft&#x27;).innerHTML=(st.clip?&#x27;&lt;b&gt;ADC overload \u2013 signal too strong&lt;/b&gt;&lt;br&gt;&#x27;:&#x27;&#x27;)+&#x27;192.168.4.1 \u00b7 73 DE VU3GAO&#x27;;
+ $(&#x27;ft&#x27;).innerHTML=(st.clip===2?&#x27;&lt;b class=&quot;w&quot;&gt;ADC input stuck at a rail \u2013 no audio signal connected&lt;/b&gt;&lt;br&gt;&#x27;:st.clip?&#x27;&lt;b&gt;ADC overload \u2013 signal too strong&lt;/b&gt;&lt;br&gt;&#x27;:&#x27;&#x27;)+&#x27;192.168.4.1 \u00b7 73 DE VU3GAO&#x27;;
  draw()},500);
 draw();conn();
 })();
