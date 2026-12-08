@@ -47,7 +47,7 @@
     "url": "https://vu3gao.github.io/"
    },
    "keywords": "20m loop antenna, Army loop antenna, balanced magnetic loop, QRP antenna, 20 metre antenna, apartment balcony antenna, magnetic loop antenna build, ham radio antenna, VU3GAO",
-   "dateModified": "2026-12-03",
+   "dateModified": "2026-12-07",
    "isPartOf": {
     "@id": "https://vu3gao.github.io/#website"
    }
@@ -211,6 +211,14 @@ tr:last-child td{border-bottom:none}
 .callout-box{background:rgba(143,214,143,.07); border:1px solid rgba(143,214,143,.3); border-left:4px solid var(--green); border-radius:8px; padding:16px 20px; margin:22px 0}
 .callout-box.warning{background:rgba(255,157,46,.09); border-color:rgba(255,157,46,.35); border-left-color:var(--glow)}
 .callout-box.danger{background:rgba(224,96,74,.1); border-color:rgba(224,96,74,.4); border-left-color:var(--red)}
+.callout-box.tip{background:linear-gradient(180deg,rgba(255,198,26,.16),rgba(255,157,46,.07)); border:1px solid rgba(255,198,26,.65); border-left:6px solid #ffc61a; box-shadow:0 0 22px rgba(255,198,26,.18)}
+.callout-box.tip .callout-title{color:#ffe066; font-size:17px}
+tr.hl td{background:rgba(255,198,26,.16); color:#fff3c4; font-weight:600; box-shadow:inset 3px 0 0 #ffc61a}
+tr.cur td{background:rgba(224,96,74,.12)}
+.table-wrap.eff{border:1px solid rgba(255,198,26,.6); box-shadow:0 0 18px rgba(255,198,26,.15)}
+.table-wrap.eff table{min-width:880px; font-size:13.5px}
+.table-wrap.eff td,.table-wrap.eff th{padding:10px 9px}
+.table-wrap.eff th{background:linear-gradient(180deg,#8a6200,#5c4100); color:#fff3c4}
 .callout-title{font-weight:700; color:var(--cream); margin-bottom:6px; font-size:15.5px}
 .callout-box p:last-child{margin-bottom:0}
 .bank-box{background:#0d0a07; border:1px solid var(--line); border-radius:8px; padding:14px 18px; font-size:13.5px; overflow-x:auto; color:var(--green); margin:12px 0 20px}
@@ -666,6 +674,35 @@ footer a.mail{display:inline-block; margin-top:8px}
           <li><strong>RF Exposure Safety:</strong> Even at 5W QRP, high-intensity magnetic and electric near-fields exist around a compact loop during transmission. Maintain a minimum safe distance of <strong>0.5 to 1 meter</strong> between the loop and operators while transmitting, and never touch the loop wire or capacitor plates when keyed down.</li>
         </ul>
       </div>
+      <h2>9. Improving Transmit Efficiency at QRP Level</h2>
+      <div class="callout-box tip">
+        <div class="callout-title">Efficiency note: great receiving loop, poor transmitting loop</div>
+        <p>This loop is a good receiving antenna, but as a transmitter it is very inefficient. Its radiation resistance is only about <strong>0.24 m&Omega;</strong>, against about <strong>0.16 &Omega;</strong> of loss (roughly 0.11 &Omega; in the wire itself and the rest in the rotor contact, solder joints and the C_pad capacitor). That makes the efficiency about <strong>0.15 % (&minus;28 dB)</strong>: with 5 W in, only about <strong>8 mW</strong> is radiated. Radiation resistance grows with the fourth power of the loop diameter, while wire loss grows only with the first power, so efficiency rises roughly with the <strong>cube</strong> of the loop size, and the conductor resistance sets the limit.</p>
+        <p>The improvements below are listed in order, with the <strong>most reuse of the parts you already have</strong> first:</p>
+        <ol>
+          <li><strong>Wire the variable capacitor as a split-stator series pair</strong> (the same way as the AM gang option above), so no rotor contact is in the RF path. This costs nothing and also halves the voltage across each section.</li>
+          <li><strong>Enlarge the loop to a 1.2 m perimeter</strong> (about 38 cm across) using the same 14 SWG wire. It needs about 98 pF, so the existing gang, the 68 pF pad, the 22 pF coupling capacitors and the balun are all reused. Expect about <strong>+7 dB</strong>.</li>
+          <li><strong>Replace the loop wire with 9.5&ndash;12.7 mm (3/8&ndash;1/2 inch) copper tube</strong>, 40&ndash;64 cm across. This is the biggest gain, about <strong>+15 to +21 dB</strong>, and every other part is still reused.</li>
+          <li><strong>Use a low-loss 68 pF pad</strong> (high-Q silver mica or C0G), or drop the pad in the larger loops. The pad carries about a third of the loop current and its ESR can add 10&ndash;40 m&Omega;.</li>
+        </ol>
+        <p><strong>Trade-offs:</strong> a more efficient loop has a higher Q. The 3 dB bandwidth falls to <strong>8&ndash;9 kHz</strong> for the tube loops, so expect to re-tune every 5&ndash;10 kHz and keep the reduction drive. The capacitor voltage also rises (see the table). With the tube loops, limit the power to about <strong>1&ndash;2 W</strong> or use a capacitor with plate gaps over 2 mm, because the 1 mm gang is not enough at 5 W. The 22 pF coupling values will need re-trimming on a NanoVNA.</p>
+        <p><strong>Measure it:</strong> measure the 3 dB bandwidth with a NanoVNA and weak coupling. Q = f / bandwidth, the total loss is R<sub>total</sub> = X<sub>L</sub> / Q, and the efficiency is R<sub>r</sub> / R<sub>total</sub>.</p>
+      </div>
+
+      <div class="table-wrap eff">
+        <table>
+          <thead>
+            <tr><th>Loop</th><th>Size / perimeter</th><th>L</th><th>Resonating C</th><th>Rr</th><th>R<sub>total</sub></th><th>Efficiency</th><th>Radiated at 5 W</th><th>Peak V at 5 W</th><th>3 dB bandwidth</th></tr>
+          </thead>
+          <tbody>
+            <tr class="cur"><td>Current: 14 SWG wire</td><td>22 cm / 0.70 m</td><td>0.67 &mu;H</td><td>188 pF</td><td>0.24 m&Omega;</td><td>about 0.16 &Omega;</td><td>0.15 % (&minus;28 dB)</td><td>about 8 mW</td><td>475 V</td><td>about 38 kHz</td></tr>
+            <tr class="hl"><td>A: 14 SWG wire, larger</td><td>38 cm / 1.20 m</td><td>1.28 &mu;H</td><td>98 pF</td><td>2.1 m&Omega;</td><td>about 0.24 &Omega;</td><td>about 0.9 % (&minus;20.5 dB)</td><td>about 45 mW</td><td>about 750 V</td><td>about 28 kHz</td></tr>
+            <tr class="hl"><td>B: 9.5 mm copper tube</td><td>40 cm / 1.26 m</td><td>0.96 &mu;H</td><td>131 pF</td><td>2.5 m&Omega;</td><td>about 56 m&Omega;</td><td>about 4.4 % (&minus;13.5 dB)</td><td>about 220 mW</td><td>about 1150 V</td><td>about 9 kHz</td></tr>
+            <tr class="hl"><td>C: 12.7 mm copper tube</td><td>64 cm / 2.01 m</td><td>1.61 &mu;H</td><td>78 pF</td><td>16 m&Omega;</td><td>about 78 m&Omega;</td><td>about 21 % (&minus;6.8 dB)</td><td>about 1 W</td><td>about 1630 V</td><td>about 8 kHz</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="diagram-caption">Table: calculated estimates at 14.2 MHz for a single-turn copper loop with skin-effect loss. The &ldquo;other losses&rdquo; figures are assumptions (about 50 m&Omega; today, 12&ndash;30 m&Omega; after the changes above). These are not measurements, so check yours with the bandwidth method above.</p>
     </div>
   </article>
   <div class="pager"><span></span><a class="btn ghost" href="index.html#projects">Index</a><a class="btn" href="el84.html">Single Tube EL84 CW/AM Transmitter &rarr;</a></div>
