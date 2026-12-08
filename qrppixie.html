@@ -222,7 +222,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>The ESP32 makes its own WiFi network. Join it with your phone, open <code>http://192.168.4.1/</code>, tap <strong>START RECEIVER</strong>, and you are listening to 40m. The phone is the front panel: channel buttons, filters, volume and a big CW key. Hold the key and you are transmitting. The receiver mutes at once and comes back a few milliseconds after you let go.</p>
 
 <figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_thumb.png" alt="The WiFi Pixie web UI, receive and transmit states" width="640" height="360"><figcaption>The control page served by the ESP32-C3, rendered directly from the HTML inside the sketch (left: receiving, right: key down).</figcaption></figure>
- <figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_pcb.svg" alt="Artist impression of the WiFi Pixie on a 2 inch square PCB with the ESP32-C3 Super Mini, transistors, FT37-43 toroid, a vertical red T37-2 toroid for L1, resistors, capacitors and a vertical SMA antenna connector placed" width="600" height="600"><figcaption>Artist&rsquo;s impression of the Pixie on a 2&nbsp;&times;&nbsp;2&nbsp;inch (50.8&nbsp;mm) board, with the real parts placed for illustration. This is not a routed PCB layout; follow the schematic below when building.</figcaption></figure>
+ <figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_pcb.svg" alt="Artist impression of the WiFi Pixie on a 2 inch square PCB with the ESP32-C3 Super Mini, transistors, a small binocular 1:4 balun core with a 3-turn bifilar winding, a vertical red T37-2 toroid for L1, resistors, capacitors and and an SMA antenna connector at the top right placed. The ESP32-C3 Super Mini stands with its USB-C port at the top and the GPIO pins on its right" width="600" height="600"><figcaption>Artist&rsquo;s impression of the Pixie on a 2&nbsp;&times;&nbsp;2&nbsp;inch (50.8&nbsp;mm) board, with the real parts placed for illustration. The ESP32-C3 Super Mini has its USB-C port at the top, the RF chain runs from the LO pin (GPIO4) on its right side to the SMA connector at the top right, and the audio input (GPIO1) is at the bottom right. GPIO2 and GPIO3 between them are grounded as a guard. This is not a routed PCB layout; follow the schematic below when building.</figcaption></figure>
 
 <h3>Specifications</h3>
 <div class="spec-grid">
@@ -230,7 +230,7 @@ footer a.mail{display:inline-block; margin-top:8px}
   <div class="spec-card"><div class="label">Power</div><div class="value">USB-C 5 V, about 0.25&ndash;0.4 A in TX</div></div>
   <div class="spec-card"><div class="label">RF transistors</div><div class="value">2 &times; 2N2222A (detector/PA and PA switch)</div></div>
   <div class="spec-card"><div class="label">Audio transistor</div><div class="value">1 &times; BC549C, 5 parts</div></div>
-  <div class="spec-card"><div class="label">Output transformer</div><div class="value">T1, FT37-43, bifilar, 1:4</div></div>
+  <div class="spec-card"><div class="label">Output transformer</div><div class="value">T1, small binocular core, 3 turns bifilar, 1:4</div></div>
   <div class="spec-card"><div class="label">Output filter inductor</div><div class="value">L1, 1&nbsp;&micro;H on a T37-2 (red) toroid</div></div>
   <div class="spec-card"><div class="label">Channels (TX)</div><div class="value">7.023 / 7.030 / 7.055 / 7.114 MHz (classic 40m crystal frequencies)</div></div>
   <div class="spec-card"><div class="label">TX power (expected)</div><div class="value">0.2&ndash;0.4 W at 5 V</div></div>
@@ -273,7 +273,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <rect x="730" y="96" width="120" height="64" rx="7" class="bd-ba"/>
 <text x="790" y="116" class="bd-t1" text-anchor="middle">T1  1:4</text>
 <text x="790" y="134" class="bd-t2" text-anchor="middle">12.5 -> 50 ohm</text>
-<text x="790" y="149" class="bd-t2" text-anchor="middle">FT37-43 bifilar</text>
+<text x="790" y="149" class="bd-t2" text-anchor="middle">binocular, 3T bifilar</text>
 <rect x="868" y="96" width="120" height="64" rx="7" class="bd-ba"/>
 <text x="928" y="116" class="bd-t1" text-anchor="middle">PI LPF + TRAP</text>
 <text x="928" y="134" class="bd-t2" text-anchor="middle">470p / 1u / 470p</text>
@@ -473,8 +473,8 @@ footer a.mail{display:inline-block; margin-top:8px}
 <text x="708" y="314" class="t2" text-anchor="start">COM</text>
 <text x="688" y="341" class="t2" text-anchor="end">tap 12.5 ohm</text>
 <text x="688" y="394" class="t2" text-anchor="end">50 ohm end</text>
-<text x="730" y="340" class="t1" text-anchor="start">T1 FT37-43</text>
-<text x="730" y="354" class="t2" text-anchor="start">bifilar, 2 turns</text>
+<text x="730" y="340" class="t1" text-anchor="start">T1 binocular core</text>
+<text x="730" y="354" class="t2" text-anchor="start">bifilar, 3 turns</text>
 <text x="730" y="368" class="t2" text-anchor="start">1:4 impedance</text>
 <circle cx="570" cy="440" r="26" class="w"/>
 <polyline points="530,440 560,440" class="w"/>
@@ -648,14 +648,14 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>The LO drive is different for the two jobs. The ESP32-C3 pin has four drive strengths of about 5, 10, 20 and 40&nbsp;mA. In transmit I use the strongest, so Q1 is switched hard and gives full power. In receive I use the weakest. It still switches the mixer, but less LO current flows, so less of it leaks out of the antenna. Both levels are set with sliders under &#9881; on the phone (TX&nbsp;LO and RX&nbsp;LO). They are saved, and a change takes effect at once. The firmware sets the TX drive together with the TX frequency before Q2 turns on, and returns to the RX drive only after the PA is off.</p>
 
 <h3>The transformer T1</h3>
-<p>At 5&nbsp;V this PA wants a load of about 12&nbsp;&Omega;, so T1 steps the 50&nbsp;&Omega; antenna impedance down by a factor of four. It is a bifilar autotransformer on a small FT37-43 ferrite toroid:</p>
+<p>At 5&nbsp;V this PA wants a load of about 12&nbsp;&Omega;, so T1 steps the 50&nbsp;&Omega; antenna impedance down by a factor of four. It is a bifilar autotransformer on a <strong>small binocular (two-hole) TV-balun ferrite core</strong>, about 5&nbsp;mm, with <strong>3 turns</strong>. I arrived at this empirically, by trying it on the bench: the 3-turn binocular core worked better for me than the FT37-43 with 2 turns that I started with. A binocular core couples the two windings tightly, so leakage is low, and 3 turns give about twice the magnetising reactance of 2 turns (roughly 13 times the 12.5&nbsp;&Omega; load instead of 6 times, by my estimate for a mix 43 type core). That keeps the core cooler.</p>
 <ol>
-  <li>Wind <strong>two enamelled wires together</strong> (about 0.4&nbsp;mm), <strong>2 turns</strong> through the core.</li>
+  <li>Wind <strong>two enamelled wires together</strong>, <strong>3 turns</strong>. Use thin wire, about 0.25&ndash;0.3&nbsp;mm, because three bifilar passes of 0.4&nbsp;mm will not fit through the small holes. One turn is one pass through <em>both</em> holes: in through one hole and back through the other.</li>
   <li>Join the <strong>end of wire&nbsp;A to the start of wire&nbsp;B</strong>. That junction is the <strong>tap</strong>, and it goes to Q1&rsquo;s collector.</li>
   <li>The <strong>start of wire&nbsp;A</strong> is the <strong>COM end</strong>. It goes to node A and the bypass capacitors, so it is RF ground.</li>
   <li>The <strong>end of wire&nbsp;B</strong> is the 50&nbsp;&Omega; side and goes through C<sub>blk</sub> to the pi filter.</li>
 </ol>
-<p>I haven&rsquo;t checked the A<sub>L</sub> of my FT37-43, so measure it. The datasheet value is about 420&nbsp;nH/N&sup2;, which would give roughly 1.7&nbsp;&micro;H for 2 turns (about 75&nbsp;&Omega; at 7&nbsp;MHz) on the low side. The DC current is 0.25&nbsp;A, so keep an eye on the output and the core temperature. If the output is low or the core gets warm, try 3 turns (about 3.8&nbsp;&micro;H).</p>
+<p>I haven&rsquo;t measured the material or the A<sub>L</sub> of these cores, and TV balun cores vary a lot, so the result may be different with another core. If you use a different one, check it first. One winding of 3 turns should read roughly 3&ndash;4&nbsp;&micro;H at 7&nbsp;MHz on a NanoVNA, with a clearly lossy character (like mix 43). A much higher inductance or a sharp resonance means a high-permeability MnZn core, which is poor for this job. Then run it into a dummy load, compare the output power with the FT37-43, and check that the core stays cool after a minute of key-down. The DC current is 0.25&nbsp;A, which a core this small can saturate.</p>
 
 <h3>Output filter</h3>
 <p>The filter is a pi network, 470&nbsp;pF / 1&nbsp;&micro;H / 470&nbsp;pF, with C3 across L1 as a notch for the second harmonic. L1 is wound on a <strong>T37-2 (red) powdered-iron toroid</strong> and is mounted standing upright on the board. The T37-2 has an A<sub>L</sub> of about 4.0&nbsp;nH/N&sup2;, so 1&nbsp;&micro;H takes about 16 turns (L&nbsp;=&nbsp;A<sub>L</sub>&nbsp;&times;&nbsp;N&sup2;). Red (mix 2) is a good choice here: it keeps its Q high at 7&nbsp;MHz and, being powdered iron, it does not saturate in the pi filter. Wind the turns evenly round the core, then squeeze or spread them while watching the response on a NanoVNA. These figures are calculated for 50&nbsp;&Omega; at both ends with ideal parts:</p>
@@ -731,7 +731,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <tr><td>R2</td><td>220&nbsp;&Omega;</td><td>Base DC return.</td></tr>
 <tr><td>R<sub>e</sub></td><td>1&nbsp;k&Omega;</td><td>Receive emitter resistor. A higher value means less carrier leakage in receive; a lower value gives more detector gain (470&nbsp;&Omega;&ndash;2.2&nbsp;k&Omega;).</td></tr>
 <tr><td>R<sub>b</sub>, R<sub>be</sub></td><td>150&nbsp;&Omega;, 10&nbsp;k&Omega;</td><td>Q2 base resistor (about 17&nbsp;mA from GPIO5) and pull-down for boot.</td></tr>
-<tr><td>T1</td><td>FT37-43, 2 turns bifilar</td><td>1:4 autotransformer, see above.</td></tr>
+<tr><td>T1</td><td>Small binocular (two-hole) TV-balun core, about 5&nbsp;mm, 3 turns bifilar</td><td>1:4 autotransformer, see above. Chosen empirically.</td></tr>
 <tr><td>R<sub>L</sub>, D<sub>s</sub></td><td>1&nbsp;k&Omega;, 1N5819</td><td>Audio load and the Schottky that carries the PA current. Try R<sub>L</sub> from 470&nbsp;&Omega; to 2.2&nbsp;k&Omega;.</td></tr>
 <tr><td>C<sub>bp</sub></td><td>100&nbsp;nF + 10&nbsp;nF</td><td>RF bypass at node A, right at the COM end of T1.</td></tr>
 <tr><td>C<sub>bulk</sub></td><td>470&nbsp;&micro;F, 10&nbsp;V</td><td>On the 5&nbsp;V line next to R<sub>L</sub>/D<sub>s</sub>.</td></tr>
@@ -756,7 +756,7 @@ footer a.mail{display:inline-block; margin-top:8px}
   <li><strong>Check the LO first</strong>, before connecting the transistors: there should be a 7&nbsp;MHz square wave on GPIO4. Use a 50&nbsp;&Omega; dummy load and a power meter, and do not connect an antenna yet.</li>
   <li><strong>Receive current:</strong> with the key up, the PA branch should draw only a few mA and R<sub>L</sub> should have well under 0.3&nbsp;V across it. If not, raise R<sub>e</sub>.</li>
   <li><strong>Audio stage:</strong> Q4&rsquo;s collector should sit around 0.7&ndash;0.8&nbsp;V, and the idle noise on the page should be a few ADC counts, not zero and not clipping.</li>
-  <li><strong>Transmit:</strong> with the dummy load connected, press the key briefly. Check the power, the supply current (0.2&ndash;0.3&nbsp;A) and how warm T1 and Q1 get. Adjust R1 and the turns of T1 for the best output, then look at the harmonics and listen for key clicks.</li>
+  <li><strong>Transmit:</strong> with the dummy load connected, press the key briefly. Check the power, the supply current (0.2&ndash;0.3&nbsp;A) and how warm T1 and Q1 get. Adjust R1 for the best output (and, if you use a different core, the turns of T1), then look at the harmonics and listen for key clicks.</li>
   <li><strong>LO drive:</strong> starting with TX&nbsp;LO at 40&nbsp;mA, step it down to 20&nbsp;mA. If the power hardly drops but the harmonics do, keep 20&nbsp;mA. Then, while listening to a weak signal, start with RX&nbsp;LO at 5&nbsp;mA and raise it by one step only if the signal or the band noise gets louder. Use a second receiver to check how much carrier leaks out at each RX setting.</li>
 </ol>
 
