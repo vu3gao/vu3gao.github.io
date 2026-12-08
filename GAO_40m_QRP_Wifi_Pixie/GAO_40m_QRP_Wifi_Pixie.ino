@@ -36,7 +36,8 @@
   +-70..140 Hz at 7 MHz); TX and RX move together, so the tone stays exact.
 
   Licence: transmit only within your amateur licence, with the output low-pass
-  filter in place.  Experimental firmware - no warranty.
+  filter (560p / 1u / 560p + 56p trap) in place and the LO drive left at its fixed
+  levels.  Experimental firmware - no warranty.
  ============================================================================
 */
 
@@ -86,18 +87,18 @@ static const Channel CHANNELS[] = {
 #define NUM_CH             (int)(sizeof(CHANNELS) / sizeof(CHANNELS[0]))
 #define DEFAULT_CH         1                    // 7.030 MHz
 #define DEFAULT_OFFSET_HZ  700                  // wanted RX tone = sidetone pitch
-// LO pin drive strength, ESP32-C3 pad levels 0..3 (about 5 / 10 / 20 / 40 mA).
-// TX: strong drive for full PA output.  RX: weakest drive that still switches the
-// mixer, so less LO leaks to the antenna.  Both are set in the web settings.
-#define DEFAULT_TX_DRIVE   3
-#define DEFAULT_RX_DRIVE   0
+// LO pin drive strength, ESP32-C3 pad levels 0..3 (about 5 / 10 / 20 / 40 mA). Fixed, there is
+// no user setting. TX 20 mA with R1 = 47 ohm gives about 200 mW (theoretical) and softer edges.
+// RX 5 mA is the weakest drive that still switches the mixer, so the least LO leaks out.
+#define TX_DRIVE           2
+#define RX_DRIVE           0
 #define TONE_TOL_HZ        1                    // RX LO: first divider within this of the wanted frequency (else the closest)
 #define LO_A_MAX           511                  // max fractional denominator for the RX LO search
 
 // ============================================================ 2. TIMING =====
-#define RX_HANG_MS         12                   // key up -> receiver audio back
+#define RX_HANG_MS         6                    // LO back on RX -> receiver audio back (raise to 8..12 if the receiver thumps after key-up)
 #define RETUNE_HANG_MS     25                   // receiver muted while the LO is retuned
-#define TX_TAIL_MS         4                    // carrier kept on a little after the PA switch turns off
+#define TX_TAIL_US         300                  // carrier kept on a little after the PA switch turns off
 #define TX_LEAD_US         100                  // LO on the TX frequency before the PA is enabled
 #define KEY_WATCHDOG_MS    1200                 // web key released if K1 is not refreshed (phone lost)
 #define TX_TIMEOUT_MS      30000UL              // maximum continuous key-down
@@ -131,8 +132,6 @@ struct Settings {
   uint8_t  agc    = 1;
   uint8_t  nb     = 1;                          // noise blanker on
   int16_t  gdb    = 40;                         // manual digital gain (dB) when AGC is off
-  uint8_t  dtx    = DEFAULT_TX_DRIVE;           // LO drive level in TX (0..3)
-  uint8_t  drx    = DEFAULT_RX_DRIVE;           // LO drive level in RX (0..3)
 } S;
 
 static volatile bool     g_keyWeb = false, g_keyPhys = false, g_tx = false, g_txLock = false;
@@ -212,8 +211,8 @@ static inline void loApply(const LoCfg &c) {
 }
 
 static volatile int8_t g_driveNow = -1;        // drive level currently on the pin
-static inline void loSetDrive(bool tx) {        // TX / RX drive levels from the settings
-  const uint8_t lv = (tx ? S.dtx : S.drx) & 3;
+static inline void loSetDrive(bool tx) {        // fixed TX / RX drive levels
+  const uint8_t lv = tx ? TX_DRIVE : RX_DRIVE;
   if (g_driveNow == (int8_t)lv) return;
   gpio_set_drive_capability((gpio_num_t)PIN_LO, (gpio_drive_cap_t)lv);
   g_driveNow = lv;
@@ -397,9 +396,9 @@ static void rxSample(int32_t rawQ8) {
   int32_t o = (int32_t)(((int64_t)y * G) >> 16);
   if (o > 30000) o = 30000; else if (o < -30000) o = -30000;
 
-  // soft gate (squared ramp): ~3 ms down on key-down, ~6 ms up after the hang time
+  // soft gate (squared ramp): ~3 ms down on key-down, ~3 ms up after the hang time (fast break-in)
   const int32_t gt = muted ? 0 : 32768;
-  if (rxGate < gt) { rxGate += 32768 / 48; if (rxGate > gt) rxGate = gt; }
+  if (rxGate < gt) { rxGate += 32768 / 24; if (rxGate > gt) rxGate = gt; }
   else if (rxGate > gt) { rxGate -= 32768 / 24; if (rxGate < gt) rxGate = gt; }
   o = (int32_t)(((int64_t)o * (((int64_t)rxGate * rxGate) >> 15)) >> 15);
   streamPush((int16_t)o, muted || rxGate < 32768);
@@ -511,9 +510,9 @@ static int clipState() {
 
 static int buildStatus(char *b, size_t sz) {
   const int n = snprintf(b, sz,
-    "{\"ch\":%d,\"f\":%.0f,\"lo\":%.0f,\"tn\":%ld,\"tx\":%d,\"ks\":%d,\"off\":%d,\"nar\":%d,\"agc\":%d,\"nb\":%d,\"gdb\":%d,\"dtx\":%d,\"drx\":%d,\"txok\":%d,\"clip\":%d,\"chs\":[",
+    "{\"ch\":%d,\"f\":%.0f,\"lo\":%.0f,\"tn\":%ld,\"tx\":%d,\"ks\":%d,\"off\":%d,\"nar\":%d,\"agc\":%d,\"nb\":%d,\"gdb\":%d,\"txok\":%d,\"clip\":%d,\"chs\":[",
     (int)S.ch, loTx.hz, loRx.hz, (long)g_toneHz, g_tx ? 1 : 0, (int)g_ks, S.offset, S.nar, S.agc, S.nb,
-    S.gdb, (int)S.dtx, (int)S.drx, txAllowed() ? 1 : 0, clipState());
+    S.gdb, txAllowed() ? 1 : 0, clipState());
   int k = n;
   for (int i = 0; i < NUM_CH && k < (int)sz - 40; i++) {
     const Channel &c = CHANNELS[i];
@@ -563,7 +562,7 @@ static void txStart() {
 
 static void txStop() {
   digitalWrite(PIN_TXEN, LOW);                  // PA off (Q2 turns off)
-  vTaskDelay(pdMS_TO_TICKS(TX_TAIL_MS));        // keep the carrier clean meanwhile (other tasks keep running)
+  delayMicroseconds(TX_TAIL_US);                // LO stays on the TX frequency until Q2 is fully off
   loApply(loRx);
   loSetDrive(false);
   digitalWrite(PIN_LED, HIGH);
@@ -602,7 +601,6 @@ static void radioTask(void *) {
       txStop();
     }
     if (!g_tx && g_rxMute && !want && !g_retune && (int32_t)(now - g_unmuteAt) >= 0) g_rxMute = false;
-    loSetDrive(g_tx);                           // a drive change from the settings takes effect at once
   }
 }
 
@@ -639,7 +637,7 @@ static void clSeen(int fd) {                    // IDF 6 does not call the handl
 
 // commands (WebSocket text):  K1/K0 key (K1 repeated while held = dead-man)
 //   H<n> TX channel (0..3: 7.023 / 7.030 / 7.055 / 7.114 MHz)   O<Hz> wanted RX tone   A0/A1 AGC   G<dB> manual gain
-//   N0/N1 CW filter   B0/B1 noise blanker   D<0..3> TX LO drive   R<0..3> RX LO drive
+//   N0/N1 CW filter   B0/B1 noise blanker
 //   S status   P heartbeat
 static void handleCmd(const char *s) {
   const long v = atol(s + 1);
@@ -656,8 +654,6 @@ static void handleCmd(const char *s) {
     case 'G': setManualGain((int)v); break;
     case 'N': S.nar = s[1] == '1'; break;
     case 'B': S.nb  = s[1] == '1'; break;
-    case 'D': if (v >= 0 && v <= 3) S.dtx = (uint8_t)v; else return; break;
-    case 'R': if (v >= 0 && v <= 3) S.drx = (uint8_t)v; else return; break;
     default: return;
   }
   g_prefsDirty = true; g_prefsStamp = millis();
@@ -758,11 +754,7 @@ static void prefsLoad() {
   S.agc    = prefs.getUChar("agc", 1);
   S.nb     = prefs.getUChar("nb", 1);
   S.gdb    = prefs.getShort("gdb", 40);
-  S.dtx    = prefs.getUChar("dtx", DEFAULT_TX_DRIVE);
-  S.drx    = prefs.getUChar("drx", DEFAULT_RX_DRIVE);
   prefs.end();
-  if (S.dtx > 3) S.dtx = DEFAULT_TX_DRIVE;
-  if (S.drx > 3) S.drx = DEFAULT_RX_DRIVE;
   if (S.ch >= NUM_CH) S.ch = DEFAULT_CH;
   if (S.offset < 300 || S.offset > 1200) S.offset = DEFAULT_OFFSET_HZ;
   setManualGain(S.gdb);
@@ -771,7 +763,6 @@ static void prefsSave() {
   prefs.begin("pixie", false);
   prefs.putUChar("ch", S.ch); prefs.putShort("off", S.offset);
   prefs.putUChar("nar", S.nar); prefs.putUChar("agc", S.agc); prefs.putUChar("nb", S.nb); prefs.putShort("gdb", S.gdb);
-  prefs.putUChar("dtx", S.dtx); prefs.putUChar("drx", S.drx);
   prefs.end();
 }
 
@@ -888,9 +879,6 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
 <div class="ov" id="sheet"><div class="box"><h2>SETTINGS</h2>
  <div class="sl"><span>GAIN</span><input type="range" id="gdb" min="0" max="70" step="1" value="40" aria-label="Manual digital gain"><span id="gv">40 dB</span></div>
  <div class="sl"><span>TONE</span><input type="range" id="off" min="400" max="1000" step="10" value="700" aria-label="RX tone and sidetone"><span id="ov1">700 Hz</span></div>
- <div class="sl"><span>TX LO</span><input type="range" id="dtx" min="0" max="3" step="1" value="3" aria-label="Transmit LO drive level"><span id="dtv">40 mA</span></div>
- <div class="sl"><span>RX LO</span><input type="range" id="drx" min="0" max="3" step="1" value="0" aria-label="Receive LO drive level"><span id="drv">5 mA</span></div>
- <p style="margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace">LO drive: TX LO at full gives the most power; turn it down one step if the output gets dirty. RX LO as low as possible keeps the LO from leaking out of the antenna; raise it only if the receiver goes weak.</p>
  <p style="margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace">The four channels are the classic 40&nbsp;m crystal CW frequencies 7.023, 7.030, 7.055 and 7.114&nbsp;MHz. TX sits on the channel and the receiver LO is set one tone below it, so you hear stations on the channel frequency. The beat tone lands within a few Hz of the tone set here; the sidetone and CW filter use the exact tone.</p>
   <button class="b" id="close">CLOSE</button></div></div>
 <div class="rail"><div class="in"><div class="brand">VU3GAO 40m_QRP_Wifi_Pixie<small>WIFI CW TRANSCEIVER</small></div><span class="badge" id="bd">OFFLINE</span><button class="gear" id="set" aria-label="Settings">&#9881;</button></div></div>
@@ -917,7 +905,7 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
 var $=function(i){return document.getElementById(i)};
 function setVh(){document.documentElement.style.setProperty('--vh',(window.innerHeight/100)+'px')}
 setVh();window.addEventListener('resize',setVh);window.addEventListener('orientationchange',function(){setTimeout(setVh,250)});
-var st={ch:1,f:7030002,lo:0,tn:700,tx:0,ks:0,off:700,nar:0,agc:1,nb:1,gdb:40,dtx:3,drx:0,txok:1,clip:0,chs:[]},pendT={},chN=0;
+var st={ch:1,f:7030002,lo:0,tn:700,tx:0,ks:0,off:700,nar:0,agc:1,nb:1,gdb:40,txok:1,clip:0,chs:[]},pendT={},chN=0;
 var ws=null,ctx=null,gOut=null,gRx=null,side=null,sg=null,vol=.8,keyDown=false,hb=null;
 // jitter buffer: 8 kHz ring, adaptive target (starts at 100 ms, grows after an underrun, relaxes slowly)
 var M=32767,ring=new Float32Array(M+1),wr=0,rp=0,playing=false,BASE=800,target=BASE,fillAvg=0,fade=1,lastSeq=-1,peak=0,lastFrameT=0,nextT=0,lastV=0,LEAD=.06;
@@ -944,11 +932,6 @@ $('vol').oninput=function(){vol=this.value/100;$('vv').textContent=this.value+'%
 function gainUI(v){$('gdb').value=v;$('gdb2').value=v;$('gv').textContent=v+' dB';$('gv2').textContent=v+' dB'}
 ['gdb','gdb2'].forEach(function(id){$(id).oninput=function(){gainUI(this.value)};$(id).onchange=function(){setLocal('gdb',+this.value);send('G'+this.value)}});
 $('off').oninput=function(){$('ov1').textContent=this.value+' Hz'};$('off').onchange=function(){setLocal('off',+this.value);send('O'+this.value)};
-var MA=['5 mA','10 mA','20 mA','40 mA'];
-function drvUI(){if(!(pendT.dtx&&Date.now()-pendT.dtx<1500)){$('dtx').value=st.dtx;$('dtv').textContent=MA[st.dtx&3]}
- if(!(pendT.drx&&Date.now()-pendT.drx<1500)){$('drx').value=st.drx;$('drv').textContent=MA[st.drx&3]}}
-$('dtx').oninput=function(){$('dtv').textContent=MA[this.value&3]};$('dtx').onchange=function(){setLocal('dtx',+this.value);send('D'+this.value)};
-$('drx').oninput=function(){$('drv').textContent=MA[this.value&3]};$('drx').onchange=function(){setLocal('drx',+this.value);send('R'+this.value)};
 $('set').onclick=function(){$('sheet').style.display='flex'};$('close').onclick=function(){$('sheet').style.display='none'};
 $('sheet').addEventListener('click',function(e){if(e.target===this)this.style.display='none'});
 // ---------- status ----------
@@ -957,7 +940,6 @@ function gotStatus(o){var now=Date.now();
  if(!(pendT.off&&now-pendT.off<1500)){$('off').value=st.off;$('ov1').textContent=st.off+' Hz'}
  if(side)side.frequency.value=st.tn;                 // sidetone = the exact received beat tone
  if(!(pendT.gdb&&now-pendT.gdb<1500))gainUI(st.gdb);
- drvUI();
  sideUpd();draw()}
 // ---------- websocket ----------
 function conn(){try{ws=new WebSocket('ws://'+location.host+'/ws')}catch(e){setTimeout(conn,1000);return}

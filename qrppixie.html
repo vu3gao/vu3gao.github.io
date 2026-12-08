@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="USB-C powered one-transistor 40m QRP CW transceiver on an ESP32-C3 Super Mini: product detector and PA in one bipolar with a 1:4 bifilar output transformer, a single BC549C audio stage, software 2 kHz audio filtering and click removal, live audio streamed to a phone over WiFi with a big CW key and fast break-in.">
 <meta name="twitter:image" content="https://vu3gao.github.io/images/thumbs/qrppixie.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://vu3gao.github.io/qrppixie.html#article","headline":"40m QRP WiFi Pixie: One-Transistor CW Transceiver with ESP32-C3","description":"USB-C powered one-transistor 40m QRP CW transceiver on an ESP32-C3 Super Mini: product detector and PA in one bipolar with a 1:4 bifilar output transformer, a single BC549C audio stage, software 2 kHz audio filtering and click removal, live audio streamed to a phone over WiFi with a big CW key and fast break-in.","url":"https://vu3gao.github.io/qrppixie.html","mainEntityOfPage":"https://vu3gao.github.io/qrppixie.html","image":"https://vu3gao.github.io/images/thumbs/qrppixie.png","inLanguage":"en","author":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"publisher":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"dateModified":"2026-12-07","isPartOf":{"@id":"https://vu3gao.github.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://vu3gao.github.io/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://vu3gao.github.io/#projects"},{"@type":"ListItem","position":3,"name":"40m QRP WiFi Pixie","item":"https://vu3gao.github.io/qrppixie.html"}]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://vu3gao.github.io/qrppixie.html#article","headline":"40m QRP WiFi Pixie: One-Transistor CW Transceiver with ESP32-C3","description":"USB-C powered one-transistor 40m QRP CW transceiver on an ESP32-C3 Super Mini: product detector and PA in one bipolar with a 1:4 bifilar output transformer, a single BC549C audio stage, software 2 kHz audio filtering and click removal, live audio streamed to a phone over WiFi with a big CW key and fast break-in.","url":"https://vu3gao.github.io/qrppixie.html","mainEntityOfPage":"https://vu3gao.github.io/qrppixie.html","image":"https://vu3gao.github.io/images/thumbs/qrppixie.png","inLanguage":"en","author":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"publisher":{"@type":"Person","name":"Nitin William","alternateName":"VU3GAO","url":"https://vu3gao.github.io/"},"dateModified":"2026-12-08","isPartOf":{"@id":"https://vu3gao.github.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://vu3gao.github.io/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://vu3gao.github.io/#projects"},{"@type":"ListItem","position":3,"name":"40m QRP WiFi Pixie","item":"https://vu3gao.github.io/qrppixie.html"}]}]}
 </script>
 <!-- /seo -->
 <meta name="theme-color" content="#120e0a">
@@ -227,15 +227,15 @@ footer a.mail{display:inline-block; margin-top:8px}
 <h3>Specifications</h3>
 <div class="spec-grid">
   <div class="spec-card"><div class="label">Controller</div><div class="value">ESP32-C3 Super Mini</div></div>
-  <div class="spec-card"><div class="label">Power</div><div class="value">USB-C 5 V, about 0.25&ndash;0.4 A in TX</div></div>
+  <div class="spec-card"><div class="label">Power</div><div class="value">USB-C 5 V, about 0.25&ndash;0.35 A in TX</div></div>
   <div class="spec-card"><div class="label">RF transistors</div><div class="value">2 &times; 2N2222A (detector/PA and PA switch)</div></div>
   <div class="spec-card"><div class="label">Audio transistor</div><div class="value">1 &times; BC549C, 5 parts</div></div>
   <div class="spec-card"><div class="label">Output transformer</div><div class="value">T1, small binocular core, 3 turns bifilar, 1:4</div></div>
   <div class="spec-card"><div class="label">Output filter inductor</div><div class="value">L1, 1&nbsp;&micro;H on a T37-2 (red) toroid</div></div>
   <div class="spec-card"><div class="label">Channels (TX)</div><div class="value">7.023 / 7.030 / 7.055 / 7.114 MHz (classic 40m crystal frequencies)</div></div>
-  <div class="spec-card"><div class="label">TX power (expected)</div><div class="value">0.2&ndash;0.4 W at 5 V</div></div>
+  <div class="spec-card"><div class="label">TX power (theoretical)</div><div class="value">about 200 mW at 5 V</div></div>
   <div class="spec-card"><div class="label">Analog RX gain</div><div class="value">about 47 dB (detector ~10, audio stage ~37)</div></div>
-  <div class="spec-card"><div class="label">LO drive (TX / RX)</div><div class="value">40 mA / 5 mA, set from the phone</div></div>
+  <div class="spec-card"><div class="label">LO drive (TX / RX)</div><div class="value">20 mA / 5 mA, fixed in firmware</div></div>
   <div class="spec-card"><div class="label">Audio filters</div><div class="value">200 Hz to 2 kHz, optional 250 Hz CW filter</div></div>
   <div class="spec-card"><div class="label">WiFi network</div><div class="value">GAO_40m_QRP_Pixie</div></div>
   <div class="spec-card"><div class="label">Password</div><div class="value">admin123</div></div>
@@ -265,19 +265,19 @@ footer a.mail{display:inline-block; margin-top:8px}
 <rect x="454" y="96" width="120" height="64" rx="7" class="bd-be"/>
 <text x="514" y="116" class="bd-te" text-anchor="middle">LO: I2S DIVIDER</text>
 <text x="514" y="134" class="bd-t2" text-anchor="middle">160M / (N + b/a)</text>
-<text x="514" y="149" class="bd-t2" text-anchor="middle">TX drive 40 mA</text>
+<text x="514" y="149" class="bd-t2" text-anchor="middle">TX drive 20 mA</text>
 <rect x="592" y="96" width="120" height="64" rx="7" class="bd-ba"/>
 <text x="652" y="116" class="bd-t1" text-anchor="middle">Q1 CLASS-C PA</text>
 <text x="652" y="134" class="bd-t2" text-anchor="middle">Q2 shorts Re</text>
-<text x="652" y="149" class="bd-t2" text-anchor="middle">0.2-0.4 W</text>
+<text x="652" y="149" class="bd-t2" text-anchor="middle">about 0.2 W</text>
 <rect x="730" y="96" width="120" height="64" rx="7" class="bd-ba"/>
 <text x="790" y="116" class="bd-t1" text-anchor="middle">T1  1:4</text>
 <text x="790" y="134" class="bd-t2" text-anchor="middle">12.5 -> 50 ohm</text>
 <text x="790" y="149" class="bd-t2" text-anchor="middle">binocular, 3T bifilar</text>
 <rect x="868" y="96" width="120" height="64" rx="7" class="bd-ba"/>
 <text x="928" y="116" class="bd-t1" text-anchor="middle">PI LPF + TRAP</text>
-<text x="928" y="134" class="bd-t2" text-anchor="middle">470p / 1u / 470p</text>
-<text x="928" y="149" class="bd-t2" text-anchor="middle">C3 130p notch</text>
+<text x="928" y="134" class="bd-t2" text-anchor="middle">560p / 1u / 560p</text>
+<text x="928" y="149" class="bd-t2" text-anchor="middle">C3 56p notch</text>
 <polyline points="160,128 178,128" class="bd-w"/>
 <polygon points="178,128 170,124 170,132" class="bd-af"/>
 <polyline points="298,128 316,128" class="bd-w"/>
@@ -372,7 +372,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <rect x="730" y="428" width="120" height="64" rx="7" class="bd-be"/>
 <text x="790" y="448" class="bd-te" text-anchor="middle">LIMIT + MUTE</text>
 <text x="790" y="466" class="bd-t2" text-anchor="middle">mute 3 ms down</text>
-<text x="790" y="481" class="bd-t2" text-anchor="middle">6 ms up</text>
+<text x="790" y="481" class="bd-t2" text-anchor="middle">3 ms up</text>
 <rect x="868" y="428" width="120" height="64" rx="7" class="bd-be"/>
 <text x="928" y="448" class="bd-te" text-anchor="middle">WEBSOCKET</text>
 <text x="928" y="466" class="bd-t2" text-anchor="middle">8 kHz 16-bit</text>
@@ -461,8 +461,19 @@ footer a.mail{display:inline-block; margin-top:8px}
 <polyline points="600,321 620,321" class="w"/>
 <polyline points="604,325 616,325" class="w"/>
 <polyline points="608,329 612,329" class="w"/>
-<text x="626" y="298" class="t2" text-anchor="start">Cbp</text>
-<text x="626" y="311" class="t2" text-anchor="start">100n+10n</text>
+<text x="626" y="298" class="t2" text-anchor="start">Cbp1</text>
+<text x="626" y="311" class="t2" text-anchor="start">100n</text>
+<circle cx="565" cy="265" r="3" class="dt"/>
+<polyline points="565,265 565,286" class="w"/>
+<polyline points="553,286 577,286" class="w"/>
+<polyline points="553,294 577,294" class="w"/>
+<polyline points="565,294 565,315" class="w"/>
+<polyline points="565,315 565,321" class="w"/>
+<polyline points="555,321 575,321" class="w"/>
+<polyline points="559,325 571,325" class="w"/>
+<polyline points="563,329 567,329" class="w"/>
+<text x="551" y="298" class="t2" text-anchor="end">Cbp2</text>
+<text x="551" y="311" class="t2" text-anchor="end">10n</text>
 <polyline points="700,265 700,320" class="w"/>
 <g transform="rotate(90 700 350)"><path d="M670 350 L680 350 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 L730 350" class="w"/></g>
 <polyline points="713,324 713,376" class="w"/>
@@ -552,7 +563,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <polyline points="840,466 860,466" class="w"/>
 <polyline points="844,470 856,470" class="w"/>
 <polyline points="848,474 852,474" class="w"/>
-<text x="864" y="444" class="t2" text-anchor="start">C2 470p</text>
+<text x="864" y="444" class="t2" text-anchor="start">C2 560p</text>
 <path d="M880 400 L890 400 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 L980 400" class="w"/>
 <text x="930" y="428" class="t2" text-anchor="middle">L1 1u T37-2</text>
 <polyline points="870,400 870,350 920,350" class="w" style="stroke-dasharray:4 3"/>
@@ -561,7 +572,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <polyline points="936,338 936,362" class="w"/>
 <polyline points="936,350 944,350" class="w"/>
 <polyline points="944,350 990,350 990,400" class="w" style="stroke-dasharray:4 3"/>
-<text x="932" y="336" class="t2" text-anchor="middle">C3 130p</text>
+<text x="932" y="336" class="t2" text-anchor="middle">C3 56p</text>
 <polyline points="990,400 990,426" class="w"/>
 <polyline points="978,426 1002,426" class="w"/>
 <polyline points="978,434 1002,434" class="w"/>
@@ -570,7 +581,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <polyline points="980,466 1000,466" class="w"/>
 <polyline points="984,470 996,470" class="w"/>
 <polyline points="988,474 992,474" class="w"/>
-<text x="1002" y="440" class="t2" text-anchor="start">C4 470p</text>
+<text x="1002" y="440" class="t2" text-anchor="start">C4 560p</text>
 <polyline points="1080,400 1080,366" class="w"/>
 <polyline points="1066,340 1080,366 1094,340" class="w"/>
 <circle cx="1080" cy="400" r="3" class="dt"/>
@@ -625,11 +636,11 @@ footer a.mail{display:inline-block; margin-top:8px}
 <text x="830" y="106" class="t2" text-anchor="start">RX: Re 1k degenerates Q1 (detector)</text>
 <text x="830" y="122" class="t2" text-anchor="start">TX: Q2 saturates, shorts Re (class-C PA)</text>
 <text x="830" y="138" class="t2" text-anchor="start">RL 1k = audio load; Ds carries TX current</text>
-<text x="830" y="154" class="t2" text-anchor="start">Cbp holds the COM end at RF ground</text>
-<text x="946" y="500" class="t2" text-anchor="start">Pi filter 470p/1u/470p</text>
-<text x="946" y="516" class="t2" text-anchor="start">+ C3 130p, notch 13.96 MHz</text>
-<text x="946" y="532" class="t2" text-anchor="start">2nd harm: -50 to -55 dB</text>
-<text x="946" y="548" class="t2" text-anchor="start">loss 0.1-0.3 dB, 3rd -23 dB</text>
+<text x="830" y="154" class="t2" text-anchor="start">Cbp1 and Cbp2 hold the COM end at RF ground</text>
+<text x="946" y="500" class="t2" text-anchor="start">Pi filter 560p/1u/560p</text>
+<text x="946" y="516" class="t2" text-anchor="start">+ C3 56p, notch 21.3 MHz</text>
+<text x="946" y="532" class="t2" text-anchor="start">3rd harm: -44 dB or better</text>
+<text x="946" y="548" class="t2" text-anchor="start">loss 0.3 dB, 2nd harm: -17 dB</text>
 <text x="226" y="342" class="t2" text-anchor="start">Collector idles 0.7-0.8 V, gain x95</text>
 <text x="20" y="790" class="t2" text-anchor="start">Q2 saturates (Vce about 0.3-0.4 V at 0.3 A): Rb 150 gives about 17 mA of base current from GPIO5; Rbe 10k keeps the PA off while the ESP boots.</text>
 <text x="20" y="806" class="t2" text-anchor="start">Q4 collector-feedback bias; Rc x Clp = 3.4 kHz anti-alias pole; the collector swings only 0.1-3.3 V, so the ADC pin needs no clamps.</text>
@@ -644,27 +655,26 @@ footer a.mail{display:inline-block; margin-top:8px}
   <li><strong>Transmit:</strong> GPIO5 turns on Q2, a second 2N2222A, through R<sub>b</sub> (150&nbsp;&Omega;). Q2 saturates and shorts R<sub>e</sub> to ground, so Q1 becomes a normal class-C amplifier. R<sub>be</sub> (10&nbsp;k&Omega;) keeps Q2 off while the ESP32 boots.</li>
   <li><strong>R<sub>L</sub> and D<sub>s</sub>:</strong> in transmit the PA pulls 0.2&ndash;0.3&nbsp;A through node A, far too much for a 1&nbsp;k&Omega; resistor. The Schottky D<sub>s</sub> takes that current and drops only about 0.4&nbsp;V. In receive the current is tiny, so D<sub>s</sub> stays off and R<sub>L</sub> acts as the audio load. As a result, node A moves only about 0.2&nbsp;V between receive and transmit, and the audio stage settles quickly.</li>
 </ul>
-<p>About Q2: a bipolar switch turns on much faster than a MOSFET with a gate RC network, so expect some key clicks. I estimate the edge at about 0.1&nbsp;ms, but I haven&rsquo;t measured it. If it clicks, the fix is to ramp the drive from the firmware or to go back to a MOSFET. Q2 also drops about 0.3&ndash;0.4&nbsp;V, which costs perhaps 1&nbsp;dB of power.</p>
-<p>The LO drive is different for the two jobs. The ESP32-C3 pin has four drive strengths of about 5, 10, 20 and 40&nbsp;mA. In transmit I use the strongest, so Q1 is switched hard and gives full power. In receive I use the weakest. It still switches the mixer, but less LO current flows, so less of it leaks out of the antenna. Both levels are set with sliders under &#9881; on the phone (TX&nbsp;LO and RX&nbsp;LO). They are saved, and a change takes effect at once. The firmware sets the TX drive together with the TX frequency before Q2 turns on, and returns to the RX drive only after the PA is off.</p>
+<p>About Q2: a bipolar switch turns on much faster than a MOSFET with a gate RC network, so expect some key clicks. The edge should be about 0.1&nbsp;ms, a theoretical figure. If it clicks, the fix is to ramp the drive from the firmware or to go back to a MOSFET. Q2 also drops about 0.3&ndash;0.4&nbsp;V, which costs perhaps 1&nbsp;dB of power.</p>
+<p>The two jobs need different LO drive, and both levels are fixed in the firmware. The ESP32-C3 pin has four drive strengths, about 5, 10, 20 and 40&nbsp;mA. In transmit it runs at 20&nbsp;mA, which with R1 = 47&nbsp;&Omega; should give about 200&nbsp;mW (a theoretical figure). In receive it runs at 5&nbsp;mA. That still switches the mixer, but less LO current flows, so less of it leaks out of the antenna. The phone has no setting for either level. The firmware sets the TX drive together with the TX frequency before Q2 turns on, and goes back to the RX drive only after the PA is off.</p>
 
 <h3>The transformer T1</h3>
 <p>At 5&nbsp;V this PA wants a load of about 12&nbsp;&Omega;, so T1 steps the 50&nbsp;&Omega; antenna impedance down by a factor of four. It is a bifilar autotransformer on a <strong>small binocular (two-hole) TV-balun ferrite core</strong>, about 5&nbsp;mm, with <strong>3 turns</strong>. I arrived at this empirically, by trying it on the bench: the 3-turn binocular core worked better for me than the FT37-43 with 2 turns that I started with. A binocular core couples the two windings tightly, so leakage is low, and 3 turns give about twice the magnetising reactance of 2 turns (roughly 13 times the 12.5&nbsp;&Omega; load instead of 6 times, by my estimate for a mix 43 type core). That keeps the core cooler.</p>
 <ol>
   <li>Wind <strong>two enamelled wires together</strong>, <strong>3 turns</strong>. Use thin wire, about 0.25&ndash;0.3&nbsp;mm, because three bifilar passes of 0.4&nbsp;mm will not fit through the small holes. One turn is one pass through <em>both</em> holes: in through one hole and back through the other.</li>
   <li>Join the <strong>end of wire&nbsp;A to the start of wire&nbsp;B</strong>. That junction is the <strong>tap</strong>, and it goes to Q1&rsquo;s collector.</li>
-  <li>The <strong>start of wire&nbsp;A</strong> is the <strong>COM end</strong>. It goes to node A and the bypass capacitors, so it is RF ground.</li>
+  <li>The <strong>start of wire&nbsp;A</strong> is the <strong>COM end</strong>. It goes to node A and the bypass capacitors C<sub>bp1</sub> and C<sub>bp2</sub>, so it is RF ground.</li>
   <li>The <strong>end of wire&nbsp;B</strong> is the 50&nbsp;&Omega; side and goes through C<sub>blk</sub> to the pi filter.</li>
 </ol>
-<p>I haven&rsquo;t measured the material or the A<sub>L</sub> of these cores, and TV balun cores vary a lot, so the result may be different with another core. If you use a different one, check it first. One winding of 3 turns should read roughly 3&ndash;4&nbsp;&micro;H at 7&nbsp;MHz on a NanoVNA, with a clearly lossy character (like mix 43). A much higher inductance or a sharp resonance means a high-permeability MnZn core, which is poor for this job. Then run it into a dummy load, compare the output power with the FT37-43, and check that the core stays cool after a minute of key-down. The DC current is 0.25&nbsp;A, which a core this small can saturate.</p>
+<p>The material and A<sub>L</sub> of these cores are not known, and TV balun cores vary a lot, so the result may be different with another core. If you use a different one, check it first. One winding of 3 turns should read roughly 3&ndash;4&nbsp;&micro;H at 7&nbsp;MHz on a NanoVNA, with a clearly lossy character (like mix 43). A much higher inductance or a sharp resonance means a high-permeability MnZn core, which is poor for this job. Then run it into a dummy load, compare the output power with the FT37-43, and check that the core stays cool after a minute of key-down. The DC current is about 0.2&nbsp;A, which a core this small can saturate.</p>
 
 <h3>Output filter</h3>
-<p>The filter is a pi network, 470&nbsp;pF / 1&nbsp;&micro;H / 470&nbsp;pF, with C3 across L1 as a notch for the second harmonic. L1 is wound on a <strong>T37-2 (red) powdered-iron toroid</strong> and is mounted standing upright on the board. The T37-2 has an A<sub>L</sub> of about 4.0&nbsp;nH/N&sup2;, so 1&nbsp;&micro;H takes about 16 turns (L&nbsp;=&nbsp;A<sub>L</sub>&nbsp;&times;&nbsp;N&sup2;). Red (mix 2) is a good choice here: it keeps its Q high at 7&nbsp;MHz and, being powdered iron, it does not saturate in the pi filter. Wind the turns evenly round the core, then squeeze or spread them while watching the response on a NanoVNA. These figures are calculated for 50&nbsp;&Omega; at both ends with ideal parts:</p>
+<p>The output filter is a pi network, 560&nbsp;pF / 1&nbsp;&micro;H / 560&nbsp;pF, with C3 (56&nbsp;pF) across L1 as a notch at 21.3&nbsp;MHz, right on the third harmonic. The notch is wide enough that 5&nbsp;% parts need no tuning. L1 is about 16 turns on a <strong>T37-2 (red) powdered-iron toroid</strong>, standing upright on the board (the T37-2 gives about 4.0&nbsp;nH/N&sup2;, so 16 turns is 1&nbsp;&micro;H). C2, C3 and C4 should be C0G/NP0. The figures below are calculated for 50&nbsp;&Omega; at both ends with 5&nbsp;% parts:</p>
 <div class="table-wrap"><table>
-<tr><th>Filter</th><th>7.0&ndash;7.3 MHz</th><th>14.0&ndash;14.4 MHz</th><th>21.2 MHz</th><th>28.4 MHz</th></tr>
-<tr><td>Without C3</td><td>0 dB</td><td>&minus;9 to &minus;10 dB</td><td>&minus;21 dB</td><td>&minus;29 dB</td></tr>
-<tr><td><strong>With C3 = 130 pF</strong></td><td>&minus;0.1 to &minus;0.3 dB</td><td><strong>&minus;38 to &minus;58 dB</strong></td><td>&minus;23 dB</td><td>&minus;23 dB</td></tr>
+<tr><th>7.0&ndash;7.2 MHz</th><th>2nd harmonic (14 MHz)</th><th>3rd harmonic (21 MHz)</th></tr>
+<tr><td>&minus;0.3 dB</td><td>&minus;17 to &minus;19 dB</td><td>&minus;44 dB or better</td></tr>
 </table></div>
-<p>Without C3 the second harmonic is only about 9&nbsp;dB down, so C3 is not optional. 130&nbsp;pF puts the notch at 13.96&nbsp;MHz, just under the second harmonics of the four channels (14.046 to 14.228&nbsp;MHz), and gives 50&ndash;55&nbsp;dB there. The notch is sharp, though. With 5&nbsp;% parts the second harmonic can end up anywhere between about &minus;33 and &minus;59&nbsp;dB, so tune the notch on a NanoVNA by squeezing or spreading the turns of L1. The third harmonic is only about 23&nbsp;dB down, and the filter does almost nothing about the divider spurs (see the notes at the end).</p>
+<p>These are theoretical figures. The second harmonic is only lightly filtered, so it depends mostly on the PA, and the filter does nothing about the divider spurs (see the notes at the end).</p>
 
 <h3>The receive audio stage</h3>
 <p>Q4 is a BC549C common-emitter stage. It provides the gain and sets the DC level for the ADC, and because its collector can&rsquo;t rise above 3.3&nbsp;V, it also protects the ADC pin. The bias comes from R<sub>f</sub>, which runs from the collector to the base, so the collector settles near 0.75&nbsp;V whatever the transistor&rsquo;s gain. R<sub>c</sub> and C<sub>lp</sub> make a 3.4&nbsp;kHz low-pass that works as the anti-alias filter. I run it from the ESP32&rsquo;s 3.3&nbsp;V rather than the 5&nbsp;V, because the 5&nbsp;V line carries the PA current pulses.</p>
@@ -678,7 +688,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 
 <h3>Gain and sensitivity</h3>
 <ul>
-  <li><strong>Detector (Q1):</strong> about +10&nbsp;dB, but that is a guess. It could be anywhere from 0 to 15&nbsp;dB.</li>
+  <li><strong>Detector (Q1):</strong> about +10&nbsp;dB, a theoretical figure. In practice it could be anywhere from 0 to 15&nbsp;dB.</li>
   <li><strong>Audio stage (Q4):</strong> about +37&nbsp;dB after loading node A.</li>
   <li><strong>ADC:</strong> I sample at 64&nbsp;kHz and average down to 16&nbsp;kHz, which takes about 6&nbsp;dB off the noise. The 2&nbsp;kHz filter and the 250&nbsp;Hz CW filter remove more.</li>
   <li><strong>Digital gain:</strong> the AGC adds up to 67&nbsp;dB, or you set 0&ndash;70&nbsp;dB by hand.</li>
@@ -714,41 +724,42 @@ footer a.mail{display:inline-block; margin-top:8px}
   <li><strong>Filters:</strong> 200&nbsp;Hz high-pass and a 6th-order 2&nbsp;kHz low-pass at 16&nbsp;kHz, then down to 8&nbsp;kHz.</li>
   <li><strong>CW filter:</strong> 6 poles, 250&nbsp;Hz wide, flat on top, centred on the exact beat tone. It always runs, and switching it on or off is an 8&nbsp;ms cross-fade, so there is no click.</li>
   <li><strong>AGC:</strong> instant attack, 300&nbsp;ms hang so the noise doesn&rsquo;t pump between dots and dashes, then about 0.26&nbsp;s decay, up to +67&nbsp;dB. With AGC off you set 0&ndash;70&nbsp;dB by hand.</li>
-  <li><strong>Limiter and soft mute:</strong> the mute closes in about 3&nbsp;ms on key-down and opens in about 6&nbsp;ms.</li>
+  <li><strong>Limiter and soft mute:</strong> the mute closes in about 3&nbsp;ms on key-down and opens in about 3&nbsp;ms.</li>
 </ol>
 <p>The audio goes to the phone over a WebSocket at 8&nbsp;kHz, in 20&nbsp;ms frames of 160 samples. If the phone is slow, the oldest frame is dropped, so the radio never waits for it. The page keeps about 100&nbsp;ms in a buffer, lets it grow to 400&nbsp;ms when WiFi conditions are poor, fills lost frames with silence, and changes the playback speed by up to 0.8&nbsp;% to follow the ESP32 clock. The total delay is about 0.15&ndash;0.2&nbsp;s, which is why the sidetone is made in the phone the moment you touch the key.</p>
 
 <h3>Keying</h3>
 <p>The key button sends <code>K1</code> every 300&nbsp;ms while you hold it and <code>K0</code> when you let go. If the ESP32 hears nothing for 1.2&nbsp;s, it drops the key in case the phone has dropped out. After 30&nbsp;s of key-down the transmitter cuts off, and it stays off until you let go of the key. Transmit is blocked outside 7.000&ndash;7.200&nbsp;MHz. A straight key from GPIO7 to ground works as well (2&nbsp;ms debounce), and the board LED on GPIO8 lights up during transmit.</p>
-<p>The radio task checks the key every millisecond, and immediately whenever a key message arrives from the phone. On key-down the receiver mutes, the LO goes to the transmit frequency and drive, and 100&nbsp;&micro;s later Q2 turns the PA on. On key-up Q2 turns off, the carrier stays on for 4&nbsp;ms, then the LO goes back to the receive frequency and drive. The receiver opens again after 12&nbsp;ms plus the 6&nbsp;ms fade. That is short enough to hear between elements at normal speeds (a dot is 60&nbsp;ms at 20&nbsp;WPM).</p>
+<p>The radio task checks the key every millisecond, and immediately whenever a key message arrives from the phone. On key-down the receiver mutes, the LO goes to the transmit frequency and drive, and 100&nbsp;&micro;s later Q2 turns the PA on. On key-up Q2 turns off, the carrier stays on for 0.3&nbsp;ms, then the LO goes back to the receive frequency and drive. The receiver opens again after 6&nbsp;ms plus a 3&nbsp;ms fade. The ADC and the noise blanker add about 5&nbsp;ms more, so you hear audio again about 15&nbsp;ms after key-up. A dot is 40&nbsp;ms at 30&nbsp;WPM, so you can hear between elements up to about that speed. If the receiver thumps after key-up, raise <code>RX_HANG_MS</code>. The CW filter adds a few ms of its own, so switch it off for the fastest break-in.</p>
 
 <h2>Parts list</h2>
 <div class="table-wrap"><table>
 <tr><th>Ref</th><th>Value / part</th><th>Notes</th></tr>
 <tr><td>Q1</td><td>2N2222A / PN2222A</td><td>Detector and PA. Any fast NPN (f<sub>T</sub> over 200 MHz) will do.</td></tr>
 <tr><td>Q2</td><td>2N2222A</td><td>PA switch: collector on Q1&rsquo;s emitter, emitter to ground. Needs about 17&nbsp;mA of base current and drops 0.3&ndash;0.4&nbsp;V at 0.3&nbsp;A.</td></tr>
-<tr><td>R1, C1</td><td>47&nbsp;&Omega;, 1&nbsp;nF</td><td>LO coupling to the base. Try 22&ndash;68&nbsp;&Omega; for the best drive.</td></tr>
+<tr><td>R1, C1</td><td>47&nbsp;&Omega;, 1&nbsp;nF</td><td>LO coupling to the base; R1 sets the TX power. Try 33&ndash;68&nbsp;&Omega;.</td></tr>
 <tr><td>R2</td><td>220&nbsp;&Omega;</td><td>Base DC return.</td></tr>
 <tr><td>R<sub>e</sub></td><td>1&nbsp;k&Omega;</td><td>Receive emitter resistor. A higher value means less carrier leakage in receive; a lower value gives more detector gain (470&nbsp;&Omega;&ndash;2.2&nbsp;k&Omega;).</td></tr>
 <tr><td>R<sub>b</sub>, R<sub>be</sub></td><td>150&nbsp;&Omega;, 10&nbsp;k&Omega;</td><td>Q2 base resistor (about 17&nbsp;mA from GPIO5) and pull-down for boot.</td></tr>
 <tr><td>T1</td><td>Small binocular (two-hole) TV-balun core, about 5&nbsp;mm, 3 turns bifilar</td><td>1:4 autotransformer, see above. Chosen empirically.</td></tr>
 <tr><td>R<sub>L</sub>, D<sub>s</sub></td><td>1&nbsp;k&Omega;, 1N5819</td><td>Audio load and the Schottky that carries the PA current. Try R<sub>L</sub> from 470&nbsp;&Omega; to 2.2&nbsp;k&Omega;.</td></tr>
-<tr><td>C<sub>bp</sub></td><td>100&nbsp;nF + 10&nbsp;nF</td><td>RF bypass at node A, right at the COM end of T1.</td></tr>
+<tr><td>C<sub>bp1</sub></td><td>100&nbsp;nF</td><td>RF bypass at node A, right at the COM end of T1.</td></tr>
+<tr><td>C<sub>bp2</sub></td><td>10&nbsp;nF</td><td>In parallel with C<sub>bp1</sub>, also right at the COM end of T1.</td></tr>
 <tr><td>C<sub>bulk</sub></td><td>470&nbsp;&micro;F, 10&nbsp;V</td><td>On the 5&nbsp;V line next to R<sub>L</sub>/D<sub>s</sub>.</td></tr>
 <tr><td>C<sub>blk</sub></td><td>100&nbsp;nF</td><td>DC block between T1 and the filter.</td></tr>
-<tr><td>C2, C4, L1</td><td>470&nbsp;pF, 470&nbsp;pF, 1&nbsp;&micro;H</td><td>Pi filter. C2 and C4 C0G/NP0. L1 is about 16 turns on a T37-2 (red) toroid, mounted vertically; trim it on a NanoVNA.</td></tr>
-<tr><td>C3</td><td>130&nbsp;pF C0G (2&nbsp;%)</td><td>Across L1, second-harmonic notch at 13.96&nbsp;MHz.</td></tr>
+<tr><td>C2, C4, L1</td><td>560&nbsp;pF, 560&nbsp;pF, 1&nbsp;&micro;H</td><td>Pi filter. C2 and C4 C0G/NP0. L1 is about 16 turns on a T37-2 (red) toroid, mounted vertically.</td></tr>
+<tr><td>C3</td><td>56&nbsp;pF C0G</td><td>Across L1, third-harmonic notch at 21.3&nbsp;MHz.</td></tr>
 <tr><td>Q4</td><td>BC549C (or BC550C)</td><td>The only audio part with gain.</td></tr>
 <tr><td>R<sub>c</sub>, R<sub>f</sub></td><td>10&nbsp;k&Omega;, 270&nbsp;k&Omega;</td><td>Collector load and collector-feedback bias.</td></tr>
 <tr><td>C5, C<sub>lp</sub></td><td>1&nbsp;&micro;F, 4.7&nbsp;nF</td><td>Input coupling and anti-alias capacitor.</td></tr>
 </table></div>
-<p>That is about 24 parts for the whole radio. Power it from a USB supply and cable that can deliver at least 1&nbsp;A. The ESP32 with WiFi takes 100&ndash;250&nbsp;mA on its own and the PA adds 0.2&ndash;0.3&nbsp;A.</p>
+<p>That is about 24 parts for the whole radio. Power it from a USB supply and cable that can deliver at least 1&nbsp;A. The ESP32 with WiFi takes 100&ndash;250&nbsp;mA on its own and the PA adds up to about 0.2&nbsp;A.</p>
 
 <h2>Using it</h2>
 <ol>
   <li>Join the WiFi network <strong>GAO_40m_QRP_Pixie</strong> (password <code>admin123</code>) and open <strong>http://192.168.4.1/</strong> in Chrome or Safari. Android may warn that there is no internet; stay connected anyway.</li>
   <li>Tap <strong>START RECEIVER</strong>, turn the volume up and pick a channel (CH&nbsp;1&ndash;4). You can&rsquo;t change the channel while transmitting.</li>
-  <li>Switch <strong>AGC</strong>, <strong>CW FILTER</strong> and <strong>BLANKER</strong> as you like. Under &#9881; you can set the manual gain, the tone pitch, and the TX&nbsp;LO and RX&nbsp;LO drive levels.</li>
+  <li>Switch <strong>AGC</strong>, <strong>CW FILTER</strong> and <strong>BLANKER</strong> as you like. Under &#9881; you can set the manual gain and the tone pitch.</li>
   <li>Hold the big <strong>CW KEY</strong> button to transmit (the space bar works on a computer). A straight key on GPIO7 works too.</li>
 </ol>
 <h3>Bring-up</h3>
@@ -756,31 +767,25 @@ footer a.mail{display:inline-block; margin-top:8px}
   <li><strong>Check the LO first</strong>, before connecting the transistors: there should be a 7&nbsp;MHz square wave on GPIO4. Use a 50&nbsp;&Omega; dummy load and a power meter, and do not connect an antenna yet.</li>
   <li><strong>Receive current:</strong> with the key up, the PA branch should draw only a few mA and R<sub>L</sub> should have well under 0.3&nbsp;V across it. If not, raise R<sub>e</sub>.</li>
   <li><strong>Audio stage:</strong> Q4&rsquo;s collector should sit around 0.7&ndash;0.8&nbsp;V, and the idle noise on the page should be a few ADC counts, not zero and not clipping.</li>
-  <li><strong>Transmit:</strong> with the dummy load connected, press the key briefly. Check the power, the supply current (0.2&ndash;0.3&nbsp;A) and how warm T1 and Q1 get. Adjust R1 for the best output (and, if you use a different core, the turns of T1), then look at the harmonics and listen for key clicks.</li>
-  <li><strong>LO drive:</strong> starting with TX&nbsp;LO at 40&nbsp;mA, step it down to 20&nbsp;mA. If the power hardly drops but the harmonics do, keep 20&nbsp;mA. Then, while listening to a weak signal, start with RX&nbsp;LO at 5&nbsp;mA and raise it by one step only if the signal or the band noise gets louder. Use a second receiver to check how much carrier leaks out at each RX setting.</li>
+  <li><strong>Transmit:</strong> with the dummy load connected, press the key briefly. Check the power (about 200&nbsp;mW is expected; change R1 if it is far off), the supply current (about 0.25&nbsp;A) and how warm T1 and Q1 get. If you use a different core, check the turns of T1. Then look at the harmonics and listen for key clicks.</li>
+  <li><strong>Carrier leak in receive:</strong> the LO drive is fixed (TX 20&nbsp;mA, RX 5&nbsp;mA). Use a second receiver to see how much carrier leaks out of the antenna while you listen.</li>
 </ol>
 
 <h2>Things to watch</h2>
 <div class="callout-box danger"><div class="callout-title">Transmitter purity</div>
-<p>The divider spurs are still there, and with the crystal-frequency channels they are close to the carrier (every 14&ndash;37&nbsp;kHz), so the pi filter removes almost none of them. Before this goes anywhere near an antenna, check the output, including the harmonics, with a spectrum analyser or a good receiver, and only transmit within your licence. The real fixes are a crystal or Si5351 oscillator, or a 7&nbsp;MHz band-pass filter before the antenna.</p></div>
-<div class="callout-box warning"><div class="callout-title">Design review (7 December 2026)</div>
-<p><strong>Harmonics.</strong> The pi filter leaves the third harmonic only about 23&nbsp;dB down. That is not enough for an antenna. Add a second low-pass section (a 5-element 7.3&nbsp;MHz filter) and tune the C3 notch to about 14.1&nbsp;MHz, since the second harmonics now span 14.046&ndash;14.228&nbsp;MHz.</p>
-<p><strong>Close-in spurs.</strong> The four crystal-frequency dividers have big denominators, so spurs sit 14&ndash;37&nbsp;kHz either side of the carrier, inside the CW band. No filter can remove them. Measure them with a second receiver or an analyser before you go on the air; if they are strong, use a smaller denominator (a few hundred Hz off the channel) or a Si5351.</p>
-<p><strong>LO pin current.</strong> TX&nbsp;LO at 40&nbsp;mA is the maximum the ESP32-C3 pad allows. If the power barely changes at 20&nbsp;mA, stay at 20&nbsp;mA.</p>
-<p><strong>Audio bandwidth.</strong> The 100&nbsp;nF RF bypass at node A forms a low-pass of about 1.5&nbsp;kHz with R<sub>L</sub> (1&nbsp;k&Omega;). It costs about 1&nbsp;dB at 700&nbsp;Hz and is needed to hold the PA return at 7&nbsp;MHz, so I left it.</p>
-<p><strong>Keying.</strong> The PA is keyed hard in one step, so listen for clicks on a second receiver. Not checked on the bench: the transmit power, the real spur levels and the key-click shape.</p></div>
+<p>The pi filter takes care of the harmonics, but it cannot remove the divider spurs. These are sidebands about 1.5&ndash;3.6&nbsp;MHz either side of the carrier, and lines every 14&ndash;37&nbsp;kHz close to it. By my calculation the worst is about &minus;28&nbsp;dBc. At 200&nbsp;mW the ITU limit for amateur transmitters below 30&nbsp;MHz is about 36&nbsp;dB below the carrier, so these spurs are above it. The figures are theoretical, so look at the output on a spectrum analyser or a good receiver before you connect an antenna, and only transmit within your licence. The proper fix is a Si5351 in place of the I2S divider.</p></div>
 <div class="callout-box danger"><div class="callout-title">A little carrier leaks out in receive</div>
-<p>The PA is always powered, so the LO is always on Q1&rsquo;s base. With R<sub>e</sub> = 1&nbsp;k&Omega; I estimate about 10&nbsp;&micro;W (&minus;20&nbsp;dBm) reaching the antenna, 700&nbsp;Hz below your frequency, the whole time you are listening. Keep RX&nbsp;LO at the lowest setting that still gives full receive strength. Raising R<sub>e</sub> to 2.2&nbsp;k&Omega; also helps, at some cost in detector gain. Check it with a second receiver.</p></div>
+<p>The PA is always powered, so the LO is always on Q1&rsquo;s base. With R<sub>e</sub> = 1&nbsp;k&Omega; I estimate about 10&nbsp;&micro;W (&minus;20&nbsp;dBm) reaching the antenna, 700&nbsp;Hz below your frequency, the whole time you are listening. RX&nbsp;LO is fixed at the lowest drive, 5&nbsp;mA. Raising R<sub>e</sub> to 2.2&nbsp;k&Omega; also helps, at some cost in detector gain. Check it with a second receiver.</p></div>
 <div class="callout-box warning"><div class="callout-title">USB supply</div>
 <ul>
-  <li>The PA current steps of 0.2&ndash;0.3&nbsp;A at every key-down show up on the USB 5&nbsp;V line. Keep the bulk capacitor close to R<sub>L</sub>/D<sub>s</sub> and use a short, thick cable and a 1&nbsp;A or better supply. A weak port will droop and reset the ESP32 in the middle of a dash.</li>
+  <li>The PA current steps of about 0.2&nbsp;A at every key-down show up on the USB 5&nbsp;V line. Keep the bulk capacitor close to R<sub>L</sub>/D<sub>s</sub> and use a short, thick cable and a 1&nbsp;A or better supply. A weak port will droop and reset the ESP32 in the middle of a dash.</li>
   <li>Only the PA runs from the 5&nbsp;V. The audio stage and ADC use the board&rsquo;s 3.3&nbsp;V.</li>
 </ul></div>
 <div class="callout-box warning"><div class="callout-title">Receiver</div>
 <ul>
   <li><strong>The ADC sets the sensitivity.</strong> If the band noise doesn&rsquo;t rise when you connect the antenna, the receiver is limited by the ADC, and the fix is the second audio stage.</li>
   <li><strong>No band-pass in front of the detector.</strong> Strong broadcast stations just above 7.2&nbsp;MHz can break through. A 7.0&ndash;7.2&nbsp;MHz band-pass at the antenna is the next thing to try.</li>
-  <li><strong>The detector gain is a guess.</strong> Measure it with a signal generator and adjust R<sub>e</sub>, R<sub>L</sub> and R1.</li>
+  <li><strong>The detector gain is a theoretical figure.</strong> Check it with a signal generator and adjust R<sub>e</sub>, R<sub>L</sub> and R1.</li>
   <li><strong>Strong signals can overload the BC549C stage.</strong> There is no analog AGC, and the digital AGC can&rsquo;t help with that. If the page shows ADC CLIP, put 1&ndash;2.2&nbsp;k&Omega; in series in front of C5 or reduce the antenna signal.</li>
   <li><strong>The ADC is noisy while WiFi transmits.</strong> Keep the audio wiring short and away from GPIO4 and the antenna, use a solid ground and decouple the 3.3&nbsp;V rail. If it still hums, add 1&nbsp;k&Omega; in series with GPIO1 and 10&nbsp;nF from GPIO1 to ground.</li>
   <li><strong>You hear both sides of the LO,</strong> like any direct-conversion receiver. The CW filter cuts noise, not the image.</li>
@@ -793,12 +798,12 @@ footer a.mail{display:inline-block; margin-top:8px}
 </ul></div>
 
 <h2>Protocol (for your own tools)</h2>
-<p>The WebSocket lives at <code>ws://192.168.4.1/ws</code>. <strong>Browser to radio</strong> (text): <code>K1</code>/<code>K0</code> key (K1 repeated every 300&nbsp;ms while held; released automatically after 1.2&nbsp;s without it), <code>H&lt;n&gt;</code> channel 0&ndash;3, <code>O&lt;Hz&gt;</code> wanted tone, <code>A0/A1</code> AGC, <code>G&lt;dB&gt;</code> manual digital gain, <code>N0/N1</code> CW filter, <code>B0/B1</code> blanker, <code>D0</code>&ndash;<code>D3</code> TX LO drive, <code>R0</code>&ndash;<code>R3</code> RX LO drive (5/10/20/40&nbsp;mA), <code>S</code> status request, <code>P</code> heartbeat (every second; a client silent for 6&nbsp;s is closed). <strong>Radio to browser:</strong> a JSON status once a second and on every change (including the channel list with exact frequencies, the receive LO, the exact beat tone and the two drive levels), and binary audio frames: byte 0 = 1, byte 1 = sequence number, byte 2 = flags (bit 0 muted, bit 1 TX), byte 3 = 0, then 160 little-endian 16-bit samples at 8&nbsp;kHz.</p>
+<p>The WebSocket lives at <code>ws://192.168.4.1/ws</code>. <strong>Browser to radio</strong> (text): <code>K1</code>/<code>K0</code> key (K1 repeated every 300&nbsp;ms while held; released automatically after 1.2&nbsp;s without it), <code>H&lt;n&gt;</code> channel 0&ndash;3, <code>O&lt;Hz&gt;</code> wanted tone, <code>A0/A1</code> AGC, <code>G&lt;dB&gt;</code> manual digital gain, <code>N0/N1</code> CW filter, <code>B0/B1</code> blanker, <code>S</code> status request, <code>P</code> heartbeat (every second; a client silent for 6&nbsp;s is closed). <strong>Radio to browser:</strong> a JSON status once a second and on every change (including the channel list with exact frequencies, the receive LO and the exact beat tone), and binary audio frames: byte 0 = 1, byte 1 = sequence number, byte 2 = flags (bit 0 muted, bit 1 TX), byte 3 = 0, then 160 little-endian 16-bit samples at 8&nbsp;kHz.</p>
 
 <h2>Building the firmware</h2>
 <ol>
   <li>Install the ESP32 board package and select <strong>Nologo ESP32C3 Super Mini</strong> with <em>USB CDC On Boot</em> enabled. No extra libraries are needed. I build it with Arduino-ESP32 core 4.0.0. It uses about 83&nbsp;% of the flash and 12&nbsp;% of the RAM. With arduino-cli, the board FQBN is <code>esp32:esp32:nologo_esp32c3_super_mini:CDCOnBoot=cdc</code>.</li>
-  <li>Open <code>GAO_40m_QRP_Wifi_Pixie.ino</code> and, if you like, change the constants at the top: SSID, password, band limits, the <code>CHANNELS[]</code> table, the default LO drive levels, hang times, <code>CW_BW_HZ</code>, AGC hang and WiFi power.</li>
+  <li>Open <code>GAO_40m_QRP_Wifi_Pixie.ino</code> and, if you like, change the constants at the top: SSID, password, band limits, the <code>CHANNELS[]</code> table, the fixed LO drive levels, hang times, <code>CW_BW_HZ</code>, AGC hang and WiFi power.</li>
   <li>Upload the sketch. The serial monitor (115200 baud) prints one line with the network name and address when the radio is ready.</li>
 </ol>
 <p>Download: <a href="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie.ino">GAO_40m_QRP_Wifi_Pixie.ino</a> &middot; <a href="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_UI.png">UI screenshot</a></p>
@@ -842,7 +847,8 @@ footer a.mail{display:inline-block; margin-top:8px}
   +-70..140 Hz at 7 MHz); TX and RX move together, so the tone stays exact.
 
   Licence: transmit only within your amateur licence, with the output low-pass
-  filter in place.  Experimental firmware - no warranty.
+  filter (560p / 1u / 560p + 56p trap) in place and the LO drive left at its fixed
+  levels.  Experimental firmware - no warranty.
  ============================================================================
 */
 
@@ -892,18 +898,18 @@ static const Channel CHANNELS[] = {
 #define NUM_CH             (int)(sizeof(CHANNELS) / sizeof(CHANNELS[0]))
 #define DEFAULT_CH         1                    // 7.030 MHz
 #define DEFAULT_OFFSET_HZ  700                  // wanted RX tone = sidetone pitch
-// LO pin drive strength, ESP32-C3 pad levels 0..3 (about 5 / 10 / 20 / 40 mA).
-// TX: strong drive for full PA output.  RX: weakest drive that still switches the
-// mixer, so less LO leaks to the antenna.  Both are set in the web settings.
-#define DEFAULT_TX_DRIVE   3
-#define DEFAULT_RX_DRIVE   0
+// LO pin drive strength, ESP32-C3 pad levels 0..3 (about 5 / 10 / 20 / 40 mA). Fixed, there is
+// no user setting. TX 20 mA with R1 = 47 ohm gives about 200 mW (theoretical) and softer edges.
+// RX 5 mA is the weakest drive that still switches the mixer, so the least LO leaks out.
+#define TX_DRIVE           2
+#define RX_DRIVE           0
 #define TONE_TOL_HZ        1                    // RX LO: first divider within this of the wanted frequency (else the closest)
 #define LO_A_MAX           511                  // max fractional denominator for the RX LO search
 
 // ============================================================ 2. TIMING =====
-#define RX_HANG_MS         12                   // key up -&gt; receiver audio back
+#define RX_HANG_MS         6                    // LO back on RX -&gt; receiver audio back (raise to 8..12 if the receiver thumps after key-up)
 #define RETUNE_HANG_MS     25                   // receiver muted while the LO is retuned
-#define TX_TAIL_MS         4                    // carrier kept on a little after the PA switch turns off
+#define TX_TAIL_US         300                  // carrier kept on a little after the PA switch turns off
 #define TX_LEAD_US         100                  // LO on the TX frequency before the PA is enabled
 #define KEY_WATCHDOG_MS    1200                 // web key released if K1 is not refreshed (phone lost)
 #define TX_TIMEOUT_MS      30000UL              // maximum continuous key-down
@@ -937,8 +943,6 @@ struct Settings {
   uint8_t  agc    = 1;
   uint8_t  nb     = 1;                          // noise blanker on
   int16_t  gdb    = 40;                         // manual digital gain (dB) when AGC is off
-  uint8_t  dtx    = DEFAULT_TX_DRIVE;           // LO drive level in TX (0..3)
-  uint8_t  drx    = DEFAULT_RX_DRIVE;           // LO drive level in RX (0..3)
 } S;
 
 static volatile bool     g_keyWeb = false, g_keyPhys = false, g_tx = false, g_txLock = false;
@@ -1018,8 +1022,8 @@ static inline void loApply(const LoCfg &amp;c) {
 }
 
 static volatile int8_t g_driveNow = -1;        // drive level currently on the pin
-static inline void loSetDrive(bool tx) {        // TX / RX drive levels from the settings
-  const uint8_t lv = (tx ? S.dtx : S.drx) &amp; 3;
+static inline void loSetDrive(bool tx) {        // fixed TX / RX drive levels
+  const uint8_t lv = tx ? TX_DRIVE : RX_DRIVE;
   if (g_driveNow == (int8_t)lv) return;
   gpio_set_drive_capability((gpio_num_t)PIN_LO, (gpio_drive_cap_t)lv);
   g_driveNow = lv;
@@ -1203,9 +1207,9 @@ static void rxSample(int32_t rawQ8) {
   int32_t o = (int32_t)(((int64_t)y * G) &gt;&gt; 16);
   if (o &gt; 30000) o = 30000; else if (o &lt; -30000) o = -30000;
 
-  // soft gate (squared ramp): ~3 ms down on key-down, ~6 ms up after the hang time
+  // soft gate (squared ramp): ~3 ms down on key-down, ~3 ms up after the hang time (fast break-in)
   const int32_t gt = muted ? 0 : 32768;
-  if (rxGate &lt; gt) { rxGate += 32768 / 48; if (rxGate &gt; gt) rxGate = gt; }
+  if (rxGate &lt; gt) { rxGate += 32768 / 24; if (rxGate &gt; gt) rxGate = gt; }
   else if (rxGate &gt; gt) { rxGate -= 32768 / 24; if (rxGate &lt; gt) rxGate = gt; }
   o = (int32_t)(((int64_t)o * (((int64_t)rxGate * rxGate) &gt;&gt; 15)) &gt;&gt; 15);
   streamPush((int16_t)o, muted || rxGate &lt; 32768);
@@ -1317,9 +1321,9 @@ static int clipState() {
 
 static int buildStatus(char *b, size_t sz) {
   const int n = snprintf(b, sz,
-    &quot;{\&quot;ch\&quot;:%d,\&quot;f\&quot;:%.0f,\&quot;lo\&quot;:%.0f,\&quot;tn\&quot;:%ld,\&quot;tx\&quot;:%d,\&quot;ks\&quot;:%d,\&quot;off\&quot;:%d,\&quot;nar\&quot;:%d,\&quot;agc\&quot;:%d,\&quot;nb\&quot;:%d,\&quot;gdb\&quot;:%d,\&quot;dtx\&quot;:%d,\&quot;drx\&quot;:%d,\&quot;txok\&quot;:%d,\&quot;clip\&quot;:%d,\&quot;chs\&quot;:[&quot;,
+    &quot;{\&quot;ch\&quot;:%d,\&quot;f\&quot;:%.0f,\&quot;lo\&quot;:%.0f,\&quot;tn\&quot;:%ld,\&quot;tx\&quot;:%d,\&quot;ks\&quot;:%d,\&quot;off\&quot;:%d,\&quot;nar\&quot;:%d,\&quot;agc\&quot;:%d,\&quot;nb\&quot;:%d,\&quot;gdb\&quot;:%d,\&quot;txok\&quot;:%d,\&quot;clip\&quot;:%d,\&quot;chs\&quot;:[&quot;,
     (int)S.ch, loTx.hz, loRx.hz, (long)g_toneHz, g_tx ? 1 : 0, (int)g_ks, S.offset, S.nar, S.agc, S.nb,
-    S.gdb, (int)S.dtx, (int)S.drx, txAllowed() ? 1 : 0, clipState());
+    S.gdb, txAllowed() ? 1 : 0, clipState());
   int k = n;
   for (int i = 0; i &lt; NUM_CH &amp;&amp; k &lt; (int)sz - 40; i++) {
     const Channel &amp;c = CHANNELS[i];
@@ -1369,7 +1373,7 @@ static void txStart() {
 
 static void txStop() {
   digitalWrite(PIN_TXEN, LOW);                  // PA off (Q2 turns off)
-  vTaskDelay(pdMS_TO_TICKS(TX_TAIL_MS));        // keep the carrier clean meanwhile (other tasks keep running)
+  delayMicroseconds(TX_TAIL_US);                // LO stays on the TX frequency until Q2 is fully off
   loApply(loRx);
   loSetDrive(false);
   digitalWrite(PIN_LED, HIGH);
@@ -1408,7 +1412,6 @@ static void radioTask(void *) {
       txStop();
     }
     if (!g_tx &amp;&amp; g_rxMute &amp;&amp; !want &amp;&amp; !g_retune &amp;&amp; (int32_t)(now - g_unmuteAt) &gt;= 0) g_rxMute = false;
-    loSetDrive(g_tx);                           // a drive change from the settings takes effect at once
   }
 }
 
@@ -1445,7 +1448,7 @@ static void clSeen(int fd) {                    // IDF 6 does not call the handl
 
 // commands (WebSocket text):  K1/K0 key (K1 repeated while held = dead-man)
 //   H&lt;n&gt; TX channel (0..3: 7.023 / 7.030 / 7.055 / 7.114 MHz)   O&lt;Hz&gt; wanted RX tone   A0/A1 AGC   G&lt;dB&gt; manual gain
-//   N0/N1 CW filter   B0/B1 noise blanker   D&lt;0..3&gt; TX LO drive   R&lt;0..3&gt; RX LO drive
+//   N0/N1 CW filter   B0/B1 noise blanker
 //   S status   P heartbeat
 static void handleCmd(const char *s) {
   const long v = atol(s + 1);
@@ -1462,8 +1465,6 @@ static void handleCmd(const char *s) {
     case &#x27;G&#x27;: setManualGain((int)v); break;
     case &#x27;N&#x27;: S.nar = s[1] == &#x27;1&#x27;; break;
     case &#x27;B&#x27;: S.nb  = s[1] == &#x27;1&#x27;; break;
-    case &#x27;D&#x27;: if (v &gt;= 0 &amp;&amp; v &lt;= 3) S.dtx = (uint8_t)v; else return; break;
-    case &#x27;R&#x27;: if (v &gt;= 0 &amp;&amp; v &lt;= 3) S.drx = (uint8_t)v; else return; break;
     default: return;
   }
   g_prefsDirty = true; g_prefsStamp = millis();
@@ -1564,11 +1565,7 @@ static void prefsLoad() {
   S.agc    = prefs.getUChar(&quot;agc&quot;, 1);
   S.nb     = prefs.getUChar(&quot;nb&quot;, 1);
   S.gdb    = prefs.getShort(&quot;gdb&quot;, 40);
-  S.dtx    = prefs.getUChar(&quot;dtx&quot;, DEFAULT_TX_DRIVE);
-  S.drx    = prefs.getUChar(&quot;drx&quot;, DEFAULT_RX_DRIVE);
   prefs.end();
-  if (S.dtx &gt; 3) S.dtx = DEFAULT_TX_DRIVE;
-  if (S.drx &gt; 3) S.drx = DEFAULT_RX_DRIVE;
   if (S.ch &gt;= NUM_CH) S.ch = DEFAULT_CH;
   if (S.offset &lt; 300 || S.offset &gt; 1200) S.offset = DEFAULT_OFFSET_HZ;
   setManualGain(S.gdb);
@@ -1577,7 +1574,6 @@ static void prefsSave() {
   prefs.begin(&quot;pixie&quot;, false);
   prefs.putUChar(&quot;ch&quot;, S.ch); prefs.putShort(&quot;off&quot;, S.offset);
   prefs.putUChar(&quot;nar&quot;, S.nar); prefs.putUChar(&quot;agc&quot;, S.agc); prefs.putUChar(&quot;nb&quot;, S.nb); prefs.putShort(&quot;gdb&quot;, S.gdb);
-  prefs.putUChar(&quot;dtx&quot;, S.dtx); prefs.putUChar(&quot;drx&quot;, S.drx);
   prefs.end();
 }
 
@@ -1694,9 +1690,6 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
 &lt;div class=&quot;ov&quot; id=&quot;sheet&quot;&gt;&lt;div class=&quot;box&quot;&gt;&lt;h2&gt;SETTINGS&lt;/h2&gt;
  &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;GAIN&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;gdb&quot; min=&quot;0&quot; max=&quot;70&quot; step=&quot;1&quot; value=&quot;40&quot; aria-label=&quot;Manual digital gain&quot;&gt;&lt;span id=&quot;gv&quot;&gt;40 dB&lt;/span&gt;&lt;/div&gt;
  &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;TONE&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;off&quot; min=&quot;400&quot; max=&quot;1000&quot; step=&quot;10&quot; value=&quot;700&quot; aria-label=&quot;RX tone and sidetone&quot;&gt;&lt;span id=&quot;ov1&quot;&gt;700 Hz&lt;/span&gt;&lt;/div&gt;
- &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;TX LO&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;dtx&quot; min=&quot;0&quot; max=&quot;3&quot; step=&quot;1&quot; value=&quot;3&quot; aria-label=&quot;Transmit LO drive level&quot;&gt;&lt;span id=&quot;dtv&quot;&gt;40 mA&lt;/span&gt;&lt;/div&gt;
- &lt;div class=&quot;sl&quot;&gt;&lt;span&gt;RX LO&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;drx&quot; min=&quot;0&quot; max=&quot;3&quot; step=&quot;1&quot; value=&quot;0&quot; aria-label=&quot;Receive LO drive level&quot;&gt;&lt;span id=&quot;drv&quot;&gt;5 mA&lt;/span&gt;&lt;/div&gt;
- &lt;p style=&quot;margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace&quot;&gt;LO drive: TX LO at full gives the most power; turn it down one step if the output gets dirty. RX LO as low as possible keeps the LO from leaking out of the antenna; raise it only if the receiver goes weak.&lt;/p&gt;
  &lt;p style=&quot;margin:10px 0 0;color:var(--muted);font:11px/1.5 ui-monospace,Consolas,monospace&quot;&gt;The four channels are the classic 40&amp;nbsp;m crystal CW frequencies 7.023, 7.030, 7.055 and 7.114&amp;nbsp;MHz. TX sits on the channel and the receiver LO is set one tone below it, so you hear stations on the channel frequency. The beat tone lands within a few Hz of the tone set here; the sidetone and CW filter use the exact tone.&lt;/p&gt;
   &lt;button class=&quot;b&quot; id=&quot;close&quot;&gt;CLOSE&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;rail&quot;&gt;&lt;div class=&quot;in&quot;&gt;&lt;div class=&quot;brand&quot;&gt;VU3GAO 40m_QRP_Wifi_Pixie&lt;small&gt;WIFI CW TRANSCEIVER&lt;/small&gt;&lt;/div&gt;&lt;span class=&quot;badge&quot; id=&quot;bd&quot;&gt;OFFLINE&lt;/span&gt;&lt;button class=&quot;gear&quot; id=&quot;set&quot; aria-label=&quot;Settings&quot;&gt;&amp;#9881;&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
@@ -1723,7 +1716,7 @@ input[type=range]{accent-color:var(--blue2);height:22px;margin:0}
 var $=function(i){return document.getElementById(i)};
 function setVh(){document.documentElement.style.setProperty(&#x27;--vh&#x27;,(window.innerHeight/100)+&#x27;px&#x27;)}
 setVh();window.addEventListener(&#x27;resize&#x27;,setVh);window.addEventListener(&#x27;orientationchange&#x27;,function(){setTimeout(setVh,250)});
-var st={ch:1,f:7030002,lo:0,tn:700,tx:0,ks:0,off:700,nar:0,agc:1,nb:1,gdb:40,dtx:3,drx:0,txok:1,clip:0,chs:[]},pendT={},chN=0;
+var st={ch:1,f:7030002,lo:0,tn:700,tx:0,ks:0,off:700,nar:0,agc:1,nb:1,gdb:40,txok:1,clip:0,chs:[]},pendT={},chN=0;
 var ws=null,ctx=null,gOut=null,gRx=null,side=null,sg=null,vol=.8,keyDown=false,hb=null;
 // jitter buffer: 8 kHz ring, adaptive target (starts at 100 ms, grows after an underrun, relaxes slowly)
 var M=32767,ring=new Float32Array(M+1),wr=0,rp=0,playing=false,BASE=800,target=BASE,fillAvg=0,fade=1,lastSeq=-1,peak=0,lastFrameT=0,nextT=0,lastV=0,LEAD=.06;
@@ -1750,11 +1743,6 @@ $(&#x27;vol&#x27;).oninput=function(){vol=this.value/100;$(&#x27;vv&#x27;).textC
 function gainUI(v){$(&#x27;gdb&#x27;).value=v;$(&#x27;gdb2&#x27;).value=v;$(&#x27;gv&#x27;).textContent=v+&#x27; dB&#x27;;$(&#x27;gv2&#x27;).textContent=v+&#x27; dB&#x27;}
 [&#x27;gdb&#x27;,&#x27;gdb2&#x27;].forEach(function(id){$(id).oninput=function(){gainUI(this.value)};$(id).onchange=function(){setLocal(&#x27;gdb&#x27;,+this.value);send(&#x27;G&#x27;+this.value)}});
 $(&#x27;off&#x27;).oninput=function(){$(&#x27;ov1&#x27;).textContent=this.value+&#x27; Hz&#x27;};$(&#x27;off&#x27;).onchange=function(){setLocal(&#x27;off&#x27;,+this.value);send(&#x27;O&#x27;+this.value)};
-var MA=[&#x27;5 mA&#x27;,&#x27;10 mA&#x27;,&#x27;20 mA&#x27;,&#x27;40 mA&#x27;];
-function drvUI(){if(!(pendT.dtx&amp;&amp;Date.now()-pendT.dtx&lt;1500)){$(&#x27;dtx&#x27;).value=st.dtx;$(&#x27;dtv&#x27;).textContent=MA[st.dtx&amp;3]}
- if(!(pendT.drx&amp;&amp;Date.now()-pendT.drx&lt;1500)){$(&#x27;drx&#x27;).value=st.drx;$(&#x27;drv&#x27;).textContent=MA[st.drx&amp;3]}}
-$(&#x27;dtx&#x27;).oninput=function(){$(&#x27;dtv&#x27;).textContent=MA[this.value&amp;3]};$(&#x27;dtx&#x27;).onchange=function(){setLocal(&#x27;dtx&#x27;,+this.value);send(&#x27;D&#x27;+this.value)};
-$(&#x27;drx&#x27;).oninput=function(){$(&#x27;drv&#x27;).textContent=MA[this.value&amp;3]};$(&#x27;drx&#x27;).onchange=function(){setLocal(&#x27;drx&#x27;,+this.value);send(&#x27;R&#x27;+this.value)};
 $(&#x27;set&#x27;).onclick=function(){$(&#x27;sheet&#x27;).style.display=&#x27;flex&#x27;};$(&#x27;close&#x27;).onclick=function(){$(&#x27;sheet&#x27;).style.display=&#x27;none&#x27;};
 $(&#x27;sheet&#x27;).addEventListener(&#x27;click&#x27;,function(e){if(e.target===this)this.style.display=&#x27;none&#x27;});
 // ---------- status ----------
@@ -1763,7 +1751,6 @@ function gotStatus(o){var now=Date.now();
  if(!(pendT.off&amp;&amp;now-pendT.off&lt;1500)){$(&#x27;off&#x27;).value=st.off;$(&#x27;ov1&#x27;).textContent=st.off+&#x27; Hz&#x27;}
  if(side)side.frequency.value=st.tn;                 // sidetone = the exact received beat tone
  if(!(pendT.gdb&amp;&amp;now-pendT.gdb&lt;1500))gainUI(st.gdb);
- drvUI();
  sideUpd();draw()}
 // ---------- websocket ----------
 function conn(){try{ws=new WebSocket(&#x27;ws://&#x27;+location.host+&#x27;/ws&#x27;)}catch(e){setTimeout(conn,1000);return}
