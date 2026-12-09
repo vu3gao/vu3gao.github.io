@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="site-version" content="20261209-0952">
+<meta name="site-version" content="20261209-1613">
 <script>
 (function(){try{
   var m=document.querySelector('meta[name="site-version"]'),mine=m&&m.content;
@@ -236,8 +236,15 @@ footer a.mail{display:inline-block; margin-top:8px}
     <div class="content">
 
 <h2>A CW transceiver with a phone for a front panel</h2>
-<p>This is my take on the old Pixie. It is a 40m CW transceiver where one transistor does both jobs: product detector on receive, power amplifier on transmit. I replaced the crystal and the LM386 with an <strong>ESP32-C3 Super Mini</strong>. The ESP32 generates the 7&nbsp;MHz oscillator signal and samples the audio, and the whole radio runs from a <strong>USB-C</strong> supply.</p>
-<p>The ESP32 makes its own WiFi network. Join it with your phone, open <code>http://192.168.4.1/</code>, tap <strong>START RECEIVER</strong>, and you are listening to 40m. The phone is the front panel: channel buttons, filters, volume and a big CW key. Hold the key and you are transmitting. The receiver mutes at once and comes back a few milliseconds after you let go.</p>
+<p>The classic 40m CW Pixie is a legend in the QRP amateur radio community. It grew from George Burt GM3OXX&rsquo;s Foxx and has been built and extended by countless builders worldwide. Its minimalist genius, a single transistor working as the product detector on receive and the power amplifier on transmit, has introduced generations of hams to the magic of low-power homebrew radio.</p>
+<p>This project is a modern reimagining of that iconic circuit, designed to make building and operating a Pixie more practical and accessible than ever. Ham-band crystals have become hard to find, and a good Morse key can be hard to get or expensive, so I replaced the traditional crystal and the LM386 audio amplifier with an <strong>ESP32-C3 Super Mini</strong>. Running entirely from a simple <strong>USB-C</strong> supply, the ESP32 samples the audio and acts as a programmable frequency synthesiser, giving you instant access to four classic 40m watering holes without swapping crystals:</p>
+<ul>
+  <li><strong>7.023&nbsp;MHz and 7.030&nbsp;MHz</strong> &ndash; standard QRP calling frequencies</li>
+  <li><strong>7.055&nbsp;MHz</strong> &ndash; traditional straight-key calling frequency</li>
+  <li><strong>7.114&nbsp;MHz</strong> &ndash; beginner and Elmer CW frequency</li>
+</ul>
+<p>By using modern silicon in place of the hardest-to-source parts, this build removes the biggest hardware barriers for new builders while keeping the true soul of CW alive: <em>send by hand, receive by mind.</em></p>
+<p>Your phone takes the place of the key. The ESP32 makes its own WiFi network. Join it with your phone, open <code>http://192.168.4.1/</code>, tap <strong>START RECEIVER</strong>, and you are listening to 40m. The phone is the front panel: channel buttons, filters, volume and a big CW key. Hold the key and you are transmitting. The receiver mutes at once and comes back a few milliseconds after you let go.</p>
 
 <figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_thumb.png" alt="The WiFi Pixie web UI, receive and transmit states" width="640" height="360"><figcaption>The control page served by the ESP32-C3, rendered directly from the HTML inside the sketch (left: receiving, right: key down).</figcaption></figure>
  <figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_pcb.svg" alt="Artist impression of the WiFi Pixie on a 2 inch square PCB with the ESP32-C3 Super Mini, transistors, a small binocular 1:4 balun core with a 3-turn bifilar winding, a vertical red T37-2 toroid for L1, resistors, capacitors and and an SMA antenna connector at the top right placed. The ESP32-C3 Super Mini stands with its USB-C port at the top and the GPIO pins on its right" width="600" height="600"><figcaption>Artist&rsquo;s impression of the Pixie on a 2&nbsp;&times;&nbsp;2&nbsp;inch (50.8&nbsp;mm) board, with the real parts placed for illustration. The ESP32-C3 Super Mini has its USB-C port at the top, the RF chain runs from the LO pin (GPIO4) on its right side to the SMA connector at the top right, and the audio input (GPIO1) is at the bottom right. GPIO2 and GPIO3 between them are grounded as a guard. This is not a routed PCB layout; follow the schematic below when building.</figcaption></figure>
@@ -1839,7 +1846,7 @@ draw();conn();
 </code></pre></div>
     </div>
   </article>
-  <div class="pager"><a class="btn ghost" href="ubitx_n8me.html">&larr; uBITX V6 N8ME Firmware</a><a class="btn ghost" href="index.html#projects">Index</a></div>
+  <div class="pager"><a class="btn ghost" href="ubitx_n8me.html">&larr; uBITX V6 N8ME Firmware</a><a class="btn ghost" href="index.html#projects">Index</a><a class="btn" href="qrpft8pixie.html">40m QRP WiFi FT8 Pixie &rarr;</a></div>
 </main>
 <footer><div class="wrap">
   <div class="mono">73 DE VU3GAO</div>
