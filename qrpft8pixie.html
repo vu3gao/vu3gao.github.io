@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="site-version" content="20261210-1308">
+<meta name="site-version" content="20261210-1517">
 <script>
 (function(){try{
   var m=document.querySelector('meta[name="site-version"]'),mine=m&&m.content;
@@ -740,17 +740,17 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>FT8 needs the time to within about a second. The page sends the phone&rsquo;s clock to the radio every 3 seconds. The radio keeps the reading that arrived with the least delay, which puts it within a few milliseconds of the phone. Phones keep their clocks set from the mobile network, so no internet connection is needed. If the phone is off, the decodes show it as a common DT offset. <strong>ALIGN TO BAND</strong> in the settings moves the clock by the median DT of the last decodes.</p>
 
 <h2>Flashing the firmware</h2>
-<p>The firmware is one file. Flash it straight from a desktop browser with Espressif&rsquo;s web flasher; nothing needs to be installed.</p>
-<p>Download: <a href="GAO_40m_QRP_Wifi_FT8_Pixie/GAO_40m_QRP_Wifi_FT8_Pixie.bin" download>GAO_40m_QRP_Wifi_FT8_Pixie.bin</a> (4&nbsp;MB, merged image: bootloader, partition table and application)</p>
+<p>The firmware is one file. Flash it straight from the browser with the <a href="https://esptool.spacehuhn.com/">Spacehuhn ESP Web Tool</a>; nothing needs to be installed.</p>
+<p>Download: <a href="GAO_40m_QRP_Wifi_FT8_Pixie/GAO_40m_QRP_Wifi_FT8_Pixie.bin" download>GAO_40m_QRP_Wifi_FT8_Pixie.bin</a> (1.4&nbsp;MB, merged image: bootloader, partition table and application)</p>
 <ol>
-  <li>Use <strong>Chrome or Edge</strong> on a Windows, Mac or Linux computer. Phones and Firefox cannot talk to USB serial ports.</li>
+  <li>Use <strong>Chrome, Edge or Firefox</strong> on a Windows, Mac or Linux computer, or Chrome on an Android phone with a USB-OTG adapter. iPhones and iPads cannot talk to USB serial ports.</li>
   <li>Download <code>GAO_40m_QRP_Wifi_FT8_Pixie.bin</code> from the link above.</li>
-  <li>Plug the ESP32-C3 Super Mini into the computer with a USB-C <em>data</em> cable. If it is not seen in the next step, unplug it, hold the <strong>BOOT</strong> button, plug it back in and release the button.</li>
-  <li>Open <a href="https://espressif.github.io/esptool-js/">espressif.github.io/esptool-js</a>. Set <strong>Baudrate</strong> to 460800 and press <strong>Connect</strong>. Pick the port called <em>USB JTAG/serial debug unit</em> and press <em>Connect</em> in the browser window. The page shows <em>ESP32-C3</em> when it has found the chip.</li>
-  <li>The first time only, press <strong>Erase Flash</strong> and wait for it to finish. This clears settings left by other firmware.</li>
-  <li>In the <strong>Flash Address</strong> box enter <code>0x0</code>, then press <strong>Choose File</strong> and select <code>GAO_40m_QRP_Wifi_FT8_Pixie.bin</code>.</li>
-  <li>Press <strong>Program</strong> and wait until the log shows that it is done (about a minute).</li>
-  <li>Press <strong>Disconnect</strong>, then press the <strong>RST</strong> button on the board or unplug and plug it in again. The radio starts its WiFi network <code>GAO_40m_FT8_Pixie</code>.</li>
+  <li>Plug the ESP32-C3 Super Mini in with a USB-C <em>data</em> cable. If it is not seen in the next step, unplug it, hold the <strong>BOOT</strong> button, plug it back in and release the button.</li>
+  <li>Open <a href="https://esptool.spacehuhn.com/">esptool.spacehuhn.com</a> and press <strong>Connect</strong>. Pick the port called <em>USB JTAG/serial debug unit</em> and allow access. The tool finds the ESP32-C3 by itself.</li>
+  <li>Press <strong>Erase</strong> and wait until it reports that the flash is erased. This clears settings left by other firmware.</li>
+  <li>Add the file <code>GAO_40m_QRP_Wifi_FT8_Pixie.bin</code> and set its address to <code>0x0</code>.</li>
+  <li>Press <strong>Program</strong> and wait until it reports that it is done (about a minute).</li>
+  <li>Press the <strong>RST</strong> button on the board, or unplug it and plug it in again. The radio starts its WiFi network <code>GAO_40m_FT8_Pixie</code>.</li>
 </ol>
 <div class="callout-box"><div class="callout-title">Check it before you connect an antenna</div>
 <p>Open the page, tap &#9881; and press <strong>SELF TEST</strong>. The radio decodes a stored 15-second FT8 recording and shows how many of the 18 known messages it found and how long it took. On my board it finds 12 of them in about 0.65&nbsp;s; the ones it misses are weak or start late in that recording. That checks the decoder and the firmware without any RF. Then follow the bring-up steps below.</p></div>

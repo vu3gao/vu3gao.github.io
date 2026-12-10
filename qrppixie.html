@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="site-version" content="20261210-1308">
+<meta name="site-version" content="20261210-1517">
 <script>
 (function(){try{
   var m=document.querySelector('meta[name="site-version"]'),mine=m&&m.content;
@@ -774,17 +774,17 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>That is about 24 parts for the whole radio. Power it from a USB supply and cable that can deliver at least 1&nbsp;A. The ESP32 with WiFi takes 100&ndash;250&nbsp;mA on its own and the PA adds up to about 0.2&nbsp;A.</p>
 
 <h2>Flashing the firmware</h2>
-<p>The firmware is one file. Flash it straight from a desktop browser with Espressif&rsquo;s web flasher; nothing needs to be installed.</p>
-<p>Download: <a href="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie.bin" download>GAO_40m_QRP_Wifi_Pixie.bin</a> (4&nbsp;MB, merged image: bootloader, partition table and application)</p>
+<p>The firmware is one file. Flash it straight from the browser with the <a href="https://esptool.spacehuhn.com/">Spacehuhn ESP Web Tool</a>; nothing needs to be installed.</p>
+<p>Download: <a href="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie.bin" download>GAO_40m_QRP_Wifi_Pixie.bin</a> (1.2&nbsp;MB, merged image: bootloader, partition table and application)</p>
 <ol>
-  <li>Use <strong>Chrome or Edge</strong> on a Windows, Mac or Linux computer. Phones and Firefox cannot talk to USB serial ports.</li>
+  <li>Use <strong>Chrome, Edge or Firefox</strong> on a Windows, Mac or Linux computer, or Chrome on an Android phone with a USB-OTG adapter. iPhones and iPads cannot talk to USB serial ports.</li>
   <li>Download <code>GAO_40m_QRP_Wifi_Pixie.bin</code> from the link above.</li>
-  <li>Plug the ESP32-C3 Super Mini into the computer with a USB-C <em>data</em> cable. If it is not seen in the next step, unplug it, hold the <strong>BOOT</strong> button, plug it back in and release the button.</li>
-  <li>Open <a href="https://espressif.github.io/esptool-js/">espressif.github.io/esptool-js</a>. Set <strong>Baudrate</strong> to 460800 and press <strong>Connect</strong>. Pick the port called <em>USB JTAG/serial debug unit</em> and press <em>Connect</em> in the browser window. The page shows <em>ESP32-C3</em> when it has found the chip.</li>
-  <li>The first time only, press <strong>Erase Flash</strong> and wait for it to finish. This clears settings left by other firmware.</li>
-  <li>In the <strong>Flash Address</strong> box enter <code>0x0</code>, then press <strong>Choose File</strong> and select <code>GAO_40m_QRP_Wifi_Pixie.bin</code>.</li>
-  <li>Press <strong>Program</strong> and wait until the log shows that it is done (about a minute).</li>
-  <li>Press <strong>Disconnect</strong>, then press the <strong>RST</strong> button on the board or unplug and plug it in again. The radio starts its WiFi network <code>GAO_40m_QRP_Pixie</code>.</li>
+  <li>Plug the ESP32-C3 Super Mini in with a USB-C <em>data</em> cable. If it is not seen in the next step, unplug it, hold the <strong>BOOT</strong> button, plug it back in and release the button.</li>
+  <li>Open <a href="https://esptool.spacehuhn.com/">esptool.spacehuhn.com</a> and press <strong>Connect</strong>. Pick the port called <em>USB JTAG/serial debug unit</em> and allow access. The tool finds the ESP32-C3 by itself.</li>
+  <li>Press <strong>Erase</strong> and wait until it reports that the flash is erased. This clears settings left by other firmware.</li>
+  <li>Add the file <code>GAO_40m_QRP_Wifi_Pixie.bin</code> and set its address to <code>0x0</code>.</li>
+  <li>Press <strong>Program</strong> and wait until it reports that it is done (about a minute).</li>
+  <li>Press the <strong>RST</strong> button on the board, or unplug it and plug it in again. The radio starts its WiFi network <code>GAO_40m_QRP_Pixie</code>.</li>
 </ol>
 <div class="callout-box"><div class="callout-title">Check it before you fit the transistors</div>
 <p>Join the WiFi network, open the page and tap <strong>START RECEIVER</strong>. The display should show the channel and its frequency, and the channel buttons should change it. That checks the firmware and the phone link without any RF. Then follow the bring-up steps below.</p></div>
