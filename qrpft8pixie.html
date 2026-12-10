@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="site-version" content="20261210-1834">
+<meta name="site-version" content="20261210-1851">
 <script>
 (function(){try{
   var m=document.querySelector('meta[name="site-version"]'),mine=m&&m.content;
@@ -239,7 +239,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>FT8 is a good match for a rig like this. It gets through at very low power, and a QSO is a fixed sequence of short messages, so there is nothing to type. The hard part was making clean FT8 tones without a Si5351. How that works is described below.</p>
 
 <figure class="shot"><img src="GAO_40m_QRP_Wifi_FT8_Pixie/GAO_40m_QRP_Wifi_FT8_Pixie_UI.png" alt="The FT8 Pixie page on a phone: frequency, slot clock, waterfall, list of decodes and the QSO panel" width="400" height="790"><figcaption>The control page served by the ESP32-C3: slot clock, waterfall, the decodes of the last 15 seconds, and the QSO panel with CALL CQ and HALT TX.</figcaption></figure>
- <figure class="shot"><img src="GAO_40m_QRP_Wifi_FT8_Pixie/GAO_40m_QRP_Wifi_FT8_Pixie_pcb.svg" alt="Artist impression of the FT8 Pixie on a 2 inch square PCB: the ESP32-C3 Super Mini with its USB-C port at the top, Q1 a 2N2219A in a clip-on star heat sink, the 2N2222A PA switch, the small binocular 1:4 transformer, the red T37-2 toroid for L1, resistors, capacitors and an SMA antenna connector at the top right" width="600" height="600"><figcaption>Artist&rsquo;s impression of the FT8 Pixie on a 2&nbsp;&times;&nbsp;2&nbsp;inch (50.8&nbsp;mm) board, with the real parts placed for illustration. Q1 is the 2N2219A in its TO-39 metal can, pushed into a clip-on star heat sink, and C<sub>bp1</sub> is 47&nbsp;nF. The ESP32-C3 Super Mini has its USB-C port at the top, the RF chain runs from the LO pin (GPIO4) on its right side to the SMA connector at the top right, and the audio input (GPIO1) is at the bottom right. GPIO2 and GPIO3 between them are grounded as a guard. This is not a routed PCB layout; follow the schematic below when building.</figcaption></figure>
+ <figure class="shot"><img src="GAO_40m_QRP_Wifi_FT8_Pixie/GAO_40m_QRP_Wifi_FT8_Pixie_pcb.svg?v=2n2219a-lpf470" alt="Artist impression of the FT8 Pixie on a 2 inch square PCB: the ESP32-C3 Super Mini with its USB-C port at the top, Q1 a 2N2219A in a clip-on star heat sink, the 2N2222A PA switch, the small binocular 1:4 transformer, the red T37-2 toroid for L1, resistors, capacitors and an SMA antenna connector at the top right" width="600" height="600"><figcaption>Artist&rsquo;s impression of the FT8 Pixie on a 2&nbsp;&times;&nbsp;2&nbsp;inch (50.8&nbsp;mm) board, with the real parts placed for illustration. Q1 is the 2N2219A in its TO-39 metal can, pushed into a clip-on star heat sink, and C<sub>bp1</sub> is 47&nbsp;nF. The ESP32-C3 Super Mini has its USB-C port at the top, the RF chain runs from the LO pin (GPIO4) on its right side to the SMA connector at the top right, and the audio input (GPIO1) is at the bottom right. GPIO2 and GPIO3 between them are grounded as a guard. This is not a routed PCB layout; follow the schematic below when building.</figcaption></figure>
 
 <h3>Specifications</h3>
 <div class="spec-grid">
