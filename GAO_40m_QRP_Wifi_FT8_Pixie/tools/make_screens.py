@@ -18,8 +18,8 @@ DEC_TX = [[31,-11,3,1240,6,"VU3GAO JA1ABC -14"],[32,-6,2,640,1,"CQ HS0ZZZ OK03"]
           [37,4,1,2475,0,"JH2XYZ VK6ABC R-03"]]
 def make(name, tx):
     st = {"ty":"s","tok":1,"utc":0,"tx":1 if tx else 0,"st":"RRPT" if tx else "IDLE","dx":"JA1ABC" if tx else "","dg":"PM95",
-          "msg":"JA1ABC VU3GAO R-07" if tx else "","par":1,"try":0,"my":"VU3GAO","gr":"MK82","fo":1500,"md":1,"gap":6.5,"serr":0.6,
-          "sb":1492.5,"dms":1080,"nd":9,"nc":88,"dt":20,"clip":0,"lvl":-38,"heap":28000,"drop":0,"rxo":-45,"self":12}
+          "msg":"JA1ABC VU3GAO R-07" if tx else "","par":1,"try":0,"my":"VU3GAO","gr":"MK82","fo":1500,"te":0.88,
+          "tb":1628.0,"dms":1080,"nd":9,"nc":88,"dt":20,"clip":0,"lvl":-38,"heap":28000,"drop":0,"rxo":-45,"self":12}
     dec = {"ty":"d","sl":T0 // 15000 - 1,"ms":1080,"self":0,"d":DEC_TX if tx else DEC}
     sig = [(1240,1),(640,.8),(1873,1),(2210,.5),(905,.9),(1560,.4),(2475,1),(415,.7),(2660,.6)]
     txsig = "if(%s&&r<60){var c=Math.round((1500-200)/6.25);for(var j=0;j<8;j++){if(c+j<433)u[c+j]=Math.max(u[c+j],rnd()>.6?140:95)}}" % ("true" if tx else "false")

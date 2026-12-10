@@ -9,19 +9,14 @@
   (clip-on TO-39 heat sink: FT8 keys down for 12.6 s at a time), Cbp1 = 47 nF
   so the audio reaches 3 kHz, and the 40m pi filter.  No Si5351.
 
-    LO / TX ENGINE  The LO is the I2S MCLK divider, 160 MHz / (22 + b/a).  For
-                    FT8 the divider is used as a coarse oscillator: the ~760
-                    divider settings that fall inside the 3 kHz FT8 window are
-                    put in a table, and a 16 kHz timer interrupt switches
-                    between the two settings either side of the wanted
-                    frequency with phase-error feedback (first-order delta-
-                    sigma).  The average frequency is exact, the FT8 GFSK tone
-                    shaping is followed, and the phase error stays below
-                    gap / (2 x 16 kHz): about 0.1 deg in the dense parts of the
-                    window, 0.5 deg in the worst hole (theoretical figures).
-                    SNAP mode is the fall-back: one fixed divider per tone,
-                    hard tone steps, at the TX offset where the eight dividers
-                    fit the 6.25 Hz grid best.
+    LO / TX ENGINE  The LO is the I2S MCLK divider, 160 MHz / (22 + b/a).  The
+                    ~760 divider settings inside the 3 kHz FT8 window are put
+                    in a table.  For each transmission the eight FT8 tones are
+                    placed at the offset (within +-150 Hz of the chosen one)
+                    where eight table settings fit the 6.25 Hz grid best,
+                    typically within 1 Hz.  A timer interrupt loads one setting
+                    per 160 ms symbol, so the divider is written only 79 times
+                    per transmission and the carrier stays clean.
     RX DSP          ADC 64 kHz -> 12.8 kHz -> 2.9 kHz low-pass -> 6400 Hz,
                     one 1024-sample block per FT8 symbol, aligned to the slot.
     FT8 ENGINE      2048-point FFT per symbol (in place, int16 history) into a
@@ -59,7 +54,6 @@
 #include "soc/gpio_sig_map.h"
 #include "esp_rom_gpio.h"
 #include "esp_adc/adc_continuous.h"
-#include "esp_cpu.h"
 #include "src/ft8/decode.h"
 #include "src/ft8/encode.h"
 #include "src/ft8/message.h"
@@ -120,11 +114,7 @@
 #define SLOT_US            15000000LL
 #define TX_START_MS        500                  // FT8 transmissions start 0.5 s into the slot
 #define TX_LATE_MS         1500                 // latest start (still ends before the slot does)
-#define TX_TICK_HZ         16000                // delta-sigma rate
-#define TX_SPS             2560                 // ticks per symbol (0.16 s)
-#define TX_SUB             40                   // ticks per GFSK step
-#define TX_NSUB            64                   // GFSK steps per symbol
-#define TX_TOTAL           (FT8_NN * TX_SPS)
+#define TX_SYMBOL_US       160000               // one FT8 symbol
 #define TX_RAMP_MS         5                    // per drive step at start / end
 #define QSO_MAX_TRIES      6
 #define CQ_MAX_TRIES       10
@@ -180,7 +170,6 @@ struct Settings {
   char    call[12] = "";
   char    grid[5]  = "";
   int16_t txHz     = DEFAULT_TX_HZ;             // TX audio offset of the lowest tone
-  uint8_t mode     = 1;                         // 1 = SMOOTH (delta-sigma GFSK), 0 = SNAP
 } S;
 
 static Preferences prefs;
@@ -197,7 +186,6 @@ static volatile bool g_statusReq = true, g_prefsDirty = false;
 static volatile uint32_t g_prefsStamp = 0;
 static volatile uint32_t g_clipN = 0, g_smpN = 0;
 static volatile bool g_txActive = false, g_txAbort = false, g_decBusy = false, g_selfTestReq = false;
-static volatile uint32_t g_isrCyc = 0, g_isrMax = 0, g_isrN = 0;     // TX interrupt load (CPU cycles)
 static volatile int g_inflight[MAX_CLIENTS];
 static portMUX_TYPE g_wsMux = portMUX_INITIALIZER_UNLOCKED;
 static int g_tFind = 0, g_tAp = 0, g_apN = 0;                       // decoder profile (ms) / AP decodes
@@ -264,9 +252,8 @@ static Lvl      g_lv[LV_MAX];
 static int      g_nLv = 0;
 static uint32_t g_rxReg = 0;
 static int32_t  g_rxFq = 0;                     // RX LO - dial, Hz x 1024
-static uint32_t g_snapReg[8];                   // SNAP: one divider register per tone
-static int32_t  g_snapBase = 0, g_snapErr = 0;  // Hz x 1024
-static int32_t  g_gapWorst = 0;                 // largest table gap over the TX span (Hz x 1024)
+static uint32_t g_toneReg[8];                   // one divider register per FT8 tone
+static int32_t  g_toneBase = 0, g_toneErr = 0;  // tone 0 offset / worst tone error, Hz x 1024
 
 static uint32_t divReg(int a, int b) {
   DivConf v; v.val = 0;
@@ -315,16 +302,10 @@ static int lvNearest(int32_t fq) {
   if (i + 1 < g_nLv && llabs((int64_t)g_lv[i + 1].fq - fq) < llabs((int64_t)g_lv[i].fq - fq)) return i + 1;
   return i;
 }
-// prepare both TX plans for the current TX offset
+// place the eight tones near the chosen TX offset: the base (0.25 Hz steps, +-150 Hz) where the
+// nearest table settings fit the 6.25 Hz grid best
 static void loPlan() {
   const int32_t base = (int32_t)S.txHz * 1024;
-  // SMOOTH: worst table gap over the GFSK span (base - 3 Hz .. base + 47 Hz)
-  int i0 = lvFind(base - 3 * 1024), i1 = lvFind(base + 47 * 1024) + 1;
-  if (i1 >= g_nLv) i1 = g_nLv - 1;
-  int32_t gw = 0;
-  for (int i = i0; i < i1; i++) if (g_lv[i + 1].fq - g_lv[i].fq > gw) gw = g_lv[i + 1].fq - g_lv[i].fq;
-  g_gapWorst = gw;
-  // SNAP: best base within +-150 Hz (0.25 Hz steps): smallest worst tone error
   int32_t bestErr = INT32_MAX, bestBase = base;
   for (int32_t b = base - 150 * 1024; b <= base + 150 * 1024; b += 256) {
     if (b < TX_MIN_HZ * 1024 || b > TX_MAX_HZ * 1024) continue;
@@ -335,8 +316,8 @@ static void loPlan() {
     }
     if (we < bestErr || (we == bestErr && llabs((int64_t)b - base) < llabs((int64_t)bestBase - base))) { bestErr = we; bestBase = b; }
   }
-  g_snapBase = bestBase; g_snapErr = bestErr;
-  for (int k = 0; k < 8; k++) g_snapReg[k] = g_lv[lvNearest(bestBase + k * 6400)].reg;
+  g_toneBase = bestBase; g_toneErr = bestErr;
+  for (int k = 0; k < 8; k++) g_toneReg[k] = g_lv[lvNearest(bestBase + k * 6400)].reg;
 }
 
 static volatile int8_t g_driveNow = -1;
@@ -364,69 +345,25 @@ static void loInit() {
   loSetDrive(RX_DRIVE);
 }
 
-// ---- TX tick interrupt: 16 kHz, SMOOTH = delta-sigma over the divider table --
+// ---- TX symbol timer: one interrupt per 160 ms symbol loads that tone's divider ----
 static gptimer_handle_t g_tim = nullptr;
-static volatile uint32_t g_txTick = 0;
+static volatile uint32_t g_txSym = 0;           // symbols sent so far
 static uint8_t  g_txTones[FT8_NN];
-static uint8_t  g_txMode = 1;
-static int32_t  g_txBase = 0;                   // Hz x 1024 of tone 0
-static int32_t  g_pulse[3 * TX_NSUB];           // GFSK (BT = 2) frequency pulse, Q15, sums to 1
-static int      g_dsK = 0, g_dsCur = -1;
-static int32_t  g_dsErr = 0, g_dsTgt = 0;
 
-static inline int32_t IRAM_ATTR gfskTarget(uint32_t t) {
-  const int u = t / TX_SUB, n = u / TX_NSUB, q = u % TX_NSUB;
-  int32_t acc = 0;
-  for (int j = -1; j <= 1; j++) {
-    int m = n + j; if (m < 0) m = 0; if (m >= FT8_NN) m = FT8_NN - 1;
-    acc += (int32_t)g_txTones[m] * g_pulse[q + (1 - j) * TX_NSUB];
-  }
-  return g_txBase + (int32_t)(((int64_t)acc * 6400) >> 15);          // 6.25 Hz per tone
-}
-static inline void IRAM_ATTR isrLoad(uint32_t c0) {
-  const uint32_t d = esp_cpu_get_cycle_count() - c0;
-  g_isrCyc = g_isrCyc + d; g_isrN = g_isrN + 1; if (d > g_isrMax) g_isrMax = d;
-}
 static bool IRAM_ATTR txIsr(gptimer_handle_t, const gptimer_alarm_event_data_t *, void *) {
-  const uint32_t c0 = esp_cpu_get_cycle_count();
-  const uint32_t t = g_txTick;
-  if (t >= TX_TOTAL) return false;              // hold the last setting until the PA is off
-  g_txTick = t + 1;
-  if (g_txMode == 0) {                          // SNAP: one divider per symbol
-    if (t % TX_SPS == 0) I2S0.tx_clkm_div_conf.val = g_snapReg[g_txTones[t / TX_SPS]];
-    isrLoad(c0);
-    return false;
-  }
-  if (t % TX_SUB == 0) {
-    g_dsTgt = gfskTarget(t);
-    while (g_dsK + 2 < g_nLv && g_lv[g_dsK + 1].fq <= g_dsTgt) g_dsK++;
-    while (g_dsK > 0 && g_lv[g_dsK].fq > g_dsTgt) g_dsK--;
-  }
-  const int32_t elo = g_dsErr + g_lv[g_dsK].fq - g_dsTgt, ehi = g_dsErr + g_lv[g_dsK + 1].fq - g_dsTgt;
-  int c;
-  if ((elo < 0 ? -elo : elo) <= (ehi < 0 ? -ehi : ehi)) { c = g_dsK; g_dsErr = elo; }
-  else { c = g_dsK + 1; g_dsErr = ehi; }
-  if (c != g_dsCur) { I2S0.tx_clkm_div_conf.val = g_lv[c].reg; g_dsCur = c; }
-  isrLoad(c0);
+  const uint32_t n = g_txSym + 1;               // symbol 0 was loaded before the timer started
+  if (n > FT8_NN) return false;
+  g_txSym = n;
+  if (n < FT8_NN) I2S0.tx_clkm_div_conf.val = g_toneReg[g_txTones[n]];
   return false;
 }
 static void txTimerInit() {
-  const float k = (float)M_PI * sqrtf(2.0f / logf(2.0f)), bt = 2.0f;
-  float p[3 * TX_NSUB];
-  for (int i = 0; i < 3 * TX_NSUB; i++) {
-    const float tau = (i + 0.5f) / TX_NSUB - 1.0f;                    // symbol starts at tau = 0
-    p[i] = 0.5f * (erff(k * bt * tau) - erff(k * bt * (tau - 1.0f)));
-  }
-  for (int q = 0; q < TX_NSUB; q++) {                                 // exact partition of unity
-    const float s = p[q] + p[q + TX_NSUB] + p[q + 2 * TX_NSUB];
-    for (int j = 0; j < 3; j++) g_pulse[q + j * TX_NSUB] = (int32_t)lrintf(32768.0f * p[q + j * TX_NSUB] / s);
-  }
   gptimer_config_t tc = {};
-  tc.clk_src = GPTIMER_CLK_SRC_DEFAULT; tc.direction = GPTIMER_COUNT_UP; tc.resolution_hz = 10000000;
+  tc.clk_src = GPTIMER_CLK_SRC_DEFAULT; tc.direction = GPTIMER_COUNT_UP; tc.resolution_hz = 1000000;
   if (gptimer_new_timer(&tc, &g_tim) != ESP_OK) { g_tim = nullptr; Serial.println("timer failed"); return; }
   gptimer_event_callbacks_t cb = {}; cb.on_alarm = txIsr;
   gptimer_register_event_callbacks(g_tim, &cb, nullptr);
-  gptimer_alarm_config_t al = {}; al.alarm_count = 10000000 / TX_TICK_HZ; al.reload_count = 0; al.flags.auto_reload_on_alarm = true;
+  gptimer_alarm_config_t al = {}; al.alarm_count = TX_SYMBOL_US; al.reload_count = 0; al.flags.auto_reload_on_alarm = true;
   gptimer_set_alarm_action(g_tim, &al);
   gptimer_enable(g_tim);
 }
@@ -1056,15 +993,10 @@ static void transmit() {
   xSemaphoreTake(g_mx, portMAX_DELAY);
   memcpy(g_txTones, Q.tones, FT8_NN);
   xSemaphoreGive(g_mx);
-  g_txMode = S.mode;
   loPlan();
-  g_txBase = (int32_t)S.txHz * 1024;
-  g_txTick = 0; g_dsErr = 0; g_dsCur = -1;
-  g_dsTgt = gfskTarget(0); g_dsK = lvFind(g_dsTgt);
-  if (g_dsK > g_nLv - 2) g_dsK = g_nLv - 2;
-  I2S0.tx_clkm_div_conf.val = g_txMode ? g_lv[g_dsK].reg : g_snapReg[g_txTones[0]];
+  g_txSym = 0;
+  I2S0.tx_clkm_div_conf.val = g_toneReg[g_txTones[0]];
   g_txAbort = false;
-  g_isrCyc = 0; g_isrMax = 0; g_isrN = 0;
   g_txActive = true;
   loSetDrive(0);
   digitalWrite(PIN_TXEN, HIGH);                 // PA on
@@ -1072,10 +1004,10 @@ static void transmit() {
   gptimer_set_raw_count(g_tim, 0);
   gptimer_start(g_tim);
   const int64_t txT0 = esp_timer_get_time();
-  Serial.printf("TX start %s mode=%d base=%d Hz\n", Q.text, g_txMode, S.txHz);
+  Serial.printf("TX start %s, tones at %.1f Hz\n", Q.text, g_toneBase / 1024.0);
   requestStatus();
   for (int lv = 1; lv <= TX_DRIVE; lv++) { vTaskDelay(pdMS_TO_TICKS(TX_RAMP_MS)); loSetDrive(lv); }   // soft start
-  while (g_txTick < TX_TOTAL && !g_txAbort) vTaskDelay(pdMS_TO_TICKS(10));
+  while (g_txSym < FT8_NN && !g_txAbort) vTaskDelay(pdMS_TO_TICKS(10));
   for (int lv = TX_DRIVE - 1; lv >= 0; lv--) { loSetDrive(lv); vTaskDelay(pdMS_TO_TICKS(TX_RAMP_MS)); }  // soft stop
   digitalWrite(PIN_TXEN, LOW);                  // PA off
   vTaskDelay(1);
@@ -1084,10 +1016,8 @@ static void transmit() {
   loSetDrive(RX_DRIVE);
   digitalWrite(PIN_LED, HIGH);
   g_txActive = false;
-  Serial.printf("TX end   ticks=%u (%u expected) %lld ms%s, ISR avg %u max %u cycles = %.1f%% CPU, heap %u (min %u), phones %d\n", (unsigned)g_txTick,
-                (unsigned)TX_TOTAL, (long long)((esp_timer_get_time() - txT0) / 1000), g_txAbort ? " ABORTED" : "",
-                (unsigned)(g_isrN ? g_isrCyc / g_isrN : 0), (unsigned)g_isrMax,
-                g_isrN ? 100.0 * (g_isrCyc / (double)g_isrN) * TX_TICK_HZ / 160e6 : 0.0,
+  Serial.printf("TX end   %u/%u symbols, %lld ms%s, heap %u (min %u), phones %d\n", (unsigned)g_txSym, (unsigned)FT8_NN,
+                (long long)((esp_timer_get_time() - txT0) / 1000), g_txAbort ? " ABORTED" : "",
                 (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMinFreeHeap(), clCount());
   requestStatus();
 }
@@ -1162,11 +1092,11 @@ static int buildStatus(char *b, size_t sz) {
   xSemaphoreTake(g_mx, portMAX_DELAY);
   const int n = snprintf(b, sz,
     "{\"ty\":\"s\",\"tok\":%d,\"utc\":%.0f,\"tx\":%d,\"st\":\"%s\",\"dx\":\"%s\",\"dg\":\"%s\",\"msg\":\"%s\",\"par\":%d,\"try\":%d,"
-    "\"my\":\"%s\",\"gr\":\"%s\",\"fo\":%d,\"md\":%d,\"gap\":%.1f,\"serr\":%.2f,\"sb\":%.1f,\"dms\":%d,\"nd\":%d,\"nc\":%d,\"dt\":%d,"
+    "\"my\":\"%s\",\"gr\":\"%s\",\"fo\":%d,\"te\":%.2f,\"tb\":%.1f,\"dms\":%d,\"nd\":%d,\"nc\":%d,\"dt\":%d,"
     "\"clip\":%d,\"lvl\":%d,\"heap\":%u,\"drop\":%u,\"rxo\":%.1f,\"self\":%d,\"ap\":%d}",
     g_timeOk ? 1 : 0, g_timeOk ? (double)(utcUs() / 1000) : 0.0, g_txActive ? 1 : 0, QST[Q.st], Q.dx, Q.grid,
-    Q.st != Q_IDLE ? Q.text : "", Q.parity, Q.tries, S.call, S.grid, S.txHz, S.mode,
-    g_gapWorst / 1024.0, g_snapErr / 1024.0, g_snapBase / 1024.0, g_decMs, g_decN, g_decCand, g_dtMed,
+    Q.st != Q_IDLE ? Q.text : "", Q.parity, Q.tries, S.call, S.grid, S.txHz,
+    g_toneErr / 1024.0, g_toneBase / 1024.0, g_decMs, g_decN, g_decCand, g_dtMed,
     clipState(), (int)g_rxDb, (unsigned)ESP.getFreeHeap(), (unsigned)g_dropN, g_rxFq / 1024.0, g_selfMatch, g_apN);
   xSemaphoreGive(g_mx);
   return n;
@@ -1290,7 +1220,7 @@ static void clSeen(int fd) {
 static void prefsSave();
 // commands (WebSocket text):
 //   T<ms> phone clock   P heartbeat   S status   L log
-//   M<CALL> <GRID> station   F<Hz> TX offset   W0/W1 TX mode SNAP / SMOOTH
+//   M<CALL> <GRID> station   F<Hz> TX offset
 //   C call CQ (again = stop)   Q<id> answer decode <id>   H halt   A align clock   X self test
 static void handleCmd(char *s) {
   const long v = atol(s + 1);
@@ -1313,7 +1243,6 @@ static void handleCmd(char *s) {
       } else postMsg("ALIGN needs at least 3 decodes");
       return;
     case 'F': if (v >= TX_MIN_HZ && v <= TX_MAX_HZ) { S.txHz = (int16_t)v; if (!g_txActive) loPlan(); } else return; break;   // a TX in progress keeps its plan
-    case 'W': S.mode = s[1] == '1' ? 1 : 0; break;
     case 'M': {
       char call[16] = "", grid[8] = "";
       sscanf(s + 1, "%15s %7s", call, grid);
@@ -1417,16 +1346,15 @@ static void prefsLoad() {
   prefs.getString("call", S.call, sizeof(S.call));
   prefs.getString("grid", S.grid, sizeof(S.grid));
   S.txHz = prefs.getShort("txhz", DEFAULT_TX_HZ);
-  S.mode = prefs.getUChar("mode", 1);
+  if (prefs.isKey("mode")) prefs.remove("mode");  // TX mode setting of earlier versions
   prefs.end();
   if (S.txHz < TX_MIN_HZ || S.txHz > TX_MAX_HZ) S.txHz = DEFAULT_TX_HZ;
-  if (S.mode > 1) S.mode = 1;
   if (!isGrid(S.grid)) S.grid[0] = 0;
 }
 static void prefsSave() {
   prefs.begin("ft8pixie", false);
   prefs.putString("call", S.call); prefs.putString("grid", S.grid);
-  prefs.putShort("txhz", S.txHz); prefs.putUChar("mode", S.mode);
+  prefs.putShort("txhz", S.txHz);
   prefs.end();
 }
 
@@ -1471,7 +1399,7 @@ void loop() {
   dns.processNextRequest();
   const uint32_t now = millis();
   if (g_prefsDirty && !g_txActive && (now - g_prefsStamp) > 3000) { g_prefsDirty = false; prefsSave(); }
-  // serial console: 'x' = self test, '?' = state, '!<cmd>' = any phone command (e.g. !T<ms>, !C, !H)
+  // serial console: 'x' = self test, '?' = state, 't' = TX message and tones, '!<cmd>' = any phone command (e.g. !T<ms>, !C, !H)
   static char line[64]; static int ln = 0;
   while (Serial.available()) {
     const int c = Serial.read();
@@ -1484,11 +1412,18 @@ void loop() {
     } else if (!strncmp(line, "xa* ", 4)) {          // same, also on candidates that decoded normally (AP check)
       g_apTestDe[0] = 0; sscanf(line + 4, "%11s %11s", g_apTestTo, g_apTestDe); g_apTestAll = true; g_selfTestReq = true;
     }
+    else if (!strcmp(line, "t")) {                  // TX message, its 79 tones and where they are placed
+      xSemaphoreTake(g_mx, portMAX_DELAY);
+      char tn[FT8_NN + 1]; for (int i = 0; i < FT8_NN; i++) tn[i] = '0' + Q.tones[i]; tn[FT8_NN] = 0;
+      Serial.printf("t msg=\"%s\" ok=%d offset=%d Hz tones at %.2f Hz, worst tone error %.2f Hz\n  tones %s\n",
+        Q.text, Q.ok ? 1 : 0, S.txHz, g_toneBase / 1024.0, g_toneErr / 1024.0, tn);
+      xSemaphoreGive(g_mx);
+    }
     else if (!strcmp(line, "?")) {
       const int64_t u = utcUs();
-      Serial.printf("? t=%lld.%03d slot=%u st=%s tx=%d tick=%u ok=%d par=%d tries=%d heap=%u min=%u drop=%u phones=%d hreset=%u msg=\"%s\"\n",
+      Serial.printf("? t=%lld.%03d slot=%u st=%s tx=%d sym=%u ok=%d par=%d tries=%d heap=%u min=%u drop=%u phones=%d hreset=%u msg=\"%s\"\n",
         (long long)(u / 1000000), (int)((u / 1000) % 1000), (unsigned)(u / SLOT_US), QST[Q.st], g_txActive ? 1 : 0,
-        (unsigned)g_txTick, Q.ok ? 1 : 0, Q.parity, Q.tries, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMinFreeHeap(),
+        (unsigned)g_txSym, Q.ok ? 1 : 0, Q.parity, Q.tries, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMinFreeHeap(),
         (unsigned)g_dropN, clCount(), (unsigned)g_heapResets, Q.text);
     } else if (line[0] == '!') handleCmd(line + 1);
   }
@@ -1588,8 +1523,6 @@ main{flex:1 1 auto;min-height:0;width:100%;max-width:560px;margin:0 auto;display
  <h2>TX FREQUENCY</h2>
  <div class="sl"><span>TX</span><input type="range" id="fo" min="300" max="2800" step="5" value="1500" aria-label="Transmit audio offset"><span id="fov">1500 Hz</span></div>
  <p class="note" id="foq"></p>
- <div class="row r2" style="margin-top:6px"><button class="b" id="mS">SMOOTH</button><button class="b" id="mN">SNAP</button></div>
- <p class="note"><b>SMOOTH</b> switches between the divider settings 16000 times a second, so the tones are exact and shaped like WSJT-X. <b>SNAP</b> uses one fixed setting per tone, moved to the nearest offset where they fit best.</p>
  <h2>CLOCK</h2>
  <p class="note" id="ck">-</p>
  <div class="row r2" style="margin-top:6px"><button class="b" id="al">ALIGN TO BAND</button><button class="b" id="st">SELF TEST</button></div>
@@ -1625,7 +1558,7 @@ main{flex:1 1 auto;min-height:0;width:100%;max-width:560px;margin:0 auto;display
 var $=function(i){return document.getElementById(i)};
 function setVh(){document.documentElement.style.setProperty('--vh',(window.innerHeight/100)+'px')}
 setVh();window.addEventListener('resize',setVh);
-var st={self:-1,lvl:-99,heap:0,nc:0,tok:0,tx:0,st:'IDLE',dx:'',msg:'',my:'',gr:'',fo:1500,md:1,gap:0,serr:0,sb:1500,dms:0,nd:0,dt:0,par:0},ws=null,hb=null,ts=null,clkOff=0,haveOff=false,lock=null,started=false,pend={};
+var st={self:-1,lvl:-99,heap:0,nc:0,tok:0,tx:0,st:'IDLE',dx:'',msg:'',my:'',gr:'',fo:1500,te:0,tb:1500,dms:0,nd:0,dt:0,par:0},ws=null,hb=null,ts=null,clkOff=0,haveOff=false,lock=null,started=false,pend={};
 var decs=[],wfBins=433,LOG=[];
 try{LOG=JSON.parse(localStorage.getItem('ft8log')||'[]')}catch(e){LOG=[]}
 function online(){return ws&&ws.readyState===1&&Date.now()-lastRx<6000}
@@ -1657,7 +1590,7 @@ function wfRow(u8){var n=u8.length;if(cv.width!==n){cv.width=n;wfBins=n;img=null
  if(!img)img=cx.createImageData(n,1);
  for(var i=0;i<n;i++){var c=col((u8[i]-wfLo)/(wfHi-wfLo));img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255}
  cx.putImageData(img,0,0)}
-function placeTx(){var f=st.md?st.fo:st.sb;$('txm').style.left=(((f+22-200)/(2900-200))*100)+'%'}
+function placeTx(){$('txm').style.left=(((st.tb+22-200)/(2900-200))*100)+'%'}
 $('wfw').onclick=function(e){var r=this.getBoundingClientRect(),f=Math.round((200+(e.clientX-r.left)/r.width*2700-22)/5)*5;
  f=Math.max(300,Math.min(2800,f));st.fo=f;pend.fo=Date.now();placeTx();setUI();send('F'+f);toast('TX frequency '+f+' Hz')};
 // ---------- decodes ----------
@@ -1684,8 +1617,7 @@ function setUI(){var on=online();
  $('cq').classList.toggle('on',st.st==='CQ');$('cq').textContent=st.st==='CQ'?'CQ ON':'CALL CQ';
  $('ht').classList.toggle('on',!!st.tx||st.st!=='IDLE');
  if(!(pend.fo&&Date.now()-pend.fo<2000)){$('fo').value=st.fo;$('fov').textContent=st.fo+' Hz'}
- $('foq').textContent=st.md?('Tones '+st.fo+'-'+(st.fo+44)+' Hz. Widest divider gap here '+st.gap.toFixed(1)+' Hz: dither spurs below about '+(st.gap>20?'-70':'-80')+' dBc (theoretical).'):('SNAP moves the tones to '+st.sb.toFixed(1)+' Hz, worst tone error '+st.serr.toFixed(2)+' Hz.');
- $('mS').classList.toggle('sel',st.md===1);$('mN').classList.toggle('sel',st.md===0);
+ $('foq').textContent='Tones '+st.tb.toFixed(1)+'-'+(st.tb+43.75).toFixed(1)+' Hz, each within '+st.te.toFixed(2)+' Hz of the FT8 grid.';
  $('ck').textContent=st.tok?('Clock from this phone. Median DT of the last decodes '+(st.dt>=0?'+':'')+(st.dt/100).toFixed(2)+' s. Decoder: '+st.nd+' messages from '+(st.nc||0)+' candidates in '+(st.dms/1000).toFixed(2)+' s. Free memory '+Math.round(st.heap/1024)+' kB.'):'Waiting for the phone clock.';
  if(st.self>=0)$('stv').textContent='Last self test: '+st.self+' of 18 known messages found.';
  $('lgv').textContent=LOG.length?(LOG.length+' QSO'+(LOG.length>1?'s':'')+' in this phone. Last: '+LOG[LOG.length-1][1]+'.'):'No QSOs yet.';
@@ -1698,7 +1630,6 @@ $('set').onclick=function(){$('sheet').style.display='flex'};$('close').onclick=
 $('sheet').addEventListener('click',function(e){if(e.target===this)this.style.display='none'});
 $('msv').onclick=function(){var c=$('mc').value.trim().toUpperCase(),g=$('mg').value.trim().toUpperCase();if(!c||g.length!==4){toast('Enter your call and a 4-character grid');return}send('M'+c+' '+g)};
 $('fo').oninput=function(){$('fov').textContent=this.value+' Hz'};$('fo').onchange=function(){st.fo=+this.value;pend.fo=Date.now();send('F'+this.value);setUI()};
-$('mS').onclick=function(){send('W1')};$('mN').onclick=function(){send('W0')};
 $('al').onclick=function(){send('A')};$('st').onclick=function(){send('X');toast('Self test running (a few seconds)')};
 // ---------- log / ADIF ----------
 function addLog(q,my,gr){q.forEach(function(r){var key=r[0]+r[1];if(!LOG.some(function(x){return x[0]+x[1]===key}))LOG.push([r[0],r[1],r[2],r[3],r[4],r[5],my,gr])});
