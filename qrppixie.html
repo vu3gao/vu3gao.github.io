@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="site-version" content="20261210-1517">
+<meta name="site-version" content="20261210-1834">
 <script>
 (function(){try{
   var m=document.querySelector('meta[name="site-version"]'),mine=m&&m.content;
@@ -240,16 +240,16 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>Your phone takes the place of the key. The ESP32 makes its own WiFi network. Join it with your phone, open <code>http://192.168.4.1/</code>, tap <strong>START RECEIVER</strong>, and you are listening to 40m. The phone is the front panel: channel buttons, filters, volume and a big CW key. Hold the key and you are transmitting. The receiver mutes at once and comes back a few milliseconds after you let go.</p>
 
 <figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_thumb.png" alt="The WiFi Pixie web UI, receive and transmit states" width="640" height="360"><figcaption>The control page served by the ESP32-C3, rendered directly from the HTML inside the firmware (left: receiving, right: key down).</figcaption></figure>
- <figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_pcb.svg" alt="Artist impression of the WiFi Pixie on a 2 inch square PCB with the ESP32-C3 Super Mini, transistors, a small binocular 1:4 balun core with a 3-turn bifilar winding, a vertical red T37-2 toroid for L1, resistors, capacitors and and an SMA antenna connector at the top right placed. The ESP32-C3 Super Mini stands with its USB-C port at the top and the GPIO pins on its right" width="600" height="600"><figcaption>Artist&rsquo;s impression of the Pixie on a 2&nbsp;&times;&nbsp;2&nbsp;inch (50.8&nbsp;mm) board, with the real parts placed for illustration. The ESP32-C3 Super Mini has its USB-C port at the top, the RF chain runs from the LO pin (GPIO4) on its right side to the SMA connector at the top right, and the audio input (GPIO1) is at the bottom right. GPIO2 and GPIO3 between them are grounded as a guard. This is not a routed PCB layout; follow the schematic below when building.</figcaption></figure>
+ <figure class="shot"><img src="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie_pcb.svg" alt="Artist impression of the WiFi Pixie on a 2 inch square PCB with the ESP32-C3 Super Mini, Q1 a 2N2219A in a clip-on star heat sink, the 2N2222A PA switch, a small binocular 1:4 balun core with a 3-turn bifilar winding, a vertical red T37-2 toroid for L1, resistors, capacitors and an SMA antenna connector at the top right. The ESP32-C3 Super Mini stands with its USB-C port at the top and the GPIO pins on its right" width="600" height="600"><figcaption>Artist&rsquo;s impression of the Pixie on a 2&nbsp;&times;&nbsp;2&nbsp;inch (50.8&nbsp;mm) board, with the real parts placed for illustration. Q1 is the 2N2219A in its TO-39 metal can, pushed into a clip-on star heat sink. The ESP32-C3 Super Mini has its USB-C port at the top, the RF chain runs from the LO pin (GPIO4) on its right side to the SMA connector at the top right, and the audio input (GPIO1) is at the bottom right. GPIO2 and GPIO3 between them are grounded as a guard. This is not a routed PCB layout; follow the schematic below when building.</figcaption></figure>
 
 <h3>Specifications</h3>
 <div class="spec-grid">
   <div class="spec-card"><div class="label">Controller</div><div class="value">ESP32-C3 Super Mini</div></div>
   <div class="spec-card"><div class="label">Power</div><div class="value">USB-C 5 V, about 0.25&ndash;0.35 A in TX</div></div>
-  <div class="spec-card"><div class="label">RF transistors</div><div class="value">2 &times; 2N2222A (detector/PA and PA switch)</div></div>
+  <div class="spec-card"><div class="label">RF transistors</div><div class="value">2N2219A detector/PA (TO-39, clip-on heat sink), 2N2222A PA switch</div></div>
   <div class="spec-card"><div class="label">Audio transistor</div><div class="value">1 &times; BC549C, 5 parts</div></div>
   <div class="spec-card"><div class="label">Output transformer</div><div class="value">T1, small binocular core, 3 turns bifilar, 1:4</div></div>
-  <div class="spec-card"><div class="label">Output filter inductor</div><div class="value">L1, 1&nbsp;&micro;H on a T37-2 (red) toroid</div></div>
+  <div class="spec-card"><div class="label">Output filter inductor</div><div class="value">L1, 0.9&nbsp;&micro;H, 15 turns on a T37-2 (red) toroid</div></div>
   <div class="spec-card"><div class="label">Channels (TX)</div><div class="value">7.023 / 7.030 / 7.055 / 7.114 MHz (classic 40m crystal frequencies)</div></div>
   <div class="spec-card"><div class="label">TX power (theoretical)</div><div class="value">about 200 mW at 5 V</div></div>
   <div class="spec-card"><div class="label">Analog RX gain</div><div class="value">about 47 dB (detector ~10, audio stage ~37)</div></div>
@@ -294,8 +294,8 @@ footer a.mail{display:inline-block; margin-top:8px}
 <text x="790" y="149" class="bd-t2" text-anchor="middle">binocular, 3T bifilar</text>
 <rect x="868" y="96" width="120" height="64" rx="7" class="bd-ba"/>
 <text x="928" y="116" class="bd-t1" text-anchor="middle">PI LPF + TRAP</text>
-<text x="928" y="134" class="bd-t2" text-anchor="middle">560p / 1u / 560p</text>
-<text x="928" y="149" class="bd-t2" text-anchor="middle">C3 56p notch</text>
+<text x="928" y="134" class="bd-t2" text-anchor="middle">470p / 0.9u / 470p</text>
+<text x="928" y="149" class="bd-t2" text-anchor="middle">C3 68p notch</text>
 <polyline points="160,128 178,128" class="bd-w"/>
 <polygon points="178,128 170,124 170,132" class="bd-af"/>
 <polyline points="298,128 316,128" class="bd-w"/>
@@ -512,8 +512,9 @@ footer a.mail{display:inline-block; margin-top:8px}
 <polyline points="560,447 580,462 580,470" class="w"/>
 <polygon points="575.5,458.6 566.2,456 570.4,450.4" class="af"/>
 <polyline points="580,350 580,410" class="w"/>
-<text x="540" y="408" class="t1" text-anchor="end">Q1</text>
-<text x="540" y="422" class="t2" text-anchor="end">2N2222A</text>
+<text x="540" y="394" class="t1" text-anchor="end">Q1</text>
+<text x="540" y="408" class="t2" text-anchor="end">2N2219A</text>
+<text x="540" y="422" class="t2" text-anchor="end">TO-39 + heat sink</text>
 <polyline points="580,470 580,500" class="w"/>
 <circle cx="580" cy="500" r="3" class="dt"/>
 <polyline points="580,500 580,515 580,525 573,530 587,540 573,550 587,560 580,565 580,575 580,590" class="w"/>
@@ -581,16 +582,16 @@ footer a.mail{display:inline-block; margin-top:8px}
 <polyline points="840,466 860,466" class="w"/>
 <polyline points="844,470 856,470" class="w"/>
 <polyline points="848,474 852,474" class="w"/>
-<text x="864" y="444" class="t2" text-anchor="start">C2 560p</text>
+<text x="864" y="444" class="t2" text-anchor="start">C2 470p</text>
 <path d="M880 400 L890 400 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 L980 400" class="w"/>
-<text x="930" y="428" class="t2" text-anchor="middle">L1 1u T37-2</text>
+<text x="930" y="428" class="t2" text-anchor="middle">L1 0.9u 15T T37-2</text>
 <polyline points="870,400 870,350 920,350" class="w" style="stroke-dasharray:4 3"/>
 <polyline points="920,350 928,350" class="w"/>
 <polyline points="928,338 928,362" class="w"/>
 <polyline points="936,338 936,362" class="w"/>
 <polyline points="936,350 944,350" class="w"/>
 <polyline points="944,350 990,350 990,400" class="w" style="stroke-dasharray:4 3"/>
-<text x="932" y="336" class="t2" text-anchor="middle">C3 56p</text>
+<text x="932" y="336" class="t2" text-anchor="middle">C3 68p</text>
 <polyline points="990,400 990,426" class="w"/>
 <polyline points="978,426 1002,426" class="w"/>
 <polyline points="978,434 1002,434" class="w"/>
@@ -599,7 +600,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <polyline points="980,466 1000,466" class="w"/>
 <polyline points="984,470 996,470" class="w"/>
 <polyline points="988,474 992,474" class="w"/>
-<text x="1002" y="440" class="t2" text-anchor="start">C4 560p</text>
+<text x="1002" y="440" class="t2" text-anchor="start">C4 470p</text>
 <polyline points="1080,400 1080,366" class="w"/>
 <polyline points="1066,340 1080,366 1094,340" class="w"/>
 <circle cx="1080" cy="400" r="3" class="dt"/>
@@ -655,19 +656,19 @@ footer a.mail{display:inline-block; margin-top:8px}
 <text x="830" y="122" class="t2" text-anchor="start">TX: Q2 saturates, shorts Re (class-C PA)</text>
 <text x="830" y="138" class="t2" text-anchor="start">RL 1k = audio load; Ds carries TX current</text>
 <text x="830" y="154" class="t2" text-anchor="start">Cbp1 and Cbp2 hold the COM end at RF ground</text>
-<text x="946" y="500" class="t2" text-anchor="start">Pi filter 560p/1u/560p</text>
-<text x="946" y="516" class="t2" text-anchor="start">+ C3 56p, notch 21.3 MHz</text>
-<text x="946" y="532" class="t2" text-anchor="start">3rd harm: -44 dB or better</text>
-<text x="946" y="548" class="t2" text-anchor="start">loss 0.3 dB, 2nd harm: -17 dB</text>
+<text x="946" y="500" class="t2" text-anchor="start">Pi filter 470p/0.9u/470p</text>
+<text x="946" y="516" class="t2" text-anchor="start">+ C3 68p, notch 20.3 MHz</text>
+<text x="946" y="532" class="t2" text-anchor="start">3rd harm: about -41 dB</text>
+<text x="946" y="548" class="t2" text-anchor="start">loss 0.1 dB, 2nd harm: -15 dB</text>
 <text x="226" y="342" class="t2" text-anchor="start">Collector idles 0.7-0.8 V, gain x95</text>
 <text x="20" y="790" class="t2" text-anchor="start">Q2 saturates (Vce about 0.3-0.4 V at 0.3 A): Rb 150 gives about 17 mA of base current from GPIO5; Rbe 10k keeps the PA off while the ESP boots.</text>
 <text x="20" y="806" class="t2" text-anchor="start">Q4 collector-feedback bias; Rc x Clp = 3.4 kHz anti-alias pole; the collector swings only 0.1-3.3 V, so the ADC pin needs no clamps.</text>
-<text x="20" y="822" class="t2" text-anchor="start">Add a 100 nF close to the ESP32 board and keep all grounds on one star point. GPIO6 is spare (no hardware mute needed).</text>
+<text x="20" y="822" class="t2" text-anchor="start">Add a 100 nF close to the ESP32 board and keep all grounds on one star point. Q1 gets a clip-on TO-39 heat sink; its can is the collector, keep it clear of ground. GPIO6 is spare (no hardware mute needed).</text>
 </svg>
-<div class="diagram-caption">Figure 2. The whole radio on one sheet. Q1 is the detector and PA, Q2 switches the PA on for transmit, and T1 is the 1:4 transformer that feeds the pi filter (with the C3 trap) and the antenna. The BC549C audio stage (top left) picks up the audio at node A and feeds the ADC.</div></div>
+<div class="diagram-caption">Figure 2. The whole radio on one sheet. Q1 (2N2219A) is the detector and PA, Q2 switches the PA on for transmit, and T1 is the 1:4 transformer that feeds the pi filter (with the C3 trap) and the antenna. The BC549C audio stage (top left) picks up the audio at node A and feeds the ADC.</div></div>
 
 <h3>One transistor, two jobs</h3>
-<p>Q1 gets the 7&nbsp;MHz LO from GPIO4 through R1 and C1. R2 gives the base a DC path so the stage biases itself towards class C. The collector is fed from the USB 5&nbsp;V through T1 all the time. There is no power switch; instead, I turn the PA on and off at the emitter.</p>
+<p>Q1, a 2N2219A, gets the 7&nbsp;MHz LO from GPIO4 through R1 and C1. R2 gives the base a DC path so the stage biases itself towards class C. The collector is fed from the USB 5&nbsp;V through T1 all the time. There is no power switch; instead, I turn the PA on and off at the emitter.</p>
 <ul>
   <li><strong>Receive:</strong> Q1&rsquo;s emitter goes to ground through R<sub>e</sub> (1&nbsp;k&Omega;). This keeps the current down to a few mA, so Q1 can&rsquo;t produce any real power and works only as a product detector. The antenna signal comes in through the filter and T1 and mixes with the LO, and the audio appears as a voltage across R<sub>L</sub> at node A.</li>
   <li><strong>Transmit:</strong> GPIO5 turns on Q2, a second 2N2222A, through R<sub>b</sub> (150&nbsp;&Omega;). Q2 saturates and shorts R<sub>e</sub> to ground, so Q1 becomes a normal class-C amplifier. R<sub>be</sub> (10&nbsp;k&Omega;) keeps Q2 off while the ESP32 boots.</li>
@@ -675,6 +676,21 @@ footer a.mail{display:inline-block; margin-top:8px}
 </ul>
 <p>About Q2: a bipolar switch turns on much faster than a MOSFET with a gate RC network, so expect some key clicks. The edge should be about 0.1&nbsp;ms, a theoretical figure. If it clicks, the fix is to ramp the drive from the firmware or to go back to a MOSFET. Q2 also drops about 0.3&ndash;0.4&nbsp;V, which costs perhaps 1&nbsp;dB of power.</p>
 <p>The two jobs need different LO drive, and both levels are fixed in the firmware. The ESP32-C3 pin has four drive strengths, about 5, 10, 20 and 40&nbsp;mA. In transmit it runs at 20&nbsp;mA, which with R1 = 47&nbsp;&Omega; should give about 200&nbsp;mW (a theoretical figure). In receive it runs at 5&nbsp;mA. That still switches the mixer, but less LO current flows, so less of it leaks out of the antenna. The phone has no setting for either level. The firmware sets the TX drive together with the TX frequency before Q2 turns on, and goes back to the RX drive only after the PA is off.</p>
+
+<h3>Why a 2N2219A for Q1</h3>
+<p>Q1 does two jobs from a very weak drive: it is the class-C PA in transmit (20&nbsp;mA from the LO pin) and the mixer in receive (5&nbsp;mA). So it has to be <strong>fast</strong>, to switch cleanly at 7&nbsp;MHz from that little drive, and <strong>tough enough thermally</strong>. With about 1.25&nbsp;W going in from 5&nbsp;V and 0.2&nbsp;W coming out, Q1 dissipates roughly 0.7&ndash;0.9&nbsp;W while the key is down. A long dash, a tune-up carrier or a slow QSO soon reaches that, and the transmitter only cuts off after 30&nbsp;s. That is more than a 2N2222A in TO-18 (0.5&nbsp;W) or a PN2222A in TO-92 (0.6&nbsp;W) is rated to dissipate. The 2N2219A covers both needs:</p>
+<ul>
+  <li><strong>It is fast.</strong> It is the same die family as the 2N2222A (f<sub>T</sub> about 300&nbsp;MHz, C<sub>ob</sub> 8&nbsp;pF or less), so it still has a current gain of about 40 at 7&nbsp;MHz. The output, the receive gain, the 20&nbsp;mA / 5&nbsp;mA LO drive levels and the carrier leakage all stay as they were, and the firmware needs no change.</li>
+  <li><strong>It is in a metal TO-39 can.</strong> It is rated about 0.8&nbsp;W in free air and 3&nbsp;W with the case at 25&nbsp;&deg;C, and it takes a clip-on star heat sink. By my estimate the junction rises about 85&ndash;90&nbsp;&deg;C above ambient at 0.85&nbsp;W key-down with the heat sink, which is well inside its rating, and much less in normal CW at about 50&nbsp;% duty.</li>
+  <li><strong>It is a drop-in part.</strong> It has the same E-B-C pinout as the 2N2222A, with the tab next to the emitter. It is cheap and easy to get in India, from robu.in, Amazon.in and the usual component shops, and it is the same Q1 as the FT8 Pixie.</li>
+</ul>
+<div class="table-wrap"><table>
+<tr><th>Q1</th><th>f<sub>T</sub></th><th>Gain at 7&nbsp;MHz</th><th>Package / dissipation</th><th>TX drive needed</th><th>For this rig</th></tr>
+<tr><td>2N2222A / PN2222A</td><td>about 300&nbsp;MHz</td><td>about 40</td><td>TO-18 / TO-92, 0.5&ndash;0.6&nbsp;W, no heat sink</td><td>20&nbsp;mA</td><td>Good RF, runs too hot on long key-down</td></tr>
+<tr><td>SL100</td><td>about 50&ndash;60&nbsp;MHz</td><td>about 7</td><td>TO-39, 0.8&nbsp;W, heat sink</td><td>40&nbsp;mA</td><td>Tough, but slow: no more power, weaker mixer, more LO leakage</td></tr>
+<tr><td><strong>2N2219A</strong></td><td>about 300&nbsp;MHz</td><td>about 40</td><td>TO-39, 0.8&nbsp;W free air, 3&nbsp;W case, heat sink</td><td>20&nbsp;mA</td><td><strong>Fast and tough: the choice</strong></td></tr>
+</table></div>
+<p>A bigger transistor does not by itself give more power. The output is set by the 5&nbsp;V supply, T1 and R1, so expect the same 200&nbsp;mW or so, with Q1 running much cooler. These are datasheet and estimated figures, not measurements. The can of a TO-39 transistor is its collector, so keep the heat sink clear of ground and of other parts. Q2 stays a 2N2222A: as a saturated switch it only drops 0.3&ndash;0.4&nbsp;V, about 0.1&nbsp;W. A 2N2219A works there too if you want one part for both.</p>
 
 <h3>The transformer T1</h3>
 <p>At 5&nbsp;V this PA wants a load of about 12&nbsp;&Omega;, so T1 steps the 50&nbsp;&Omega; antenna impedance down by a factor of four. It is a bifilar autotransformer on a <strong>small binocular (two-hole) TV-balun ferrite core</strong>, about 5&nbsp;mm, with <strong>3 turns</strong>. I arrived at this empirically, by trying it on the bench: the 3-turn binocular core worked better for me than the FT37-43 with 2 turns that I started with. A binocular core couples the two windings tightly, so leakage is low, and 3 turns give about twice the magnetising reactance of 2 turns (roughly 13 times the 12.5&nbsp;&Omega; load instead of 6 times, by my estimate for a mix 43 type core). That keeps the core cooler.</p>
@@ -687,10 +703,12 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>The material and A<sub>L</sub> of these cores are not known, and TV balun cores vary a lot, so the result may be different with another core. If you use a different one, check it first. One winding of 3 turns should read roughly 3&ndash;4&nbsp;&micro;H at 7&nbsp;MHz on a NanoVNA, with a clearly lossy character (like mix 43). A much higher inductance or a sharp resonance means a high-permeability MnZn core, which is poor for this job. Then run it into a dummy load, compare the output power with the FT37-43, and check that the core stays cool after a minute of key-down. The DC current is about 0.2&nbsp;A, which a core this small can saturate.</p>
 
 <h3>Output filter</h3>
-<p>The output filter is a pi network, 560&nbsp;pF / 1&nbsp;&micro;H / 560&nbsp;pF, with C3 (56&nbsp;pF) across L1 as a notch at 21.3&nbsp;MHz, right on the third harmonic. The notch is wide enough that 5&nbsp;% parts need no tuning. L1 is about 16 turns on a <strong>T37-2 (red) powdered-iron toroid</strong>, standing upright on the board (the T37-2 gives about 4.0&nbsp;nH/N&sup2;, so 16 turns is 1&nbsp;&micro;H). C2, C3 and C4 should be C0G/NP0. The figures below are calculated for 50&nbsp;&Omega; at both ends with 5&nbsp;% parts:</p>
+<p>The output filter is a pi network, <strong>470&nbsp;pF / 0.9&nbsp;&micro;H / 470&nbsp;pF</strong>, with C3 (<strong>68&nbsp;pF</strong>) across L1 as a trap. L1 is <strong>15 turns on a T37-2 (red) powdered-iron toroid</strong>, standing upright on the board (the T37-2 gives about 4.0&nbsp;nH/N&sup2;, so 15 turns is 0.9&nbsp;&micro;H). 470&nbsp;pF and 68&nbsp;pF are standard E6 values that every shop stocks as C0G/NP0 ceramic discs, and the T37-2 is the common red toroid, so the whole filter is easy to buy. Use C0G/NP0 for C2, C3 and C4.</p>
+<p>Why these values work: with 470&nbsp;pF at each end, 0.9&nbsp;&micro;H matches 50&nbsp;&Omega; across 7.0&ndash;7.2&nbsp;MHz to about 20&nbsp;dB return loss, and the loss is only about 0.1&nbsp;dB. L1 with C3 resonates at about 20.3&nbsp;MHz. That is just below the third harmonic (21.0&ndash;21.6&nbsp;MHz), and close enough that the harmonic falls in the deep part of the notch. Placing the trap a little low, rather than exactly on 21&nbsp;MHz, keeps the inductance up and the 7&nbsp;MHz match good. The trap is broad, so 5&nbsp;% parts need no tuning. If you have a NanoVNA, you can spread or squeeze the turns until the notch reads 20.5&ndash;21&nbsp;MHz. The figures below are calculated for 50&nbsp;&Omega; at both ends with an L1 Q of about 150:</p>
 <div class="table-wrap"><table>
-<tr><th>7.0&ndash;7.2 MHz</th><th>2nd harmonic (14 MHz)</th><th>3rd harmonic (21 MHz)</th></tr>
-<tr><td>&minus;0.3 dB</td><td>&minus;17 to &minus;19 dB</td><td>&minus;44 dB or better</td></tr>
+<tr><th></th><th>7.0&ndash;7.2 MHz loss</th><th>Return loss</th><th>2nd harmonic (14 MHz)</th><th>3rd harmonic (21 MHz)</th></tr>
+<tr><td>Nominal values</td><td>&minus;0.1 dB</td><td>20 dB</td><td>&minus;15.5 dB</td><td>&minus;41 dB</td></tr>
+<tr><td>Worst case, all parts &plusmn;5&nbsp;%</td><td>&minus;0.2 dB</td><td>15.5 dB</td><td>&minus;13 dB</td><td>&minus;35 dB</td></tr>
 </table></div>
 <p>These are theoretical figures. The second harmonic is only lightly filtered, so it depends mostly on the PA, and the filter does nothing about the divider spurs (see the notes at the end).</p>
 
@@ -747,13 +765,14 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>The audio goes to the phone over a WebSocket at 8&nbsp;kHz, in 20&nbsp;ms frames of 160 samples. If the phone is slow, the oldest frame is dropped, so the radio never waits for it. The page keeps about 100&nbsp;ms in a buffer, lets it grow to 400&nbsp;ms when WiFi conditions are poor, fills lost frames with silence, and changes the playback speed by up to 0.8&nbsp;% to follow the ESP32 clock. The total delay is about 0.15&ndash;0.2&nbsp;s, which is why the sidetone is made in the phone the moment you touch the key.</p>
 
 <h3>Keying</h3>
-<p>The key button sends <code>K1</code> every 300&nbsp;ms while you hold it and <code>K0</code> when you let go. If the ESP32 hears nothing for 1.2&nbsp;s, it drops the key in case the phone has dropped out. After 30&nbsp;s of key-down the transmitter cuts off, and it stays off until you let go of the key. Transmit is blocked outside 7.000&ndash;7.200&nbsp;MHz. A straight key from GPIO7 to ground works as well (2&nbsp;ms debounce), and the board LED on GPIO8 lights up during transmit.</p>
-<p>The radio task checks the key every millisecond, and immediately whenever a key message arrives from the phone. On key-down the receiver mutes, the LO goes to the transmit frequency and drive, and 100&nbsp;&micro;s later Q2 turns the PA on. On key-up Q2 turns off, the carrier stays on for 0.3&nbsp;ms, then the LO goes back to the receive frequency and drive. The receiver opens again after 6&nbsp;ms plus a 3&nbsp;ms fade. The ADC and the noise blanker add about 5&nbsp;ms more, so you hear audio again about 15&nbsp;ms after key-up. A dot is 40&nbsp;ms at 30&nbsp;WPM, so you can hear between elements up to about that speed. The CW filter adds a few ms of its own, so switch it off for the fastest break-in.</p>
+<p>The phone stamps every key-down and key-up with the time of the touch itself (<code>K1,&lt;t&gt;</code> / <code>K0,&lt;t&gt;</code>), and the heartbeat carries the phone&rsquo;s clock so the radio can line the two clocks up. The radio replays the key edges <strong>60&nbsp;ms later</strong> with the phone&rsquo;s own timing, so WiFi jitter can&rsquo;t squeeze or stretch your dots and dashes. If a packet arrives later than that, the whole timeline moves back a little rather than shortening an element. The key follows every finger on the button, so you can alternate thumbs for fast dots. The footer of the page shows how many key-downs were sent, received and keyed, and how many came late; tap it to zero the counters. The sidetone is made in the phone with no delay; only the carrier is 60&nbsp;ms behind.</p>
+<p>While you hold the key the page sends a short keep-alive every 300&nbsp;ms. If the ESP32 hears nothing for 1.2&nbsp;s, it drops the key in case the phone has dropped out. After 30&nbsp;s of key-down the transmitter cuts off, and it stays off until you let go of the key. Transmit is blocked outside 7.000&ndash;7.200&nbsp;MHz. A straight key from GPIO7 to ground works as well (2&nbsp;ms debounce, keyed at once), and the board LED on GPIO8 lights up during transmit. The WiFi runs at 8.5&nbsp;dBm, plenty for a phone next to the radio, and it puts less 2.4&nbsp;GHz energy into the receiver and fewer current spikes on the USB supply.</p>
+<p>The radio task checks the key every millisecond, and immediately whenever a key edge falls due. On key-down the receiver mutes, the LO goes to the transmit frequency and drive, and 100&nbsp;&micro;s later Q2 turns the PA on. On key-up Q2 turns off, the carrier stays on for 0.3&nbsp;ms, then the LO goes back to the receive frequency and drive. The receiver opens again after 6&nbsp;ms plus a 3&nbsp;ms fade. The ADC and the noise blanker add about 5&nbsp;ms more, so you hear audio again about 15&nbsp;ms after key-up. A dot is 40&nbsp;ms at 30&nbsp;WPM, so you can hear between elements up to about that speed. The CW filter adds a few ms of its own, so switch it off for the fastest break-in.</p>
 
 <h2>Parts list</h2>
 <div class="table-wrap"><table>
 <tr><th>Ref</th><th>Value / part</th><th>Notes</th></tr>
-<tr><td>Q1</td><td>2N2222A / PN2222A</td><td>Detector and PA. Any fast NPN (f<sub>T</sub> over 200 MHz) will do.</td></tr>
+<tr><td>Q1</td><td>2N2219A (TO-39) + clip-on heat sink</td><td>Detector and PA. Same die as the 2N2222A in a bigger can (see above). The can is the collector: keep it clear of ground.</td></tr>
 <tr><td>Q2</td><td>2N2222A</td><td>PA switch: collector on Q1&rsquo;s emitter, emitter to ground. Needs about 17&nbsp;mA of base current and drops 0.3&ndash;0.4&nbsp;V at 0.3&nbsp;A.</td></tr>
 <tr><td>R1, C1</td><td>47&nbsp;&Omega;, 1&nbsp;nF</td><td>LO coupling to the base; R1 sets the TX power. Try 33&ndash;68&nbsp;&Omega;.</td></tr>
 <tr><td>R2</td><td>220&nbsp;&Omega;</td><td>Base DC return.</td></tr>
@@ -765,8 +784,8 @@ footer a.mail{display:inline-block; margin-top:8px}
 <tr><td>C<sub>bp2</sub></td><td>10&nbsp;nF</td><td>In parallel with C<sub>bp1</sub>, also right at the COM end of T1.</td></tr>
 <tr><td>C<sub>bulk</sub></td><td>470&nbsp;&micro;F, 10&nbsp;V</td><td>On the 5&nbsp;V line next to R<sub>L</sub>/D<sub>s</sub>.</td></tr>
 <tr><td>C<sub>blk</sub></td><td>100&nbsp;nF</td><td>DC block between T1 and the filter.</td></tr>
-<tr><td>C2, C4, L1</td><td>560&nbsp;pF, 560&nbsp;pF, 1&nbsp;&micro;H</td><td>Pi filter. C2 and C4 C0G/NP0. L1 is about 16 turns on a T37-2 (red) toroid, mounted vertically.</td></tr>
-<tr><td>C3</td><td>56&nbsp;pF C0G</td><td>Across L1, third-harmonic notch at 21.3&nbsp;MHz.</td></tr>
+<tr><td>C2, C4, L1</td><td>470&nbsp;pF, 470&nbsp;pF, 0.9&nbsp;&micro;H</td><td>Pi filter. C2 and C4 C0G/NP0. L1 is 15 turns on a T37-2 (red) toroid, mounted vertically.</td></tr>
+<tr><td>C3</td><td>68&nbsp;pF C0G</td><td>Across L1, trap at about 20.3&nbsp;MHz for the third harmonic.</td></tr>
 <tr><td>Q4</td><td>BC549C (or BC550C)</td><td>The only audio part with gain.</td></tr>
 <tr><td>R<sub>c</sub>, R<sub>f</sub></td><td>10&nbsp;k&Omega;, 270&nbsp;k&Omega;</td><td>Collector load and collector-feedback bias.</td></tr>
 <tr><td>C5, C<sub>lp</sub></td><td>1&nbsp;&micro;F, 4.7&nbsp;nF</td><td>Input coupling and anti-alias capacitor.</td></tr>
