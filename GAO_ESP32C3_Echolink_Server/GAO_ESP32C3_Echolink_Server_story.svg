@@ -1,0 +1,146 @@
+<svg viewBox="0 0 1280 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration: your handheld calls the server, an ESP32-C3 board with a Baofeng UV-5R; the server sends the audio over the internet through EchoLink to the far end, and the answer comes back the same way to your handheld">
+<defs>
+<linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#17427c'/><stop offset='.5' stop-color='#0a2147'/><stop offset='1' stop-color='#102f5e'/></linearGradient>
+<linearGradient id='rbody' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#17181b'/><stop offset='.1' stop-color='#2b2d32'/><stop offset='.5' stop-color='#26282c'/><stop offset='.9' stop-color='#2b2d32'/><stop offset='1' stop-color='#141518'/></linearGradient>
+<linearGradient id='ant' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#0a0a0b'/><stop offset='.4' stop-color='#3b3d42'/><stop offset='1' stop-color='#070708'/></linearGradient>
+<linearGradient id='lcd' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffc65a'/><stop offset='1' stop-color='#f08a1c'/></linearGradient>
+<linearGradient id='pcbg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#1f7a3d'/><stop offset='1' stop-color='#14572b'/></linearGradient>
+<linearGradient id='shield' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#eceff1'/><stop offset='1' stop-color='#9aa0a6'/></linearGradient>
+<linearGradient id='resb' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ead9a8'/><stop offset='1' stop-color='#b99c5e'/></linearGradient>
+<linearGradient id='blue' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#3b86d6'/><stop offset='1' stop-color='#1c4f93'/></linearGradient>
+<linearGradient id='cloud' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f6db8'/><stop offset='1' stop-color='#1a3f7a'/></linearGradient>
+<filter id='sh' x='-20%' y='-20%' width='150%' height='150%'><feDropShadow dx='2' dy='3' stdDeviation='2.6' flood-color='#000' flood-opacity='.55'/></filter>
+<style>.t1{fill:#f3f8ff;font:bold 13px Consolas,monospace;letter-spacing:.04em}.t2{fill:#a9c4e6;font:12px Consolas,monospace}</style>
+</defs>
+<rect width="1280" height="140" rx="10" fill="url(#bg)"/>
+<rect x="1" y="1" width="1278" height="138" rx="9" fill="none" stroke="#2a8cf0" stroke-opacity=".6" stroke-width="2"/>
+<g transform="translate(60,52.0)"><g transform="scale(0.5)" filter="url(#sh)">
+<rect x="22" y="-72" width="12" height="76" rx="6" fill="url(#ant)" stroke="#000"/>
+<rect x="0" y="0" width="56" height="112" rx="10" fill="url(#rbody)" stroke="#0a0a0b" stroke-width="2"/>
+<rect x="8" y="9" width="40" height="5" rx="2.5" fill="#08080a"/>
+<rect x="8" y="20" width="40" height="24" rx="3" fill="url(#lcd)" stroke="#000"/>
+<rect x="9" y="54" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="23" y="54" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="37" y="54" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="9" y="70" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="23" y="70" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="37" y="70" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="9" y="86" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="23" y="86" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="37" y="86" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="-5" y="30" width="6" height="28" rx="2" fill="#ff9a3c" stroke="#000"/>
+</g></g>
+<text x="74.0" y="125" class="t1" text-anchor="middle">YOU</text>
+<path d="M104.9 74.2 A9 9 0 0 1 104.9 85.8" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity="1.00"/>
+<path d="M111.0 69.1 A17 17 0 0 1 111.0 90.9" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>
+<path d="M117.2 63.9 A25 25 0 0 1 117.2 96.1" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity="0.50"/>
+<path d="M159.1 92.2 A9 9 0 0 0 159.1 103.8" fill="none" stroke="#59d6ff" stroke-width="2.6" stroke-linecap="round" opacity="1.00"/>
+<path d="M153.0 87.1 A17 17 0 0 0 153.0 108.9" fill="none" stroke="#59d6ff" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>
+<path d="M146.8 81.9 A25 25 0 0 0 146.8 114.1" fill="none" stroke="#59d6ff" stroke-width="2.6" stroke-linecap="round" opacity="0.50"/>
+<g transform="translate(176,33.0) scale(0.5)" filter="url(#sh)">
+<rect x="0" y="0" width="150" height="150" rx="9" fill="url(#pcbg)" stroke="#0c3a1c" stroke-width="3"/>
+<rect x="22" y="10" width="62" height="70" rx="3" fill="#17171d" stroke="#000"/>
+<rect x="38" y="0" width="30" height="14" rx="4" fill="url(#shield)" stroke="#6b7075"/><rect x="43" y="4" width="20" height="6" rx="3" fill="#2a2a2e"/>
+<path d="M46 62 L56 54 L66 62 L56 70 Z" fill="#0b0b0e" stroke="#333"/>
+<circle cx="28" cy="20.0" r="2.4" fill="#f1cf63"/><circle cx="78" cy="20.0" r="2.4" fill="#f1cf63"/>
+<circle cx="28" cy="28.6" r="2.4" fill="#f1cf63"/><circle cx="78" cy="28.6" r="2.4" fill="#f1cf63"/>
+<circle cx="28" cy="37.2" r="2.4" fill="#f1cf63"/><circle cx="78" cy="37.2" r="2.4" fill="#f1cf63"/>
+<circle cx="28" cy="45.8" r="2.4" fill="#f1cf63"/><circle cx="78" cy="45.8" r="2.4" fill="#f1cf63"/>
+<circle cx="28" cy="54.4" r="2.4" fill="#f1cf63"/><circle cx="78" cy="54.4" r="2.4" fill="#f1cf63"/>
+<circle cx="28" cy="63.0" r="2.4" fill="#f1cf63"/><circle cx="78" cy="63.0" r="2.4" fill="#f1cf63"/>
+<circle cx="28" cy="71.6" r="2.4" fill="#f1cf63"/><circle cx="78" cy="71.6" r="2.4" fill="#f1cf63"/>
+<circle cx="28" cy="80.19999999999999" r="2.4" fill="#f1cf63"/><circle cx="78" cy="80.19999999999999" r="2.4" fill="#f1cf63"/>
+<rect x="22" y="96" width="34" height="9" rx="4.5" fill="url(#resb)" stroke="#8a7448" stroke-width=".6"/><rect x="30" y="96" width="3" height="9" fill="#7b3f12"/><rect x="36" y="96" width="3" height="9" fill="#111"/><rect x="42" y="96" width="3" height="9" fill="#c0392b"/>
+<rect x="22" y="112" width="34" height="9" rx="4.5" fill="url(#resb)" stroke="#8a7448" stroke-width=".6"/><rect x="30" y="112" width="3" height="9" fill="#7b3f12"/><rect x="36" y="112" width="3" height="9" fill="#111"/><rect x="42" y="112" width="3" height="9" fill="#c0392b"/>
+<rect x="66" y="98" width="34" height="9" rx="4.5" fill="url(#resb)" stroke="#8a7448" stroke-width=".6"/><rect x="74" y="98" width="3" height="9" fill="#7b3f12"/><rect x="80" y="98" width="3" height="9" fill="#111"/><rect x="86" y="98" width="3" height="9" fill="#c0392b"/>
+<rect x="66" y="118" width="34" height="9" rx="4.5" fill="url(#resb)" stroke="#8a7448" stroke-width=".6"/><rect x="74" y="118" width="3" height="9" fill="#7b3f12"/><rect x="80" y="118" width="3" height="9" fill="#111"/><rect x="86" y="118" width="3" height="9" fill="#c0392b"/>
+<rect x="22" y="130" width="34" height="9" rx="4.5" fill="url(#resb)" stroke="#8a7448" stroke-width=".6"/><rect x="30" y="130" width="3" height="9" fill="#7b3f12"/><rect x="36" y="130" width="3" height="9" fill="#111"/><rect x="42" y="130" width="3" height="9" fill="#c0392b"/>
+<circle cx="118" cy="40" r="10" fill="#e7b92a"/><circle cx="118" cy="70" r="10" fill="#e7b92a"/>
+<rect x="130" y="20" width="26" height="116" rx="3" fill="url(#blue)" stroke="#0d2a50"/>
+<circle cx="143" cy="36" r="7" fill="url(#shield)" stroke="#4a5058"/>
+<circle cx="143" cy="64" r="7" fill="url(#shield)" stroke="#4a5058"/>
+<circle cx="143" cy="92" r="7" fill="url(#shield)" stroke="#4a5058"/>
+<circle cx="143" cy="120" r="7" fill="url(#shield)" stroke="#4a5058"/>
+</g>
+<ellipse cx="254" cy="96" rx="1.8" ry="6" fill="none" stroke="#0d0e10" stroke-width="2.4" transform="rotate(-14 254 96)"/>
+<path d="M253 90.5 a1.8 6 0 0 1 2.4 3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" transform="rotate(-14 254 96)"/>
+<ellipse cx="259" cy="96" rx="1.8" ry="6" fill="none" stroke="#0d0e10" stroke-width="2.4" transform="rotate(-14 259 96)"/>
+<path d="M258 90.5 a1.8 6 0 0 1 2.4 3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" transform="rotate(-14 259 96)"/>
+<ellipse cx="264" cy="96" rx="1.8" ry="6" fill="none" stroke="#0d0e10" stroke-width="2.4" transform="rotate(-14 264 96)"/>
+<path d="M263 90.5 a1.8 6 0 0 1 2.4 3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" transform="rotate(-14 264 96)"/>
+<ellipse cx="269" cy="96" rx="1.8" ry="6" fill="none" stroke="#0d0e10" stroke-width="2.4" transform="rotate(-14 269 96)"/>
+<path d="M268 90.5 a1.8 6 0 0 1 2.4 3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" transform="rotate(-14 269 96)"/>
+<ellipse cx="274" cy="96" rx="1.8" ry="6" fill="none" stroke="#0d0e10" stroke-width="2.4" transform="rotate(-14 274 96)"/>
+<path d="M273 90.5 a1.8 6 0 0 1 2.4 3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" transform="rotate(-14 274 96)"/>
+<ellipse cx="279" cy="96" rx="1.8" ry="6" fill="none" stroke="#0d0e10" stroke-width="2.4" transform="rotate(-14 279 96)"/>
+<path d="M278 90.5 a1.8 6 0 0 1 2.4 3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" transform="rotate(-14 279 96)"/>
+<ellipse cx="284" cy="96" rx="1.8" ry="6" fill="none" stroke="#0d0e10" stroke-width="2.4" transform="rotate(-14 284 96)"/>
+<path d="M283 90.5 a1.8 6 0 0 1 2.4 3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" transform="rotate(-14 284 96)"/>
+<ellipse cx="289" cy="96" rx="1.8" ry="6" fill="none" stroke="#0d0e10" stroke-width="2.4" transform="rotate(-14 289 96)"/>
+<path d="M288 90.5 a1.8 6 0 0 1 2.4 3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" transform="rotate(-14 289 96)"/>
+<ellipse cx="294" cy="96" rx="1.8" ry="6" fill="none" stroke="#0d0e10" stroke-width="2.4" transform="rotate(-14 294 96)"/>
+<path d="M293 90.5 a1.8 6 0 0 1 2.4 3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" transform="rotate(-14 294 96)"/>
+<g transform="translate(308,52.0)"><g transform="scale(0.5)" filter="url(#sh)">
+<rect x="22" y="-72" width="12" height="76" rx="6" fill="url(#ant)" stroke="#000"/>
+<rect x="0" y="0" width="56" height="112" rx="10" fill="url(#rbody)" stroke="#0a0a0b" stroke-width="2"/>
+<rect x="8" y="9" width="40" height="5" rx="2.5" fill="#08080a"/>
+<rect x="8" y="20" width="40" height="24" rx="3" fill="url(#lcd)" stroke="#000"/>
+<rect x="9" y="54" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="23" y="54" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="37" y="54" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="9" y="70" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="23" y="70" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="37" y="70" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="9" y="86" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="23" y="86" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="37" y="86" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="-5" y="30" width="6" height="28" rx="2" fill="#ff9a3c" stroke="#000"/>
+</g></g>
+<text x="262" y="125" class="t1" text-anchor="middle">THE SERVER: ESP32-C3 + UV-5R</text>
+<line x1="362" y1="64" x2="512" y2="64" stroke="#ffb347" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 8"/>
+<polygon points="512,64 501,58 501,70" fill="#ffb347"/>
+<line x1="512" y1="92" x2="362" y2="92" stroke="#59d6ff" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 8"/>
+<polygon points="362,92 373,86 373,98" fill="#59d6ff"/>
+<text x="437" y="52" class="t2" text-anchor="middle">WiFi</text>
+<g transform="translate(600,70) scale(0.62)" filter="url(#sh)">
+<path d="M-92 40 C-132 40 -140 -10 -98 -16 C-100 -62 -44 -78 -18 -44 C4 -86 76 -74 80 -26 C128 -30 140 40 94 40 Z" fill="url(#cloud)" stroke="#9fd0ff" stroke-width="3"/>
+<circle cx="0" cy="-2" r="34" fill="none" stroke="#bfe0ff" stroke-width="2.4"/><ellipse cx="0" cy="-2" rx="14" ry="34" fill="none" stroke="#bfe0ff" stroke-width="2.2"/><line x1="-34" y1="-2" x2="34" y2="-2" stroke="#bfe0ff" stroke-width="2.2"/><path d="M-30 -16 H30 M-30 12 H30" stroke="#bfe0ff" stroke-width="2" fill="none"/>
+</g>
+<text x="600" y="125" class="t1" text-anchor="middle">INTERNET + ECHOLINK</text>
+<line x1="690" y1="64" x2="840" y2="64" stroke="#ffb347" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 8"/>
+<polygon points="840,64 829,58 829,70" fill="#ffb347"/>
+<line x1="840" y1="92" x2="690" y2="92" stroke="#59d6ff" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 8"/>
+<polygon points="690,92 701,86 701,98" fill="#59d6ff"/>
+<text x="765" y="52" class="t2" text-anchor="middle">UDP / GSM audio</text>
+<g transform="translate(880,36.08) scale(0.62)" filter="url(#sh)">
+<rect x="52" y="-66" width="7" height="96" fill="#cfd4da" stroke="#555"/><path d="M38 -22 L55 -38 L72 -22 M33 -4 L55 -24 L77 -4" stroke="#cfd4da" stroke-width="4" fill="none"/><circle cx="55" cy="-70" r="6" fill="#ff5a4a"/>
+<rect x="0" y="30" width="130" height="86" fill="#2d4f86" stroke="#0e2147" stroke-width="3"/>
+<path d="M-12 32 L65 -8 L142 32 Z" fill="#a6352b" stroke="#4d1410" stroke-width="3"/>
+<rect x="20" y="56" width="34" height="30" rx="2" fill="#ffd78a" stroke="#0e2147"/><rect x="78" y="62" width="34" height="54" rx="2" fill="#18284a" stroke="#0e2147"/>
+</g>
+<text x="950" y="125" class="t1" text-anchor="middle">FAR END</text>
+<path d="M978.9 74.2 A9 9 0 0 1 978.9 85.8" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity="1.00"/>
+<path d="M985.0 69.1 A17 17 0 0 1 985.0 90.9" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>
+<path d="M991.2 63.9 A25 25 0 0 1 991.2 96.1" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity="0.50"/>
+<path d="M1037.1 92.2 A9 9 0 0 0 1037.1 103.8" fill="none" stroke="#59d6ff" stroke-width="2.6" stroke-linecap="round" opacity="1.00"/>
+<path d="M1031.0 87.1 A17 17 0 0 0 1031.0 108.9" fill="none" stroke="#59d6ff" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>
+<path d="M1024.8 81.9 A25 25 0 0 0 1024.8 114.1" fill="none" stroke="#59d6ff" stroke-width="2.6" stroke-linecap="round" opacity="0.50"/>
+<g transform="translate(1050,52.0)"><g transform="scale(0.5)" filter="url(#sh)">
+<rect x="22" y="-72" width="12" height="76" rx="6" fill="url(#ant)" stroke="#000"/>
+<rect x="0" y="0" width="56" height="112" rx="10" fill="url(#rbody)" stroke="#0a0a0b" stroke-width="2"/>
+<rect x="8" y="9" width="40" height="5" rx="2.5" fill="#08080a"/>
+<rect x="8" y="20" width="40" height="24" rx="3" fill="url(#lcd)" stroke="#000"/>
+<rect x="9" y="54" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="23" y="54" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="37" y="54" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="9" y="70" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="23" y="70" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="37" y="70" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="9" y="86" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="23" y="86" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="37" y="86" width="12" height="11" rx="3" fill="#44474e" stroke="#000" stroke-width=".8"/>
+<rect x="-5" y="30" width="6" height="28" rx="2" fill="#ff9a3c" stroke="#000"/>
+</g></g>
+<line x1="1130" y1="40" x2="1168" y2="40" stroke="#ffb347" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 8"/><polygon points="1168,40 1157,34 1157,46" fill="#ffb347"/><text x="1178" y="44" class="t2" text-anchor="start">your call</text>
+<line x1="1168" y1="66" x2="1130" y2="66" stroke="#59d6ff" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 8"/><polygon points="1130,66 1141,60 1141,72" fill="#59d6ff"/><text x="1178" y="70" class="t2" text-anchor="start">the answer</text>
+</svg>

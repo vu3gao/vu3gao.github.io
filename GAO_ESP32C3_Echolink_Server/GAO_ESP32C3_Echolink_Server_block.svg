@@ -1,0 +1,123 @@
+<svg viewBox="0 0 1180 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block diagram: audio from the radio speaker through the ADC, band-pass, VOX and GSM encoder to EchoLink; audio from EchoLink through the GSM decoder, jitter buffer and PWM to the radio microphone; and the control chain from the phone through the directory, the QSO state machine and the repeater state machine to the PTT transistor">
+<style>.bd-w{stroke:#d4a24c;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}.bd-af{fill:#d4a24c;stroke:none}.bd-t1{fill:#f3e6c8;font:bold 12px Consolas,monospace}.bd-t2{fill:#b09c78;font:11px Consolas,monospace}.bd-tt{fill:#ffb347;font:bold 13px Consolas,monospace;letter-spacing:.08em}.bd-ba{fill:#140f0a;stroke:#d4a24c;stroke-width:1.5}.bd-be{fill:#33230e;stroke:#ffb347;stroke-width:1.5}.bd-te{fill:#ffb347;font:bold 12px Consolas,monospace}.bd-bp{fill:#14200f;stroke:#8fd68f;stroke-width:1.5}</style>
+<rect width="1180" height="590" fill="#0d0a07"/>
+<text x="40" y="40" class="bd-tt" text-anchor="start">RADIO TO ECHOLINK: WHAT THE HANDHELD HEARS</text>
+<rect x="40" y="56" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="100.0" y="76" class="bd-t1" text-anchor="middle">UV-5R SPEAKER</text>
+<text x="100.0" y="94" class="bd-t2" text-anchor="middle">3.5 mm tip</text>
+<text x="100.0" y="109" class="bd-t2" text-anchor="middle">DC-biased audio</text>
+<rect x="178" y="56" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="238.0" y="76" class="bd-t1" text-anchor="middle">C1 R1 R2 R3 R4</text>
+<text x="238.0" y="94" class="bd-t2" text-anchor="middle">divide by 3, bias</text>
+<text x="238.0" y="109" class="bd-t2" text-anchor="middle">C2 filter, D1 zener</text>
+<rect x="316" y="56" width="120" height="64" rx="7" class="bd-be"/>
+<text x="376.0" y="76" class="bd-te" text-anchor="middle">ADC GPIO1</text>
+<text x="376.0" y="94" class="bd-t2" text-anchor="middle">12-bit DMA</text>
+<text x="376.0" y="109" class="bd-t2" text-anchor="middle">8 kHz, 20 ms</text>
+<rect x="454" y="56" width="120" height="64" rx="7" class="bd-be"/>
+<text x="514.0" y="76" class="bd-te" text-anchor="middle">BAND-PASS</text>
+<text x="514.0" y="94" class="bd-t2" text-anchor="middle">300-3000 Hz</text>
+<text x="514.0" y="109" class="bd-t2" text-anchor="middle">gain, noise gate</text>
+<rect x="592" y="56" width="120" height="64" rx="7" class="bd-be"/>
+<text x="652.0" y="76" class="bd-te" text-anchor="middle">VOX or COS</text>
+<text x="652.0" y="94" class="bd-t2" text-anchor="middle">peak level, hang</text>
+<text x="652.0" y="109" class="bd-t2" text-anchor="middle">40 ms pre-roll</text>
+<rect x="730" y="56" width="120" height="64" rx="7" class="bd-be"/>
+<text x="790.0" y="76" class="bd-te" text-anchor="middle">GSM 06.10</text>
+<text x="790.0" y="94" class="bd-t2" text-anchor="middle">encode, 33 bytes</text>
+<text x="790.0" y="109" class="bd-t2" text-anchor="middle">4 frames / packet</text>
+<rect x="868" y="56" width="120" height="64" rx="7" class="bd-be"/>
+<text x="928.0" y="76" class="bd-te" text-anchor="middle">RTP, UDP 5198</text>
+<text x="928.0" y="94" class="bd-t2" text-anchor="middle">to the far end</text>
+<text x="928.0" y="109" class="bd-t2" text-anchor="middle">version 3, type 3</text>
+<rect x="1006" y="56" width="120" height="64" rx="7" class="bd-bp"/>
+<text x="1066.0" y="76" class="bd-t1" text-anchor="middle">ECHOLINK</text>
+<text x="1066.0" y="94" class="bd-t2" text-anchor="middle">station or</text>
+<text x="1066.0" y="109" class="bd-t2" text-anchor="middle">conference</text>
+<polyline points="160,88.0 178,88.0" class="bd-w"/><polygon points="178,88.0 170,84.0 170,92.0" class="bd-af"/>
+<polyline points="298,88.0 316,88.0" class="bd-w"/><polygon points="316,88.0 308,84.0 308,92.0" class="bd-af"/>
+<polyline points="436,88.0 454,88.0" class="bd-w"/><polygon points="454,88.0 446,84.0 446,92.0" class="bd-af"/>
+<polyline points="574,88.0 592,88.0" class="bd-w"/><polygon points="592,88.0 584,84.0 584,92.0" class="bd-af"/>
+<polyline points="712,88.0 730,88.0" class="bd-w"/><polygon points="730,88.0 722,84.0 722,92.0" class="bd-af"/>
+<polyline points="850,88.0 868,88.0" class="bd-w"/><polygon points="868,88.0 860,84.0 860,92.0" class="bd-af"/>
+<polyline points="988,88.0 1006,88.0" class="bd-w"/><polygon points="1006,88.0 998,84.0 998,92.0" class="bd-af"/>
+<text x="40" y="206" class="bd-tt" text-anchor="start">ECHOLINK TO RADIO: WHAT THE FAR END SAYS</text>
+<rect x="40" y="222" width="120" height="64" rx="7" class="bd-bp"/>
+<text x="100.0" y="242" class="bd-t1" text-anchor="middle">ECHOLINK</text>
+<text x="100.0" y="260" class="bd-t2" text-anchor="middle">station or</text>
+<text x="100.0" y="275" class="bd-t2" text-anchor="middle">conference</text>
+<rect x="178" y="222" width="120" height="64" rx="7" class="bd-be"/>
+<text x="238.0" y="242" class="bd-te" text-anchor="middle">RTP, UDP 5198</text>
+<text x="238.0" y="260" class="bd-t2" text-anchor="middle">from the far end</text>
+<text x="238.0" y="275" class="bd-t2" text-anchor="middle">dup / late dropped</text>
+<rect x="316" y="222" width="120" height="64" rx="7" class="bd-be"/>
+<text x="376.0" y="242" class="bd-te" text-anchor="middle">GSM DECODE</text>
+<text x="376.0" y="260" class="bd-t2" text-anchor="middle">33 bytes -> 160</text>
+<text x="376.0" y="275" class="bd-t2" text-anchor="middle">samples, TX gain</text>
+<rect x="454" y="222" width="120" height="64" rx="7" class="bd-be"/>
+<text x="514.0" y="242" class="bd-te" text-anchor="middle">JITTER BUFFER</text>
+<text x="514.0" y="260" class="bd-t2" text-anchor="middle">ring of 512 ms</text>
+<text x="514.0" y="275" class="bd-t2" text-anchor="middle">120-240 ms adaptive</text>
+<rect x="592" y="222" width="120" height="64" rx="7" class="bd-be"/>
+<text x="652.0" y="242" class="bd-te" text-anchor="middle">8 kHz TIMER</text>
+<text x="652.0" y="260" class="bd-t2" text-anchor="middle">interrupt, one</text>
+<text x="652.0" y="275" class="bd-t2" text-anchor="middle">sample per tick</text>
+<rect x="730" y="222" width="120" height="64" rx="7" class="bd-be"/>
+<text x="790.0" y="242" class="bd-te" text-anchor="middle">LEDC PWM</text>
+<text x="790.0" y="260" class="bd-t2" text-anchor="middle">GPIO5, 9 bit</text>
+<text x="790.0" y="275" class="bd-t2" text-anchor="middle">78.125 kHz</text>
+<rect x="868" y="222" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="928.0" y="242" class="bd-t1" text-anchor="middle">R5 R6 C3 C4</text>
+<text x="928.0" y="260" class="bd-t2" text-anchor="middle">divide by 48</text>
+<text x="928.0" y="275" class="bd-t2" text-anchor="middle">3.4 kHz low-pass</text>
+<rect x="1006" y="222" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="1066.0" y="242" class="bd-t1" text-anchor="middle">UV-5R MIC</text>
+<text x="1066.0" y="260" class="bd-t2" text-anchor="middle">2.5 mm tip</text>
+<text x="1066.0" y="275" class="bd-t2" text-anchor="middle">about 70 mV pk-pk</text>
+<polyline points="160,254.0 178,254.0" class="bd-w"/><polygon points="178,254.0 170,250.0 170,258.0" class="bd-af"/>
+<polyline points="298,254.0 316,254.0" class="bd-w"/><polygon points="316,254.0 308,250.0 308,258.0" class="bd-af"/>
+<polyline points="436,254.0 454,254.0" class="bd-w"/><polygon points="454,254.0 446,250.0 446,258.0" class="bd-af"/>
+<polyline points="574,254.0 592,254.0" class="bd-w"/><polygon points="592,254.0 584,250.0 584,258.0" class="bd-af"/>
+<polyline points="712,254.0 730,254.0" class="bd-w"/><polygon points="730,254.0 722,250.0 722,258.0" class="bd-af"/>
+<polyline points="850,254.0 868,254.0" class="bd-w"/><polygon points="868,254.0 860,250.0 860,258.0" class="bd-af"/>
+<polyline points="988,254.0 1006,254.0" class="bd-w"/><polygon points="1006,254.0 998,250.0 998,258.0" class="bd-af"/>
+<text x="40" y="372" class="bd-tt" text-anchor="start">CONTROL: PHONE, DIRECTORY, QSO AND PTT</text>
+<rect x="40" y="388" width="120" height="64" rx="7" class="bd-bp"/>
+<text x="100.0" y="408" class="bd-t1" text-anchor="middle">PHONE</text>
+<text x="100.0" y="426" class="bd-t2" text-anchor="middle">CONNECT, search</text>
+<text x="100.0" y="441" class="bd-t2" text-anchor="middle">settings page</text>
+<rect x="178" y="388" width="120" height="64" rx="7" class="bd-be"/>
+<text x="238.0" y="408" class="bd-te" text-anchor="middle">WIFI + WEB</text>
+<text x="238.0" y="426" class="bd-t2" text-anchor="middle">web server</text>
+<text x="238.0" y="441" class="bd-t2" text-anchor="middle">JSON API</text>
+<rect x="316" y="388" width="120" height="64" rx="7" class="bd-be"/>
+<text x="376.0" y="408" class="bd-te" text-anchor="middle">DIRECTORY</text>
+<text x="376.0" y="426" class="bd-t2" text-anchor="middle">TCP 5200</text>
+<text x="376.0" y="441" class="bd-t2" text-anchor="middle">login, list, find</text>
+<rect x="454" y="388" width="120" height="64" rx="7" class="bd-be"/>
+<text x="514.0" y="408" class="bd-te" text-anchor="middle">QSO</text>
+<text x="514.0" y="426" class="bd-t2" text-anchor="middle">RTCP on UDP 5199</text>
+<text x="514.0" y="441" class="bd-t2" text-anchor="middle">caller check</text>
+<rect x="592" y="388" width="120" height="64" rx="7" class="bd-be"/>
+<text x="652.0" y="408" class="bd-te" text-anchor="middle">REPEATER FSM</text>
+<text x="652.0" y="426" class="bd-t2" text-anchor="middle">TOT, PTT hang</text>
+<text x="652.0" y="441" class="bd-t2" text-anchor="middle">lockout, anti-loop</text>
+<rect x="730" y="388" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="790.0" y="408" class="bd-t1" text-anchor="middle">R7 R8 Q1</text>
+<text x="790.0" y="426" class="bd-t2" text-anchor="middle">GPIO6 -> BC547</text>
+<text x="790.0" y="441" class="bd-t2" text-anchor="middle">pulls PTT to ground</text>
+<rect x="868" y="388" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="928.0" y="408" class="bd-t1" text-anchor="middle">UV-5R PTT</text>
+<text x="928.0" y="426" class="bd-t2" text-anchor="middle">2.5 mm sleeve</text>
+<text x="928.0" y="441" class="bd-t2" text-anchor="middle">idles at 3.3 V</text>
+<polyline points="160,420.0 178,420.0" class="bd-w"/><polygon points="178,420.0 170,416.0 170,424.0" class="bd-af"/>
+<polyline points="298,420.0 316,420.0" class="bd-w"/><polygon points="316,420.0 308,416.0 308,424.0" class="bd-af"/>
+<polyline points="436,420.0 454,420.0" class="bd-w"/><polygon points="454,420.0 446,416.0 446,424.0" class="bd-af"/>
+<polyline points="574,420.0 592,420.0" class="bd-w"/><polygon points="592,420.0 584,416.0 584,424.0" class="bd-af"/>
+<polyline points="712,420.0 730,420.0" class="bd-w"/><polygon points="730,420.0 722,416.0 722,424.0" class="bd-af"/>
+<polyline points="850,420.0 868,420.0" class="bd-w"/><polygon points="868,420.0 860,416.0 860,424.0" class="bd-af"/>
+<rect x="40" y="533" width="22" height="14" rx="3" class="bd-ba"/><text x="70" y="544" class="bd-t2" text-anchor="start">analog hardware</text>
+<rect x="250" y="533" width="22" height="14" rx="3" class="bd-be"/><text x="280" y="544" class="bd-t2" text-anchor="start">ESP32-C3 firmware</text>
+<rect x="460" y="533" width="22" height="14" rx="3" class="bd-bp"/><text x="490" y="544" class="bd-t2" text-anchor="start">phone / EchoLink network</text>
+<text x="760" y="544" class="bd-t2" text-anchor="start">the FSM also watches the VOX and the incoming audio</text>
+</svg>

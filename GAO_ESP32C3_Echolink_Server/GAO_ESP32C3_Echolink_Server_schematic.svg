@@ -1,0 +1,210 @@
+﻿<svg viewBox="0 0 1160 850" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Complete schematic: ESP32-C3 Super Mini to Baofeng UV-5R Kenwood K-plug: speaker to ADC coupling and bias divider, PWM to microphone attenuator and low-pass, one-transistor PTT driver and optional COS input">
+<style>.w{stroke:#d4a24c;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}.dt{fill:#ffb347}.t1{fill:#f3e6c8;font:13px Consolas,monospace}.t2{fill:#b09c78;font:12px Consolas,monospace}.tt{fill:#ffb347;font:bold 13px Consolas,monospace;letter-spacing:.08em}.hi{fill:#1d150d;stroke:#ffb347;stroke-width:1.6}.part{fill:#1d150d;stroke:#d4a24c;stroke-width:1.7}.pw{fill:#8fd68f;font:bold 13px Consolas,monospace}.opt{stroke-dasharray:4 3}.grp{fill:none;stroke:#5c4a2a;stroke-width:1;stroke-dasharray:6 4}.warn{fill:#e0604a;font:12px Consolas,monospace}</style>
+<rect width="1160" height="850" fill="#0d0a07"/>
+<rect x="20" y="40" width="130" height="790" rx="6" class="hi"/>
+<text x="85" y="250" class="t1" text-anchor="middle">ESP32-C3</text>
+<text x="85" y="266" class="t2" text-anchor="middle">SUPER MINI</text>
+<text x="85" y="62" class="pw" text-anchor="middle">USB-C 5 V</text>
+<text x="85" y="470" class="t2" text-anchor="middle">32 kHz ADC DMA</text>
+<text x="85" y="486" class="t2" text-anchor="middle">9-bit PWM 78 kHz</text>
+<text x="85" y="502" class="t2" text-anchor="middle">GSM 06.10 codec</text>
+<polyline class="w" points="150,84 164,84"/>
+<text x="142" y="88" class="t2" text-anchor="end">3V3</text>
+<polyline class="w" points="150,200 164,200"/>
+<text x="142" y="204" class="t2" text-anchor="end">GPIO1 ADC</text>
+<polyline class="w" points="150,326 164,326"/>
+<text x="142" y="330" class="t2" text-anchor="end">GND</text>
+<polyline class="w" points="150,400 164,400"/>
+<text x="142" y="404" class="t2" text-anchor="end">GPIO5 PWM</text>
+<polyline class="w" points="150,625 164,625"/>
+<text x="142" y="629" class="t2" text-anchor="end">GPIO6 PTT</text>
+<polyline class="w" points="150,780 164,780"/>
+<text x="142" y="784" class="t2" text-anchor="end">GPIO7 COS</text>
+<polyline class="w" points="164,326 166,326"/>
+<polyline class="w" points="166,326 166,332"/>
+<polyline class="w" points="166,332 166,340"/>
+<polyline class="w" points="154,340 178,340"/>
+<polyline class="w" points="158,344 174,344"/>
+<polyline class="w" points="162,348 170,348"/>
+<polyline class="w" points="164,84 690,84"/>
+<text x="704" y="88" class="pw" text-anchor="start">+3V3</text>
+<rect x="920" y="40" width="220" height="790" rx="6" class="hi"/>
+<text x="1030" y="62" class="pw" text-anchor="middle">BAOFENG UV-5R</text>
+<text x="1030" y="80" class="t2" text-anchor="middle">Kenwood 2-pin K plug</text>
+<text x="1030" y="104" class="tt" text-anchor="middle">3.5 mm plug</text>
+<text x="1030" y="360" class="tt" text-anchor="middle">2.5 mm plug</text>
+<text x="944" y="197" class="t2" text-anchor="start">TIP</text>
+<text x="944" y="212" class="t1" text-anchor="start">SPEAKER OUT</text>
+<text x="944" y="287" class="t2" text-anchor="start">SLEEVE</text>
+<text x="944" y="302" class="t1" text-anchor="start">GND</text>
+<text x="944" y="397" class="t2" text-anchor="start">TIP</text>
+<text x="944" y="412" class="t1" text-anchor="start">MIC IN</text>
+<text x="944" y="577" class="t2" text-anchor="start">SLEEVE</text>
+<text x="944" y="592" class="t1" text-anchor="start">PTT</text>
+<text x="944" y="632" class="t2" text-anchor="start">RING: not used</text>
+<text x="1030" y="660" class="t2" text-anchor="middle">PTT idles ~3.3 V</text>
+<text x="1030" y="676" class="t2" text-anchor="middle">(10k pull-up in radio);</text>
+<text x="1030" y="692" class="t2" text-anchor="middle">pull to GND = transmit</text>
+<text x="1030" y="720" class="t2" text-anchor="middle">Speaker pin carries</text>
+<text x="1030" y="736" class="t2" text-anchor="middle">DC bias: C1 blocks it</text>
+<text x="1030" y="770" class="warn" text-anchor="middle">UV-5R has no COS pin:</text>
+<text x="1030" y="786" class="warn" text-anchor="middle">squelch = VOX on speaker</text>
+<rect x="160" y="100" width="740" height="212" rx="8" class="grp"/>
+<text x="172" y="120" class="tt" text-anchor="start">RX AUDIO: SPEAKER > ADC</text>
+<polyline class="w" points="919,200 854,200"/>
+<polyline class="w" points="846,187 846,213"/>
+<polyline class="w" points="854,187 854,213"/>
+<text x="850" y="178" class="t1" text-anchor="middle">C1</text>
+<text x="850" y="232" class="t2" text-anchor="middle">1uF</text>
+<polyline class="w" points="846,200 790,200"/>
+<rect class="part" x="750" y="193" width="40" height="14"/>
+<text x="770" y="186" class="t1" text-anchor="middle">R1</text>
+<text x="770" y="226" class="t2" text-anchor="middle">10k</text>
+<polyline class="w" points="750,200 690,200"/>
+<circle class="dt" cx="690" cy="200" r="3.4"/>
+<polyline class="w" points="690,200 690,150"/>
+<rect class="part" x="683" y="110" width="14" height="40"/>
+<text x="704" y="128" class="t1" text-anchor="start">R2</text>
+<text x="704" y="143" class="t2" text-anchor="start">10k</text>
+<polyline class="w" points="690,110 690,84"/>
+<circle class="dt" cx="690" cy="84" r="3.4"/>
+<polyline class="w" points="690,200 690,230"/>
+<rect class="part" x="683" y="230" width="14" height="40"/>
+<text x="704" y="248" class="t1" text-anchor="start">R3</text>
+<text x="704" y="263" class="t2" text-anchor="start">10k</text>
+<polyline class="w" points="690,270 690,284"/>
+<polyline class="w" points="690,284 690,292"/>
+<polyline class="w" points="678,292 702,292"/>
+<polyline class="w" points="682,296 698,296"/>
+<polyline class="w" points="686,300 694,300"/>
+<polyline class="w" points="690,200 590,200"/>
+<circle class="dt" cx="590" cy="200" r="3.4"/>
+<polyline class="w" points="590,200 590,246"/>
+<polyline class="w" points="577,246 603,246"/>
+<polyline class="w" points="577,254 603,254"/>
+<text x="608" y="248" class="t1" text-anchor="start">C2</text>
+<text x="608" y="263" class="t2" text-anchor="start">10nF</text>
+<polyline class="w" points="590,254 590,282"/>
+<polyline class="w" points="590,282 590,290"/>
+<polyline class="w" points="578,290 602,290"/>
+<polyline class="w" points="582,294 598,294"/>
+<polyline class="w" points="586,298 594,298"/>
+<polyline class="w" points="590,200 540,200"/>
+<rect class="part" x="500" y="193" width="40" height="14"/>
+<text x="520" y="186" class="t1" text-anchor="middle">R4</text>
+<text x="520" y="226" class="t2" text-anchor="middle">1k</text>
+<polyline class="w" points="500,200 150,200"/>
+<circle class="dt" cx="440" cy="200" r="3.4"/>
+<polyline class="w" points="440,200 440,226"/>
+<polyline class="w" points="431,220 431,226 449,226 449,232"/>
+<polygon class="w" fill="none" points="432,250 448,250 440,226"/>
+<polyline class="w" points="440,250 440,268"/>
+<polyline class="w" points="440,268 440,276"/>
+<polyline class="w" points="428,276 452,276"/>
+<polyline class="w" points="432,280 448,280"/>
+<polyline class="w" points="436,284 444,284"/>
+<text x="426" y="236" class="t2" text-anchor="end">D1  3.3 V zener</text>
+<text x="426" y="250" class="t2" text-anchor="end">protects the ADC pin</text>
+<text x="676" y="192" class="tt" text-anchor="end">A</text>
+<text x="730" y="280" class="t2" text-anchor="start">R2||R3 = 5k</text>
+<text x="730" y="296" class="t2" text-anchor="start">bias 1.65 V</text>
+<text x="176" y="140" class="t2" text-anchor="start">signal = speaker / 3</text>
+<text x="176" y="156" class="t2" text-anchor="start">radio volume ~25 %</text>
+<text x="176" y="172" class="t2" text-anchor="start">VOX listens to this audio</text>
+<text x="176" y="262" class="t2" text-anchor="start">C2: fc ~ 4.8 kHz</text>
+<text x="176" y="278" class="t2" text-anchor="start">C1: 10 Hz high-pass</text>
+<rect x="160" y="350" width="740" height="172" rx="8" class="grp"/>
+<text x="172" y="370" class="tt" text-anchor="start">TX AUDIO: PWM > MIC</text>
+<polyline class="w" points="150,400 210,400"/>
+<rect class="part" x="210" y="393" width="40" height="14"/>
+<text x="230" y="386" class="t1" text-anchor="middle">R5</text>
+<text x="230" y="426" class="t2" text-anchor="middle">47k</text>
+<polyline class="w" points="250,400 330,400"/>
+<circle class="dt" cx="330" cy="400" r="3.4"/>
+<polyline class="w" points="330,400 330,440"/>
+<rect class="part" x="323" y="440" width="14" height="40"/>
+<text x="344" y="458" class="t1" text-anchor="start">R6</text>
+<text x="344" y="473" class="t2" text-anchor="start">1k</text>
+<polyline class="w" points="330,480 330,496"/>
+<polyline class="w" points="330,496 330,504"/>
+<polyline class="w" points="318,504 342,504"/>
+<polyline class="w" points="322,508 338,508"/>
+<polyline class="w" points="326,512 334,512"/>
+<polyline class="w" points="330,400 400,400"/>
+<circle class="dt" cx="400" cy="400" r="3.4"/>
+<polyline class="w" points="400,400 400,456"/>
+<polyline class="w" points="387,456 413,456"/>
+<polyline class="w" points="387,464 413,464"/>
+<text x="418" y="458" class="t1" text-anchor="start">C3</text>
+<text x="418" y="473" class="t2" text-anchor="start">47nF</text>
+<polyline class="w" points="400,464 400,496"/>
+<polyline class="w" points="400,496 400,504"/>
+<polyline class="w" points="388,504 412,504"/>
+<polyline class="w" points="392,508 408,508"/>
+<polyline class="w" points="396,512 404,512"/>
+<polyline class="w" points="400,400 496,400"/>
+<polyline class="w" points="496,387 496,413"/>
+<polyline class="w" points="504,387 504,413"/>
+<text x="500" y="378" class="t1" text-anchor="middle">C4</text>
+<text x="500" y="432" class="t2" text-anchor="middle">1uF</text>
+<polyline class="w" points="504,400 919,400"/>
+<text x="580" y="384" class="tt" text-anchor="end">B</text>
+<text x="560" y="448" class="t2" text-anchor="start">R5:R6 = ~48:1  (3.3 Vpp -> ~70 mVpp)</text>
+<text x="560" y="464" class="t2" text-anchor="start">R5||R6 + C3: fc = 3.4 kHz, carrier -27 dB</text>
+<text x="560" y="480" class="t2" text-anchor="start">C4 blocks the 1.65 V PWM mid-level</text>
+<text x="560" y="496" class="t2" text-anchor="start">R5 = 100k if the radio over-deviates</text>
+<rect x="160" y="540" width="740" height="180" rx="8" class="grp"/>
+<text x="172" y="560" class="tt" text-anchor="start">PTT: ONE TRANSISTOR</text>
+<polyline class="w" points="150,625 210,625"/>
+<rect class="part" x="210" y="618" width="40" height="14"/>
+<text x="230" y="611" class="t1" text-anchor="middle">R7</text>
+<text x="230" y="651" class="t2" text-anchor="middle">1k</text>
+<polyline class="w" points="250,625 352,625"/>
+<circle class="dt" cx="310" cy="625" r="3.4"/>
+<polyline class="w" points="310,625 310,635"/>
+<rect class="part" x="303" y="635" width="14" height="40"/>
+<text x="324" y="653" class="t1" text-anchor="start">R8</text>
+<text x="324" y="668" class="t2" text-anchor="start">10k</text>
+<polyline class="w" points="310,675 310,689"/>
+<polyline class="w" points="310,689 310,697"/>
+<polyline class="w" points="298,697 322,697"/>
+<polyline class="w" points="302,701 318,701"/>
+<polyline class="w" points="306,705 314,705"/>
+<circle class="w" cx="382" cy="625" r="26"/>
+<polyline class="w" points="352,625 372,625"/>
+<polyline class="w" points="372,611 372,639"/>
+<polyline class="w" points="372,618 390,604 390,595"/>
+<polyline class="w" points="372,632 390,646 390,655"/>
+<polygon class="dt" points="390,646 382,645 387,637"/>
+<text x="424" y="619" class="t1" text-anchor="start">Q1</text>
+<text x="424" y="634" class="t2" text-anchor="start">BC547 / 2N3904</text>
+<polyline class="w" points="390,595 390,580 919,580"/>
+<polyline class="w" points="390,655 390,662"/>
+<polyline class="w" points="390,662 390,670"/>
+<polyline class="w" points="378,670 402,670"/>
+<polyline class="w" points="382,674 398,674"/>
+<polyline class="w" points="386,678 394,678"/>
+<text x="560" y="570" class="t2" text-anchor="start">collector = radio PTT (open-collector)</text>
+<text x="560" y="620" class="t2" text-anchor="start">R7: Ib = (3.3 - 0.7)/1k = 2.6 mA, Q1 saturated</text>
+<text x="560" y="636" class="t2" text-anchor="start">R8: holds Q1 OFF while the ESP32 boots / resets</text>
+<text x="560" y="652" class="t2" text-anchor="start">emitter -> common GND (3.5 mm sleeve)</text>
+<rect x="160" y="730" width="740" height="108" rx="8" class="grp"/>
+<text x="172" y="750" class="tt" text-anchor="start">COS PIN (OPTIONAL)</text>
+<polyline class="w" points="150,780 210,780"/>
+<rect class="part" x="210" y="773" width="40" height="14"/>
+<text x="230" y="766" class="t1" text-anchor="middle">R9</text>
+<text x="230" y="806" class="t2" text-anchor="middle">1k</text>
+<polyline class="w opt" points="250,780 440,780"/>
+<rect x="440" y="762" width="150" height="36" rx="4" class="w opt" fill="none"/>
+<text x="515" y="777" class="t2" text-anchor="middle">EXTERNAL COS</text>
+<text x="515" y="791" class="t2" text-anchor="middle">(not on the K plug)</text>
+<text x="620" y="777" class="t2" text-anchor="start">Only if your radio has one: GPIO7 + pull-up,</text>
+<text x="620" y="793" class="t2" text-anchor="start">COS pulls to GND while a carrier is received</text>
+<polyline class="w" points="919,290 900,290 900,316"/>
+<polyline class="w" points="900,316 900,324"/>
+<polyline class="w" points="888,324 912,324"/>
+<polyline class="w" points="892,328 908,328"/>
+<polyline class="w" points="896,332 904,332"/>
+<text x="908" y="346" class="t2" text-anchor="end">common GND</text>
+<text x="580" y="24" class="tt" text-anchor="middle">GAO ESP32-C3 EchoLink Server : Baofeng UV-5R interface</text>
+</svg>
