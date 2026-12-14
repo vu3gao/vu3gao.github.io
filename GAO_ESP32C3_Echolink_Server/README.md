@@ -2,7 +2,7 @@
 
 An EchoLink repeater / link server (not a client) on an ESP32-C3 Super Mini, joined to a Baofeng UV-5R through its
 Kenwood 2-pin K plug. One connection at a time, in or out, to a station or a conference. PTT is hardware, the squelch is
-a VOX on the radio audio (the UV-5R has no carrier-detect pin; the level is the peak of a 20 ms frame, the same number as the RX meter) or an optional COS pin. No DTMF, no CTCSS. It is set up and
+a VOX on the radio audio (the UV-5R has no carrier-detect pin; the level is the peak of a 20 ms frame, the same number as the RX meter) or an optional COS pin. Because the UV-5R mutes its speaker while its own squelch is closed, this VOX only ever hears audio after the radio squelch has opened, so it behaves like a carrier-detect. No DTMF, no CTCSS decoding in the server (use the UV-5R's own RX CTCSS if the channel needs tone squelch). It is set up and
 controlled from a web page on your phone. A MONITOR button on that page plays the live audio of the link (both
 directions) on the phone.
 
@@ -21,9 +21,28 @@ The write-up with schematic, calculations, parts list and board picture is `echo
 ## Radio (Kenwood K plug; check with a multimeter first)
 3.5 mm tip = speaker, 3.5 mm sleeve = ground, 2.5 mm tip = mic, 2.5 mm sleeve = PTT (pull to ground), 2.5 mm ring not used.
 
+### UV-5R menu settings
+Set these on the radio before using the VOX squelch; each one causes false opens, clipped starts or noise on the link if left on:
+
+| Menu | Set to | Why |
+|------|--------|-----|
+| Dual watch / TDR | OFF | the radio hops between A and B and opens the squelch on the wrong channel |
+| Battery save (SAVE) | OFF | the radio wakes up late and clips the start of every over |
+| Beep (BEEP) | OFF | key beeps come out of the speaker line and open the VOX |
+| Voice prompts (VOICE) | OFF | the same, spoken |
+
+Also: set the radio squelch (SQL) to about 3-5 (level 0 or 1 passes noise and holds the VOX open until the time-out), use the radio's RX CTCSS if the channel has a tone, and set the volume once and leave it: the VOX level follows the volume knob. Check the live level on the settings page.
+
 ## Flashing
 `GAO_ESP32C3_Echolink_Server.bin` is one merged image. Write it at address 0x0, for example with the Spacehuhn
 ESP Web Tool (esptool.spacehuhn.com): Connect, Erase, add the file at 0x0, Program. Erase also clears the saved settings.
+
+Serial log: open the USB port at 115200 baud to see the boot line (reset reason, callsign, WiFi, whether the EchoLink password is set),
+WiFi events, modem sleep on/off and a status line every 5 s. Nothing is printed while no terminal has the port open.
+
+Setup network while your WiFi cannot be joined (wrong password, out of range, 5 GHz only): while a phone is on `ELSERVER-SETUP`
+the server stops its continuous reconnect scans (they make the setup page very slow) and tries your WiFi once every 30 s; the
+main page then says why it failed ("wrong password", "network not found"). Normal auto-reconnect resumes when the phone leaves.
 
 ## Building from source
 `build.ps1` (arduino-cli) installs the ESP32 core, ESP Async WebServer, Async TCP, ArduinoJson and the GSM codec `libgsm`
@@ -32,9 +51,33 @@ build on an ESP32). Board `esp32:esp32:esp32c3`, `CDCOnBoot=cdc`, `PartitionSche
 
 ## First start
 Join the WiFi `ELSERVER-SETUP` (password `echolink73`), open `http://192.168.4.1`, log in with the password `echolink` (login page; scripts may also use HTTP Basic admin / echolink), tap the gear
-and enter your WiFi, your callsign (`CALL-R` or `CALL-L`) and your EchoLink password. Save & reboot. For five minutes after
+and enter your WiFi, your callsign and your EchoLink password. Save & reboot. For five minutes after
 you change the WiFi the setup network stays up next to your WiFi, and the main page shows the address of the server.
 Afterwards `http://gao-echolink.local/`. Change both default passwords.
+
+### Callsign: use -L
+EchoLink identifies a radio link by its callsign suffix. **Enter your callsign with `-L`** (for example `VU3GAO-L`), which marks a simplex link, i.e. a UV-5R on a simplex frequency. Use `-R` only if the radio is tuned to a repeater's frequency pair or connected to it. A node with a -L / -R suffix runs in EchoLink "Sysop" mode, so the base callsign must be validated with EchoLink first. See EchoLink's help page on the modes and suffixes: https://echolink.org/help_ex/modes.htm and the validation page https://www.echolink.org/validation/callsign.jsp . The settings page repeats this hint with the link. If you type a callsign with no suffix the server appends `-R`, so type the `-L` yourself.
+
+### Suggested settings (defaults after a flash / erase)
+These are the values the server starts with when no settings are stored:
+
+| Setting | Default | Notes |
+|---------|---------|-------|
+| Squelch source | VOX | the UV-5R has no COS pin |
+| VOX level | 3 % | raise it if the live level on the settings page sits near it with the squelch closed |
+| VOX hang | 500 ms | bridges pauses between words; shorter chops one over into several |
+| Tail trim | 5 (x 20 ms = 100 ms) | drops the squelch crash at the end of an over; raise to 6 if you still hear it, 0 turns it off |
+| TOT | 180 s | stuck-squelch protection |
+| RX gain / TX gain | 100 % / 100 % | adjust with the sliders on the main page |
+| Wi-Fi power | 9 dBm | lower = cooler SoC, raise only for a weak link |
+| Auto-connect default | off | |
+| Accept incoming | on | with a blank allow-list every station may connect |
+| Web password / setup Wi-Fi password | `echolink` / `echolink73` | change both |
+| Callsign / EchoLink password / Wi-Fi | empty | you must enter them; callsign with `-L` |
+
+Fixed in the firmware (not on the settings page): TX hang 300 ms, lockout after PTT 600 ms.
+
+Tail trim: each 20 ms frame is tagged as speech (above the VOX level) or hang (VOX still open, below the level). When the squelch closes the last `Tail trim` speech frames and every waiting hang frame are discarded instead of being sent to EchoLink, so the radio's squelch crash and the hang time do not reach the far end. Pauses inside an over are kept (up to 200 ms each). Anything shorter than the trim is treated as a kerchunk and not sent.
 
 LED: fast flash = no WiFi, double blink = WiFi up but the EchoLink login is not accepted, 1 Hz = online, solid = linked.
 
