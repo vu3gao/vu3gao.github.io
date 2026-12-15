@@ -50,10 +50,25 @@ from https://github.com/pschatzmann/codec-gsm (it removes that repository's `toa
 build on an ESP32). Board `esp32:esp32:esp32c3`, `CDCOnBoot=cdc`, `PartitionScheme=no_ota`.
 
 ## First start
-Join the WiFi `ELSERVER-SETUP` (password `echolink73`), open `http://192.168.4.1`, log in with the password `echolink` (login page; scripts may also use HTTP Basic admin / echolink), tap the gear
-and enter your WiFi, your callsign and your EchoLink password. Save & reboot. For five minutes after
-you change the WiFi the setup network stays up next to your WiFi, and the main page shows the address of the server.
-Afterwards `http://gao-echolink.local/`. Change both default passwords.
+1. Join the WiFi `ELSERVER-SETUP` (password `echolink73`) and open `http://192.168.4.1/`. The setup network answers the phones'
+   internet checks, so Android and Firefox do not treat it as offline, and any `http://` address typed there lands on the setup page.
+2. The **setup wizard** opens (no login on the very first start). Pick your WiFi from the list (2.4 GHz only), type its password
+   and tap **CONNECT**. The server joins it while the setup network stays up; the phone may drop off `ELSERVER-SETUP` for a moment.
+3. The next screen shows the server's address on your WiFi in big print (for example `http://10.37.192.50/`) with a COPY button.
+   **Write it down or take a screenshot**, tap **REBOOT**, switch the phone back to your WiFi and open that address.
+   If the WiFi could not be joined the wizard says why (wrong password, not found). For a network that is not on the air yet
+   (typically a phone that is itself the hotspot: it switches the hotspot off while it is on `ELSERVER-SETUP`) use **Network not
+   on right now? Save it without testing** on the first screen (choose the network or "Other network" and type its name and
+   password), or **Save it and wait for it to come on** on the failure screen. The server saves it without rebooting, keeps the
+   setup network up and tries the network every 15 s; a phone that stays on `ELSERVER-SETUP` gets the address on the page as soon
+   as the server has joined. A phone that leaves it to switch its hotspot on finds `GAOecholink` and its address in the hotspot's
+   list of connected devices.
+4. On the control page log in with the password `echolink`, tap the gear and enter your callsign (with `-L`) and your EchoLink
+   password. Save & reboot. Change both default passwords.
+
+The address can also be found as `GAOecholink` in the router's or hotspot's device list; on a PC, Mac or iPhone
+`http://GAOecholink.local/` works too (Android browsers do not support `.local` names). Scripts may use HTTP Basic admin / echolink.
+Whenever the saved WiFi cannot be reached the setup network comes back after 20 s, and the wizard (after login) can change it.
 
 ### Callsign: use -L
 EchoLink identifies a radio link by its callsign suffix. **Enter your callsign with `-L`** (for example `VU3GAO-L`), which marks a simplex link, i.e. a UV-5R on a simplex frequency. Use `-R` only if the radio is tuned to a repeater's frequency pair or connected to it. A node with a -L / -R suffix runs in EchoLink "Sysop" mode, so the base callsign must be validated with EchoLink first. See EchoLink's help page on the modes and suffixes: https://echolink.org/help_ex/modes.htm and the validation page https://www.echolink.org/validation/callsign.jsp . The settings page repeats this hint with the link. If you type a callsign with no suffix the server appends `-R`, so type the `-L` yourself.
@@ -74,6 +89,13 @@ These are the values the server starts with when no settings are stored:
 | Accept incoming | on | with a blank allow-list every station may connect |
 | Web password / setup Wi-Fi password | `echolink` / `echolink73` | change both |
 | Callsign / EchoLink password / Wi-Fi | empty | you must enter them; callsign with `-L` |
+| Description | `Repeater` | up to 21 characters (the settings page counts down what is left); the directory shows it as `[GAO] <description>` |
+
+The `[GAO]` prefix: EchoLink allows 27 characters for the station description. The server always sends `[GAO] ` in front of
+the user's text (like SvxLink nodes carry `[Svx]`), so every GAO server is recognisable, and can be found with FIND, in the
+EchoLink directory. The prefix is added at login only; it is not stored and not shown or editable on the web pages, which leaves
+21 characters for the user. A description that was saved longer is shortened to 21 characters, and a `[GAO]` (or the older `GAO-`) typed
+by the user is removed so it never appears twice.
 
 Fixed in the firmware (not on the settings page): TX hang 300 ms, lockout after PTT 600 ms.
 
