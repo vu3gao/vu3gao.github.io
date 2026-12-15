@@ -6,7 +6,7 @@ a VOX on the radio audio (the UV-5R has no carrier-detect pin; the level is the 
 controlled from a web page on your phone. A MONITOR button on that page plays the live audio of the link (both
 directions) on the phone.
 
-The write-up with schematic, calculations, parts list and board picture is `echolink.html` on the site.
+The write-up with schematic, calculations, parts list and board picture is `echolink.html` on the site. The firmware is distributed as the ready-to-flash `.bin` only.
 
 ## Pins (ESP32-C3 Super Mini)
 | GPIO | Function | Notes |
@@ -43,11 +43,6 @@ WiFi events, modem sleep on/off and a status line every 5 s. Nothing is printed 
 Setup network while your WiFi cannot be joined (wrong password, out of range, 5 GHz only): while a phone is on `ELSERVER-SETUP`
 the server stops its continuous reconnect scans (they make the setup page very slow) and tries your WiFi once every 30 s; the
 main page then says why it failed ("wrong password", "network not found"). Normal auto-reconnect resumes when the phone leaves.
-
-## Building from source
-`build.ps1` (arduino-cli) installs the ESP32 core, ESP Async WebServer, Async TCP, ArduinoJson and the GSM codec `libgsm`
-from https://github.com/pschatzmann/codec-gsm (it removes that repository's `toast*` command-line sources, which do not
-build on an ESP32). Board `esp32:esp32:esp32c3`, `CDCOnBoot=cdc`, `PartitionScheme=no_ota`.
 
 ## First start
 1. Join the WiFi `ELSERVER-SETUP` (password `echolink73`) and open `http://192.168.4.1/`. The setup network answers the phones'
@@ -109,19 +104,6 @@ EchoLink audio as it goes to the radio. 8 kHz G.711 mu-law over the WebSocket `w
 page), 40 ms per message, about 66 kbit/s, at most two listeners. The sender task runs below all audio and network tasks
 and keeps at most 160 ms queued per phone (`WS_MAX_QUEUED_MESSAGES=4` in `build_opt.h`), so a slow phone only loses
 monitor audio. Nothing is sent while no phone listens; WiFi power saving is off while one does.
-
-## Source map
-| File | Role |
-|------|------|
-| `GAO_ESP32C3_Echolink_Server.ino` | setup, WiFi supervision (power, sleep, setup window, mDNS), LED |
-| `audio_io.cpp/.h`, `dsp.h` | ADC DMA (4x oversampled, stall watchdog), band-pass, noise gate, VOX, GSM encode, 8 kHz PWM playout with an adaptive 120-240 ms jitter buffer, audio health counters |
-| `echolink.cpp/.h` | directory login, streamed station list and look-up, RTCP and RTP, packet-loss concealment, QSO state machine |
-| `gsm_codec.cpp/.h` | libgsm wrapper |
-| `repeater_fsm.cpp/.h` | PTT, time-out timer, hang, lockout, ping-pong protection |
-| `settings.cpp/.h`, `shared.h`, `node_config.h` | saved settings, shared state, pins and constants |
-| `webui.cpp/.h` | control page (with the MONITOR player), one-screen settings page, JSON API |
-| `monitor.cpp/.h` | live audio monitor: mu-law encoder and WebSocket sender task |
-| `tools/` | scripts and sources for the schematic, the board picture, the phone images and the web page |
 
 ## Status
 Alpha.
