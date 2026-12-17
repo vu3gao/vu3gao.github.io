@@ -33,6 +33,19 @@ Set these on the radio before using the VOX squelch; each one causes false opens
 
 Also: set the radio squelch (SQL) to about 3-5 (level 0 or 1 passes noise and holds the VOX open until the time-out), use the radio's RX CTCSS if the channel has a tone, and set the volume once and leave it: the VOX level follows the volume knob. Check the live level on the settings page.
 
+## RF CW station identification
+The server identifies itself in Morse code on the radio channel. It needs no setting.
+- Callsign: taken from the EchoLink callsign in the settings, without the `-L` / `-R` suffix (`VU2XXX-L` is sent as `VU2XXX`).
+- Sent at 15 WPM on a 750 Hz tone, on the local RF channel only. It is never sent to EchoLink, so connected stations and conferences do not hear it.
+- While EchoLink audio is being transmitted, an ID is sent at most every 15 minutes, in the first 3 second pause after the transmission.
+- One final ID is sent 15 minutes after the last transmission of a session, then the server stays silent: no beacons while it is not used, also not when linked to a quiet conference.
+- If the radio channel is busy, or EchoLink audio arrives while the ID is starting, the ID waits (or is stopped) and is sent later. The web page shows `CW ID` while it is on the air.
+
+## Quick connect
+Right after the directory login the server looks up the default target and `*ECHOTEST*` once and keeps their addresses, so
+connecting to them takes under a second instead of the 10-20 s a full directory search needs. `*ECHOTEST*` itself records
+nothing for about the first 10 s after a connect: wait about 15 s after LINKED before sending the test tone.
+
 ## Flashing
 `GAO_ESP32C3_Echolink_Server.bin` is one merged image. Write it at address 0x0, for example with the Spacehuhn
 ESP Web Tool (esptool.spacehuhn.com): Connect, Erase, add the file at 0x0, Program. Erase also clears the saved settings.

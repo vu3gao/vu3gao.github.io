@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="site-version" content="20261215-1416">
+<meta name="site-version" content="20261217-2054">
 <script>
 (function(){try{
   var m=document.querySelector('meta[name="site-version"]'),mine=m&&m.content;
@@ -251,6 +251,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <div class="spec-card"><div class="label">WiFi power</div><div class="value">9 dBm by default (2&ndash;20), raised on its own if the link is weak</div></div>
 <div class="spec-card"><div class="label">Monitor</div><div class="value">Live audio of both directions on the phone, 8 kHz</div></div>
 <div class="spec-card"><div class="label">Safety</div><div class="value">Time-out timer, PTT hang, lockout after PTT, PTT low at boot</div></div>
+<div class="spec-card"><div class="label">Station ID</div><div class="value">Automatic CW ID on RF only, 15 WPM, 750 Hz, every 15 min while in use</div></div>
 </div>
 
 <h2>How it fits together</h2>
@@ -384,7 +385,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>The ESP32-C3 has one core and no FPU, so everything in the audio path is integer maths. These are the tasks, from the most urgent down:</p>
 <div class="bank-box"><pre style="margin:0;font:13px/1.55 Consolas,monospace">audio_rx      prio 20  ADC DMA 32 kHz, averaged to 8 kHz -> 20 ms frame -> band-pass 300-3000 Hz -> noise gate -> VOX / COS -> GSM encode -> RTP queue
 8 kHz ISR              GPTimer: jitter buffer (120-240 ms) -> LEDC PWM duty -> RC filter -> radio mic
-repeater_fsm  prio 15  10 ms tick: PTT, time-out timer, hang time, lockout, who has the channel
+repeater_fsm  prio 15  10 ms tick: PTT, time-out timer, hang time, lockout, who has the channel, CW ID
 el_qso        prio 10  UDP 5198 audio + 5199 control: RTP/RTCP, GSM decode, loss fill-in, SDES keep-alive, BYE, caller check
 el_dir        prio  5  TCP 5200 to the EchoLink directory: login every 5 min, station list, callsign look-up
 monitor       prio  4  live audio for the phone: 8 kHz mu-law over a WebSocket, only while a phone listens
@@ -395,8 +396,10 @@ loop          prio  1  WiFi supervision, LED, power saving, deferred reboot</pre
 <h3>Repeater state machine</h3>
 <div class="bank-box"><pre style="margin:0;font:13px/1.55 Consolas,monospace">IDLE --net audio--> RADIO_TX (PTT on) --net quiet--> TX_HANG (PTT held) --> LOCKOUT (PTT off, VOX/COS ignored) --> IDLE
 IDLE --VOX/COS-----> RADIO_RX ------VOX/COS closes--> IDLE
-any keyed state --time-out--> TOT_LOCK (PTT forced off until 2 s of silence) --> LOCKOUT --> IDLE</pre></div>
+any keyed state --time-out--> TOT_LOCK (PTT forced off until 2 s of silence) --> LOCKOUT --> IDLE
+IDLE --ID due, channel clear--> CW_ID (PTT on, Morse callsign to the radio only) --> LOCKOUT --> IDLE</pre></div>
 <ul>
+<li><strong>CW station ID.</strong> The server sends its callsign in Morse code (15&nbsp;WPM, 750&nbsp;Hz) on the radio channel. The callsign comes from the settings page, without the <code>-L</code> or <code>-R</code> (<code>VU2XXX-L</code> is sent as <code>VU2XXX</code>). It goes only to the microphone of the radio, never to EchoLink, so connected stations and conferences do not hear it. While EchoLink audio is being sent on the air, an ID goes out at most every 15 minutes, in the first 3 second pause after a transmission; one last ID goes out 15 minutes after the final transmission, and then the server stays silent. An unused server, even one linked to a quiet conference, sends nothing. If the channel is busy the ID waits; if EchoLink audio starts during the ID, the ID stops and is sent later. The main page shows <em>CW ID</em> while it is on the air.</li>
 <li><strong>No ping-pong.</strong> While PTT is on, during the hang and during the lockout the server ignores the VOX and COS, so its own audio and the squelch tail of the radio cannot trigger it again.</li>
 <li><strong>Squelch tail.</strong> Every 20&nbsp;ms frame is tagged as speech (above the VOX level) or hang (VOX still open, below the level). A frame is sent only when at least <em>Tail trim</em> speech frames (default 5, 100&nbsp;ms) have followed it. When the VOX or COS closes, the last <em>Tail trim</em> speech frames and every hang frame still waiting are dropped, so neither the burst of noise when the squelch shuts nor the hang time is sent to EchoLink. Pauses inside an over are kept, up to 200&nbsp;ms each, and a burst shorter than the trim is treated as a kerchunk and not sent.</li>
 <li><strong>The radio wins a tie.</strong> If both ends talk at once, the radio is heard and the network audio is dropped.</li>
@@ -749,7 +752,7 @@ any keyed state --time-out--> TOT_LOCK (PTT forced off until 2 s of silence) -->
 </ul>
 <h3>Bring-up order</h3>
 <ol>
-<li>Flash with the radio <strong>not</strong> connected. Check the page, the directory status and a connection to <code>*ECHOTEST*</code>. Press <strong>SEND TEST TONE</strong> on the main page: the server sends a 2&nbsp;second 1&nbsp;kHz tone to the far end, the badge shows RX while it goes out, and a few seconds later the echo server plays it back, so the badge shows TX and the TX meter moves. That proves both directions of the audio without a radio. <code>*ECHOTEST*</code> often does not play back the first transmission after you connect, so if nothing comes back, press the button again. With nothing on GPIO1 the RX meter reads <em>NO INPUT</em>; that is expected until the radio interface is connected.</li>
+<li>Flash with the radio <strong>not</strong> connected. Check the page, the directory status and a connection to <code>*ECHOTEST*</code>. Press <strong>SEND TEST TONE</strong> on the main page: the server sends a 2&nbsp;second 1&nbsp;kHz tone to the far end, the badge shows RX while it goes out, and a few seconds later the echo server plays it back, so the badge shows TX and the TX meter moves. That proves both directions of the audio without a radio. <code>*ECHOTEST*</code> does not record anything for about the first 10&nbsp;seconds after you connect, so wait about 15&nbsp;seconds after <em>LINKED</em> before you press the button; if nothing comes back, press it again. The first time the radio transmits after a start, the server sends its CW ID (a short Morse tone, lower in pitch) about 3&nbsp;seconds after the echo. With nothing on GPIO1 the RX meter reads <em>NO INPUT</em>; that is expected until the radio interface is connected.</li>
 <li>Connect the radio audio only, without PTT. Open the settings page and watch the <em>live level</em> line. It should stay near 0&nbsp;% with the radio squelched and rise well above the VOX level when a signal comes in. On the main page the RX meter should show voice peaks around half scale.</li>
 <li>Connect PTT. The radio should key when the far end talks and the TX meter should move.</li>
 <li>Check the deviation with a second receiver and adjust <strong>TX gain</strong> (and R5 if needed) so normal speech does not over-deviate.</li>
@@ -770,7 +773,8 @@ any keyed state --time-out--> TOT_LOCK (PTT forced off until 2 s of silence) -->
 <li><strong>A validated callsign.</strong> The directory only accepts logins from a validated account, and a repeater or link callsign (<code>-R</code> or <code>-L</code>; use <code>-L</code> for a simplex link such as this one) is a node that has to be set up with EchoLink as a Sysop node, see <a href="https://echolink.org/help_ex/modes.htm" target="_blank" rel="noopener">EchoLink: Modes</a> and <a href="https://www.echolink.org/validation/callsign.jsp" target="_blank" rel="noopener">callsign validation</a>. If the page says <strong>AUTH FAIL</strong>, the reply of the directory is shown under it. It is usually a wrong password or a callsign that is not validated.</li>
 <li><strong>Ports.</strong> The server needs outbound TCP 5200 and UDP 5198 and 5199. For <em>outgoing</em> connections most home routers need no changes. For <em>incoming</em> connections forward UDP 5198 and 5199 to the address of the server. An EchoLink proxy is not supported.</li>
 <li><strong>Who may call in.</strong> A caller is accepted only if the directory lists that callsign at the address the call came from, so a forged callsign is refused. A refused or unwanted caller gets a BYE.</li>
-<li><strong>Licence.</strong> A server that passes other stations&rsquo; audio to a radio is a repeater or a link. You need an amateur licence, permission to operate it on that frequency, and you must identify as the rules of your country require. The server does <em>not</em> send an ID; do it by hand.</li>
+<li><strong>Quick connect.</strong> Right after the directory login the server looks up the default target and <code>*ECHOTEST*</code> once and keeps their addresses (refreshed every 20 minutes while idle), so connecting to them takes under a second instead of the 10&ndash;20&nbsp;seconds a full directory search needs. Other stations are looked up when you connect, and are then remembered for 30 minutes.</li>
+<li><strong>Licence.</strong> A server that passes other stations&rsquo; audio to a radio is a repeater or a link. You need an amateur licence, permission to operate it on that frequency, and you must identify as the rules of your country require. The server sends a CW ID of its callsign on its own (see <em>Repeater state machine</em> above); check that its timing meets your local rules.</li>
 </ul>
 
 <h2>WiFi power and heat</h2>
