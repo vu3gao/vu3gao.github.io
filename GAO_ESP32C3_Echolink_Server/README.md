@@ -46,12 +46,39 @@ Right after the directory login the server looks up the default target and `*ECH
 connecting to them takes under a second instead of the 10-20 s a full directory search needs. `*ECHOTEST*` itself records
 nothing for about the first 10 s after a connect: wait about 15 s after LINKED before sending the test tone.
 
+## Behind CGNAT or a phone hotspot: EchoLink proxy (optional)
+EchoLink audio travels as UDP on ports 5198 and 5199, and other stations must be able to reach the server on those ports.
+On a phone hotspot, most mobile data networks (carrier-grade NAT, CGNAT), hotel and office WiFi that is not possible: the
+directory login still works and the server shows ONLINE, but `*ECHOTEST*` stays silent and nobody can call in.
+
+An EchoLink proxy solves that. It runs on a machine that has a public internet address, for example a small rented
+virtual server, or a home PC behind a router with the port forwarded. Compatible proxies are the open-source OpenELP and the
+official EchoLink Proxy. With the proxy switched on, the server opens one outbound TCP connection to it (default port 8100)
+and sends the directory login and all EchoLink audio through that connection. Other stations then talk to the proxy's public
+address, so the server works from any network that allows an outbound connection, and nothing has to be forwarded where the
+server is.
+
+- Settings page, group **ECHOLINK PROXY**: proxy host or IP, port, password, and **Use EchoLink proxy**. Off by default.
+- The proxy logs in with the EchoLink callsign from the settings (for example `VU3GAO-L`); that callsign must be allowed on the proxy.
+  A proxy serves one node at a time.
+- The top bar of the main page shows `PROXY UP`, `PROXY ...` (connecting) or `PROXY ERR`; on a PC, hold the mouse over it for the
+  reason (for example a wrong proxy password or a callsign the proxy does not allow).
+- Through a proxy the audio shares one TCP connection, so a lost packet delays the audio for a moment instead of dropping it.
+  The jitter buffer starts at 200 ms and grows up to 800 ms on an uneven link (direct: 120-240 ms), and PTT stays keyed while
+  buffered audio is still playing.
+- Looking up a station or checking an incoming caller through a standard proxy reads the full EchoLink station list through
+  the same connection, which is only done while no QSO is running and takes 10-30 s.
+- If the proxy connection drops, the server reconnects by itself and logs in to the directory again as soon as it is back. If it
+  cannot reach the proxy for 5 minutes while WiFi is up, it restarts (PTT off first).
+- The proxy password is stored on the server only and never shown on the web pages; the login sends only an MD5 hash of it
+  (with a one-time challenge from the proxy), never the password itself.
+
 ## Flashing
 `GAO_ESP32C3_Echolink_Server.bin` is one merged image. Write it at address 0x0, for example with the Spacehuhn
 ESP Web Tool (esptool.spacehuhn.com): Connect, Erase, add the file at 0x0, Program. Erase also clears the saved settings.
 
 Serial log: open the USB port at 115200 baud to see the boot line (reset reason, callsign, WiFi, whether the EchoLink password is set),
-WiFi events, modem sleep on/off and a status line every 5 s. Nothing is printed while no terminal has the port open.
+WiFi events, the proxy state and a status line every 5 s. Nothing is printed while no terminal has the port open.
 
 Setup network while your WiFi cannot be joined (wrong password, out of range, 5 GHz only): while a phone is on `ELSERVER-SETUP`
 the server stops its continuous reconnect scans (they make the setup page very slow) and tries your WiFi once every 30 s; the
@@ -95,6 +122,7 @@ These are the values the server starts with when no settings are stored:
 | Wi-Fi power | 9 dBm | lower = cooler SoC, raise only for a weak link |
 | Auto-connect default | off | |
 | Accept incoming | on | with a blank allow-list every station may connect |
+| Use EchoLink proxy | off | turn it on only on a network that blocks incoming UDP 5198/5199 (see above) |
 | Web password / setup Wi-Fi password | `echolink` / `echolink73` | change both |
 | Callsign / EchoLink password / Wi-Fi | empty | you must enter them; callsign with `-L` |
 | Description | `Repeater` | up to 21 characters (the settings page counts down what is left); the directory shows it as `[GAO] <description>` |
@@ -116,7 +144,15 @@ Tap MONITOR on the main page to hear the link on the phone: the radio audio as i
 EchoLink audio as it goes to the radio. 8 kHz G.711 mu-law over the WebSocket `ws://<server>/mon` (same login as the
 page), 40 ms per message, about 66 kbit/s, at most two listeners. The sender task runs below all audio and network tasks
 and keeps at most 160 ms queued per phone (`WS_MAX_QUEUED_MESSAGES=4` in `build_opt.h`), so a slow phone only loses
-monitor audio. Nothing is sent while no phone listens; WiFi power saving is off while one does.
+monitor audio. Nothing is sent while no phone listens. If the server runs short of memory (the proxy connection and the
+WiFi driver need it first), the monitor pauses for a moment and resumes by itself.
+
+## Reconnecting
+After a link ends, either side may call again right away: a call from the same station is refused only for 5 s after the
+disconnect (the same rule SvxLink uses), so late keep-alive packets of the old link are not taken as a new call.
+
+WiFi power saving is off at all times: a sleeping receiver only wakes for the router's beacons, which delays incoming calls
+and, through a proxy, every packet of the connection.
 
 ## Status
 Alpha.
