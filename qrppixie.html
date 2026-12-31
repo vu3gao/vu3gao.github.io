@@ -796,7 +796,7 @@ footer a.mail{display:inline-block; margin-top:8px}
 <p>The firmware is one file. Flash it straight from the browser with the <a href="https://esptool.spacehuhn.com/">Spacehuhn ESP Web Tool</a>; nothing needs to be installed.</p>
 <p>Download: <a href="GAO_40m_QRP_Wifi_Pixie/GAO_40m_QRP_Wifi_Pixie.bin" download>GAO_40m_QRP_Wifi_Pixie.bin</a> (1.2&nbsp;MB, merged image: bootloader, partition table and application)</p>
 <ol>
-  <li>Use <strong>Chrome, Edge or Firefox</strong> on a Windows, Mac or Linux computer, or Chrome on an Android phone with a USB-OTG adapter. iPhones and iPads cannot talk to USB serial ports.</li>
+  <li>Use <strong>Chrome or Edge</strong> on a Windows, Mac or Linux computer, or Chrome on an Android phone with a USB-OTG adapter. The tool needs Web Serial, so Firefox and Safari cannot flash, and iPhones and iPads cannot talk to USB serial ports.</li>
   <li>Download <code>GAO_40m_QRP_Wifi_Pixie.bin</code> from the link above.</li>
   <li>Plug the ESP32-C3 Super Mini in with a USB-C <em>data</em> cable. If it is not seen in the next step, unplug it, hold the <strong>BOOT</strong> button, plug it back in and release the button.</li>
   <li>Open <a href="https://esptool.spacehuhn.com/">esptool.spacehuhn.com</a> and press <strong>Connect</strong>. Pick the port called <em>USB JTAG/serial debug unit</em> and allow access. The tool finds the ESP32-C3 by itself.</li>
