@@ -2,7 +2,7 @@
 
 An EchoLink repeater / link server (not a client) on an ESP32-C3 Super Mini, joined to a Baofeng UV-5R through its
 Kenwood 2-pin K plug. One connection at a time, in or out, to a station or a conference. PTT is hardware, the squelch is
-a VOX on the radio audio (the UV-5R has no carrier-detect pin; the level is the peak of a 20 ms frame, the same number as the RX meter) or an optional COS pin. Because the UV-5R mutes its speaker while its own squelch is closed, this VOX only ever hears audio after the radio squelch has opened, so it behaves like a carrier-detect. No DTMF, no CTCSS decoding in the server (use the UV-5R's own RX CTCSS if the channel needs tone squelch). It is set up and
+a VOX on the radio audio (the UV-5R has no carrier-detect pin; the level is the peak of a 20 ms frame, the same number as the RX meter) or an optional COS pin. Because the UV-5R mutes its speaker while its own squelch is closed, this VOX only ever hears audio after the radio squelch has opened, so it behaves like a carrier-detect. DTMF commands from the radio are decoded (see below); there is no CTCSS decoding in the server (use the UV-5R's own RX CTCSS if the channel needs tone squelch). It is set up and
 controlled from a web page on your phone. A MONITOR button on that page plays the live audio of the link (both
 directions) on the phone.
 
@@ -41,6 +41,45 @@ The server identifies itself in Morse code on the radio channel. It needs no set
 - One final ID is sent 15 minutes after the last transmission of a session, then the server stays silent: no beacons while it is not used, also not when linked to a quiet conference.
 - If the radio channel is busy, or EchoLink audio arrives while the ID is starting, the ID waits (or is stopped) and is sent later. The web page shows `CW ID` while it is on the air.
 
+## Spoken status prompts (local radio only)
+The server says a few fixed words on the radio channel, so a UV-5R user with no screen knows what happened. The words follow the
+"signals" of EchoLink's own Sysop mode and say what happened, never a callsign.
+
+| Event | Spoken |
+|-------|--------|
+| a station connects (called or calling) | "Connected" |
+| the link ends | "Disconnected" |
+| the other station refused (busy, or not accepting calls) | "Not available" |
+| no answer within 15 s | "Timeout" |
+| the station is not in the EchoLink directory | "Not found" |
+| the directory login came up (and again after a "Link down") | "Link ready" |
+| the directory login has been gone for 15 s | "Link down" |
+
+- **Local RF only.** The prompts go to the radio's microphone input and are never sent to EchoLink, so connected stations and conferences do not hear them.
+- **Polite.** A prompt waits until the radio squelch and the network audio have been quiet for 0.8 s, and is dropped if it could not be sent within 8 s. Network audio that arrives while a prompt is on the air stops it at once. At most 8 prompts in any minute, and a 10 s dropout of the directory login says nothing.
+- **Callsign needed.** Nothing is said until a callsign is set, because the CW ID must be able to follow. A prompt counts as a transmission: the CW ID is sent after it (15 minute rule, see above).
+- **Setting.** Settings > ECHOLINK > "Voice prompts on the radio" (on by default). The level has the same peak as the CW ID tone and follows TX gain.
+- **The voice.** Synthetic speech, made once on the PC with Piper (`en_US-ljspeech-medium`, trained on the public domain LJ Speech recordings) by `tools/gen_voice_prompts.py`. Nothing runs on the ESP32 except a G.711 decoder: the seven clips (about 39 KB, 0.6 to 0.8 s each) sit in flash as `voice_clips.h`. No cloud, no AI on the chip.
+## DTMF control from the radio
+The keypad of the UV-5R (or any radio on the channel) controls the link with the digit strings of SvxLink's EchoLink module,
+each ending in `#`. As in SvxLink, `2#` first activates the module; the other commands only work while it is active
+(60 s idle timeout, kept alive while a station is connected).
+
+| Send | What happens | Reply (spoken, see above) |
+|------|--------------|---------------------------|
+| `2#` | EchoLink on, and the default station is dialled if nothing is connected (inside the module: dial it again, or the status if connected) | "Link ready", then the result of the call |
+| `1#` | status | "Connected", "Disconnected" or "Link down" |
+| `4#` | reconnect the station that was disconnected last | the result of the call |
+| `#` | disconnect; a second `#` (nothing connected) leaves the module | "Disconnected" |
+
+Everything else is ignored, in silence. Press PTT, wait half a second, then send the digits.
+
+- **Foolproof decoding.** An integer Goertzel decoder looks for exactly one low and one high DTMF tone, which must carry at least 70 % of the energy of the 25.6 ms block, beat their neighbours by 9 dB and have a twist between -10 and +6 dB. A digit needs about 46 ms of stable tone, and the tone must be above the VOX level.
+- **Only when it makes sense.** Nothing is decoded while the radio squelch is closed or while the server transmits (so DTMF sent over the Internet cannot command the node), the digits of one command must follow within 3 s, at most 8 digits, and the same command within a second counts once.
+- **Muted towards EchoLink.** The tones are removed from the audio sent to the link, as EchoLink's Sysop "Auto Mute" does. About 40 ms of the first digit may still get through; with "Tail trim" at 0 the digits are not muted at all.
+- **Setting.** Settings > ECHOLINK > "DTMF control from the radio" (on by default). There is no PIN: anyone on the channel with a DTMF keypad can use these four commands, as on any SvxLink repeater.
+- **Serial log.** `voice prompt N` and `dtmf: ...` lines show what was said and which command was understood (logged from the main loop, never from the state-machine task). The 5 s status line ends with `dtmf-us`, the slowest decode of one 20 ms frame in that time.
+- **Tested** on the PC with the real `dtmf.cpp`: 12 symbols at three levels, three twists and three noise levels, 50 to 200 ms long (all found, none wrong); 176 minutes of synthetic speech (7 minutes of Piper speech at three pitches, several levels, with noise) gave no digit and one near miss. Not yet tried with a real radio: the UV-5R's DTMF level and timing may need the thresholds adjusted.
 ## Quick connect
 Right after the directory login the server looks up the default target and `*ECHOTEST*` once and keeps their addresses, so
 connecting to them takes under a second instead of the 10-20 s a full directory search needs. `*ECHOTEST*` itself records
@@ -122,6 +161,8 @@ These are the values the server starts with when no settings are stored:
 | Wi-Fi power | 9 dBm | lower = cooler SoC, raise only for a weak link |
 | Auto-connect default | off | |
 | Accept incoming | on | with a blank allow-list every station may connect |
+| Voice prompts on the radio | on | spoken status words on the radio only (see below); nothing is said until a callsign is set |
+| DTMF control from the radio | on | the SvxLink EchoLink commands from the radio keypad (see below) |
 | Use EchoLink proxy | off | turn it on only on a network that blocks incoming UDP 5198/5199 (see above) |
 | Web password / setup Wi-Fi password | `echolink` / `echolink73` | change both |
 | Callsign / EchoLink password / Wi-Fi | empty | you must enter them; callsign with `-L` |
