@@ -1,4 +1,4 @@
-<svg viewBox="0 0 1180 690" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block diagram: audio from the radio speaker through the ADC, band-pass, VOX and GSM encoder to EchoLink; audio from EchoLink through the GSM decoder, jitter buffer and PWM to the radio microphone; and the control chain from the phone through the directory, the QSO state machine and the repeater state machine to the PTT transistor; and the radio-only extras: a DTMF decoder that turns keypad digits into commands, and the Morse ID and spoken prompts that are played into the same buffer as the EchoLink audio">
+<svg viewBox="0 0 1180 690" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block diagram: audio from the radio speaker through the ADC, band-pass, VOX and GSM encoder to EchoLink; audio from EchoLink through the GSM decoder, jitter buffer and PWM to the radio microphone; and the control chain from the phone through the directory, the QSO state machine and the repeater state machine to the PTT transistor; and the radio-only extras: the Morse ID and the spoken prompts that are played into the same buffer as the EchoLink audio">
 <style>.bd-w{stroke:#d4a24c;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}.bd-af{fill:#d4a24c;stroke:none}.bd-t1{fill:#f3e6c8;font:bold 12px Consolas,monospace}.bd-t2{fill:#b09c78;font:11px Consolas,monospace}.bd-tt{fill:#ffb347;font:bold 13px Consolas,monospace;letter-spacing:.08em}.bd-ba{fill:#140f0a;stroke:#d4a24c;stroke-width:1.5}.bd-be{fill:#33230e;stroke:#ffb347;stroke-width:1.5}.bd-te{fill:#ffb347;font:bold 12px Consolas,monospace}.bd-bp{fill:#14200f;stroke:#8fd68f;stroke-width:1.5}</style>
 <rect width="1180" height="690" fill="#0d0a07"/>
 <text x="40" y="40" class="bd-tt" text-anchor="start">RADIO TO ECHOLINK: WHAT THE HANDHELD HEARS</text>
@@ -116,45 +116,26 @@
 <polyline points="574,420.0 592,420.0" class="bd-w"/><polygon points="592,420.0 584,416.0 584,424.0" class="bd-af"/>
 <polyline points="712,420.0 730,420.0" class="bd-w"/><polygon points="730,420.0 722,416.0 722,424.0" class="bd-af"/>
 <polyline points="850,420.0 868,420.0" class="bd-w"/><polygon points="868,420.0 860,416.0 860,424.0" class="bd-af"/>
-<text x="40" y="538" class="bd-tt" text-anchor="start">RADIO-ONLY EXTRAS: KEYPAD COMMANDS, MORSE ID AND SPOKEN PROMPTS (NEVER SENT TO ECHOLINK)</text>
+<text x="40" y="538" class="bd-tt" text-anchor="start">RADIO-ONLY EXTRAS: MORSE ID AND SPOKEN PROMPTS (NEVER SENT TO ECHOLINK)</text>
 <rect x="40" y="554" width="120" height="64" rx="7" class="bd-be"/>
-<text x="100.0" y="574" class="bd-te" text-anchor="middle">20 ms FRAMES</text>
-<text x="100.0" y="592" class="bd-t2" text-anchor="middle">same as the VOX</text>
-<text x="100.0" y="607" class="bd-t2" text-anchor="middle">before the gate</text>
+<text x="100.0" y="574" class="bd-te" text-anchor="middle">REPEATER FSM</text>
+<text x="100.0" y="592" class="bd-t2" text-anchor="middle">link changes, ID due</text>
+<text x="100.0" y="607" class="bd-t2" text-anchor="middle">queues the prompt</text>
 <rect x="178" y="554" width="120" height="64" rx="7" class="bd-be"/>
-<text x="238.0" y="574" class="bd-te" text-anchor="middle">DTMF DECODER</text>
-<text x="238.0" y="592" class="bd-t2" text-anchor="middle">8 tone filters</text>
-<text x="238.0" y="607" class="bd-t2" text-anchor="middle">46 ms, muted</text>
+<text x="238.0" y="574" class="bd-te" text-anchor="middle">MORSE ID, VOICE</text>
+<text x="238.0" y="592" class="bd-t2" text-anchor="middle">callsign, 750 Hz, 15 WPM</text>
+<text x="238.0" y="607" class="bd-t2" text-anchor="middle">7 words, 39 KB in flash</text>
 <rect x="316" y="554" width="120" height="64" rx="7" class="bd-be"/>
-<text x="376.0" y="574" class="bd-te" text-anchor="middle">COMMANDS</text>
-<text x="376.0" y="592" class="bd-t2" text-anchor="middle">2#  1#  4#  #</text>
-<text x="376.0" y="607" class="bd-t2" text-anchor="middle">SvxLink module</text>
-<rect x="454" y="554" width="120" height="64" rx="7" class="bd-be"/>
-<text x="514.0" y="574" class="bd-te" text-anchor="middle">REPEATER FSM</text>
-<text x="514.0" y="592" class="bd-t2" text-anchor="middle">connect, hang up</text>
-<text x="514.0" y="607" class="bd-t2" text-anchor="middle">queues the prompt</text>
-<rect x="592" y="554" width="120" height="64" rx="7" class="bd-be"/>
-<text x="652.0" y="574" class="bd-te" text-anchor="middle">MORSE ID</text>
-<text x="652.0" y="592" class="bd-t2" text-anchor="middle">callsign, 750 Hz</text>
-<text x="652.0" y="607" class="bd-t2" text-anchor="middle">15 WPM</text>
-<rect x="730" y="554" width="120" height="64" rx="7" class="bd-be"/>
-<text x="790.0" y="574" class="bd-te" text-anchor="middle">VOICE PROMPTS</text>
-<text x="790.0" y="592" class="bd-t2" text-anchor="middle">7 words, 39 KB</text>
-<text x="790.0" y="607" class="bd-t2" text-anchor="middle">clips in flash</text>
-<rect x="868" y="554" width="120" height="64" rx="7" class="bd-be"/>
-<text x="928.0" y="574" class="bd-te" text-anchor="middle">PLAYOUT RING</text>
-<text x="928.0" y="592" class="bd-t2" text-anchor="middle">same buffer as the</text>
-<text x="928.0" y="607" class="bd-t2" text-anchor="middle">EchoLink audio</text>
-<rect x="1006" y="554" width="120" height="64" rx="7" class="bd-ba"/>
-<text x="1066.0" y="574" class="bd-t1" text-anchor="middle">UV-5R MIC</text>
-<text x="1066.0" y="592" class="bd-t2" text-anchor="middle">PTT keyed by</text>
-<text x="1066.0" y="607" class="bd-t2" text-anchor="middle">the FSM</text>
+<text x="376.0" y="574" class="bd-te" text-anchor="middle">PLAYOUT RING</text>
+<text x="376.0" y="592" class="bd-t2" text-anchor="middle">same buffer as the</text>
+<text x="376.0" y="607" class="bd-t2" text-anchor="middle">EchoLink audio</text>
+<rect x="454" y="554" width="120" height="64" rx="7" class="bd-ba"/>
+<text x="514.0" y="574" class="bd-t1" text-anchor="middle">UV-5R MIC</text>
+<text x="514.0" y="592" class="bd-t2" text-anchor="middle">PTT keyed by</text>
+<text x="514.0" y="607" class="bd-t2" text-anchor="middle">the FSM</text>
 <polyline points="160,586.0 178,586.0" class="bd-w"/><polygon points="178,586.0 170,582.0 170,590.0" class="bd-af"/>
 <polyline points="298,586.0 316,586.0" class="bd-w"/><polygon points="316,586.0 308,582.0 308,590.0" class="bd-af"/>
 <polyline points="436,586.0 454,586.0" class="bd-w"/><polygon points="454,586.0 446,582.0 446,590.0" class="bd-af"/>
-<polyline points="712,586.0 730,586.0" class="bd-w"/><polygon points="730,586.0 722,582.0 722,590.0" class="bd-af"/>
-<polyline points="850,586.0 868,586.0" class="bd-w"/><polygon points="868,586.0 860,582.0 860,590.0" class="bd-af"/>
-<polyline points="988,586.0 1006,586.0" class="bd-w"/><polygon points="1006,586.0 998,582.0 998,590.0" class="bd-af"/>
 <rect x="40" y="653" width="22" height="14" rx="3" class="bd-ba"/><text x="70" y="664" class="bd-t2" text-anchor="start">analog hardware</text>
 <rect x="250" y="653" width="22" height="14" rx="3" class="bd-be"/><text x="280" y="664" class="bd-t2" text-anchor="start">ESP32-C3 firmware</text>
 <rect x="460" y="653" width="22" height="14" rx="3" class="bd-bp"/><text x="490" y="664" class="bd-t2" text-anchor="start">phone / EchoLink network</text>
