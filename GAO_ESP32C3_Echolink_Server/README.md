@@ -6,7 +6,7 @@ a VOX on the radio audio (the UV-5R has no carrier-detect pin; the level is the 
 controlled from a web page on your phone. A MONITOR button on that page plays the live audio of the link (both
 directions) on the phone.
 
-The write-up with schematic, calculations, parts list and board picture is `echolink.html` on the site. The firmware is distributed as the ready-to-flash `.bin` only.
+The write-up with schematic, calculations, parts list and board picture is [echolink.html](https://vu3gao.github.io/echolink.html) on the site. The firmware is distributed as the ready-to-flash `.bin` only.
 
 ## Pins (ESP32-C3 Super Mini)
 | GPIO | Function | Notes |
@@ -20,6 +20,8 @@ The write-up with schematic, calculations, parts list and board picture is `echo
 
 ## Radio (Kenwood K plug; check with a multimeter first)
 3.5 mm tip = speaker, 3.5 mm sleeve = ground, 2.5 mm tip = mic, 2.5 mm sleeve = PTT (pull to ground), 2.5 mm ring not used.
+
+**Whistle or squeal when the radio transmits?** That is the radio's RF getting into the audio cable. Clip a snap-on ferrite core on the cable between the radio and the board, close to the K plug (a second core, or one extra turn through the same core, if it is still there). This cured it on the prototype. If it returns at some power, add a 100 pF to 1 nF ceramic capacitor from the mic line to ground at the board end, and the same on the speaker line.
 
 ### UV-5R menu settings
 Set these on the radio before using the VOX squelch; each one causes false opens, clipped starts or noise on the link if left on:
